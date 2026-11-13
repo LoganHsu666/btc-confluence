@@ -67,6 +67,95 @@ def windowed_event_study(bars, events, cfg, a, b):
     return pattern_event_study(bw, ev, cfg)
 
 
+
+def _count_ablation(ab):
+    if not ab:
+        return 0
+    x = ab.get("is") if isinstance(ab, dict) else None
+    if isinstance(x, dict):
+        for k in ("n_variants", "n_combos", "n_tests"):
+            if isinstance(x.get(k), int):
+                return x[k]
+        for k in ("rows", "variants", "results"):
+            if isinstance(x.get(k), list):
+                return len(x[k])
+    return len(x) if isinstance(x, list) else 0
+
+
+def overfit_section(cfg, study, res, fin, ablation, a):
+    """Multiple-testing-aware checks + walk-forward. Everything here is evaluation only (never feeds selection)."""
+    from btc_confluence.backtest import run_backtest
+    from btc_confluence.evaluation.overfit import (deflated_sharpe, reality_check, walk_forward, bonferroni, sharpe, complexity)
+    from btc_confluence.core.config import override
+    oc = cfg["overfit"]
+    t = time.time()
+    # ---- trial accounting (everything that was looked at on IS)
+    lvl = (res.get("level_step") or {}).get("n_variants", 0) if isinstance(res.get("level_step"), dict) else 0
+    n_ab = _count_ablation(ablation)
+    trials = {"strategy_variants": study.n_combos, "level_method_variants": lvl, "ablation_tests": n_ab}
+    # ---- daily IS return matrix of distinct strategy variants
+    seen, cols = set(), {}
+    for i, r in enumerate(study.rows):
+        k = json.dumps(r["overrides"], sort_keys=True, default=str)
+        if k in seen or i not in getattr(study, "daily", {}):
+            continue
+        seen.add(k); cols[f"v{i}:{r['stage']}"] = study.daily[i]["is"]
+    mat = pd.DataFrame(cols).fillna(0.0)
+    trial_sr = [sharpe(mat[c].values) for c in mat.columns]
+    sel_key = json.dumps(res["selected_overrides"], sort_keys=True, default=str)
+    sel_i = next((i for i, r in enumerate(study.rows) if json.dumps(r["overrides"], sort_keys=True, default=str) == sel_key), None)
+    dsr_is = deflated_sharpe(study.daily[sel_i]["is"].values, study.n_combos, trial_sr) if sel_i is not None else None
+    dsr_oos = deflated_sharpe(study.daily[sel_i]["oos"].values, 1, [0.0]) if sel_i is not None else None   # 1 trial = PSR vs 0
+    rc_cfg = oc.get("reality_check", {})
+    rc = reality_check(mat, rc_cfg.get("n_boot", 1000), rc_cfg.get("mean_block", 10), rc_cfg.get("seed", 7)) if rc_cfg.get("enabled", True) else None
+    out = {"trials": trials, "n_tests_total": sum(trials.values()), "distinct_strategy_variants": int(mat.shape[1]),
+           "bonferroni": bonferroni(sum(trials.values())), "deflated_sharpe_is_selected": dsr_is,
+           "psr_oos_selected": dsr_oos, "reality_check_is": rc,
+           "selected_complexity": study.rows[sel_i]["complexity"] if sel_i is not None else None}
+    # ---- walk-forward over predeclared candidate set
+    wf = oc.get("walk_forward", {})
+    if wf.get("enabled") and not a.skip_robustness:
+        from btc_confluence.experiments.study import MTFStudy
+        wf_start = pd.Timestamp(wf["start_utc"], tz="UTC")
+        months = int((study.end - wf_start).days / 30.44) + 1
+        ws = MTFStudy(cfg, months=months)
+        ws.start = wf_start
+        cands = []
+        for tf in wf.get("entry_tfs", ["15m", "1h"]):
+            for g in wf.get("candidate_grid", [{}]):
+                cands.append({"name": f"{tf} spec {json.dumps(g, ensure_ascii=False) if g else 'default'}", "overrides": {"mtf.entry_tf": tf, **g}})
+            if wf.get("include_presets", True):
+                for n, pov in (cfg.get("presets") or {}).items():
+                    if pov:
+                        cands.append({"name": f"{tf} preset {n}", "overrides": {"mtf.entry_tf": tf, **pov}})
+        for c in cands:
+            c["overrides"] = ws.with_hierarchy(c["overrides"])
+            c["complexity"] = complexity(override(cfg, c["overrides"]))
+
+        def signal_fn(c):
+            ccfg = override(cfg, c["overrides"])
+            tf = ccfg["mtf"]["entry_tf"]
+            bars = ws.bars_for(tf)
+            aux = {"oi": ws.oi, "timeframe": tf, "cfg": ccfg}
+            st = ws.strategy_cls(ccfg)
+            key = (tf, st.features_key(ccfg))
+            if key not in ws.cache:
+                ws.cache[key] = st.precompute(bars, aux)
+            return bars, st.generate_signals(bars, aux, features=ws.cache[key]), ccfg["risk"]
+
+        ex = cfg["experiments_mtf"]
+        out["walk_forward"] = walk_forward(cands, signal_fn, run_backtest, wf_start, study.end, wf["train_months"], wf["test_months"],
+                                           ex["selection_metric"], wf.get("min_train_trades", 10), ex.get("simplicity_tol_abs", 0.0),
+                                           ex.get("simplicity_tol_rel", 0.0), cfg["risk"]["initial_capital"])
+        out["walk_forward"]["candidates"] = [{"name": c["name"], "complexity": c["complexity"]} for c in cands]
+        out["trials"]["walk_forward_candidate_evals"] = len(cands) * out["walk_forward"]["n_folds"]
+        out["n_tests_total"] = sum(out["trials"].values())
+        out["bonferroni"] = bonferroni(out["n_tests_total"])
+    out["runtime_s"] = round(time.time() - t, 1)
+    log.info("overfit section %.0fs: tests=%s DSR=%s RC p=%s", out["runtime_s"], out["n_tests_total"],
+             (dsr_is or {}).get("dsr"), (rc or {}).get("p_value"))
+    return out
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--months", type=int, default=None)
@@ -173,6 +262,12 @@ def main():
                         "oos": ablation_study(bars_f, ab_aux, fin["cfg"], study.is_end, study.end, strat_cls)}
         except Exception as e:  # noqa
             log.exception("ablation study failed: %s", e)
+    overfit = None
+    if a.design == "mtf" and cfg.get("overfit"):
+        try:
+            overfit = overfit_section(cfg, study, res, fin, ablation, a)
+        except Exception as e:  # noqa
+            log.exception("overfit section failed: %s", e)
     robustness = [] if a.skip_robustness else (per_year_robustness_mtf(cfg, res["selected_overrides"]) if a.design == "mtf" else per_year_robustness(cfg, fin["overrides"]))
     v1p = resolve(cfg["output"]["reports_dir"]) / ("v1_5m_24m" if study.months == 24 else "v1_5m_12m") / "study_results.json"
     v1_ref = None
@@ -190,11 +285,12 @@ def main():
         "generated_utc": pd.Timestamp.now(tz="UTC").isoformat(),
         "window": {"start": study.start.isoformat(), "is_end": study.is_end.isoformat(), "end": study.end.isoformat(),
                    "months": study.months, "bars_loaded": len(study.bars)},
-        "pattern_event_study": pattern_study, "ablation": ablation, "level_method": res.get("level_step"), "level_validation": level_study,
+        "pattern_event_study": pattern_study, "ablation": ablation, "overfit": overfit,
+        "selection_log": getattr(study, "selection_log", []), "level_method": res.get("level_step"), "level_validation": level_study,
         "design": a.design, "entry_tf": tf_f, "v1_reference": v1_ref,
         "data": gap, "selected_overrides": res["selected_overrides"], "n_combos": res["n_combos"],
         "all_variants": [{"stage": r["stage"], "overrides": r["overrides"], "is": _strip(r["is"]), "oos": _strip(r["oos"]),
-                          "n_signals": r["n_signals_window"]} for r in study.rows],
+                          "n_signals": r["n_signals_window"], "complexity": r.get("complexity")} for r in study.rows],
         "final": {"is": res["final"]["is"], "oos": res["final"]["oos"]},
         "risk": risk, "monte_carlo": mc, "cost_diagnostic": cost_diag, "lookahead_mismatches": la, "duplicates": dup,
         "curves": curves, "robustness_by_year": robustness,

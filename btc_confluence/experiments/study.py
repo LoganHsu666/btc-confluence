@@ -200,8 +200,13 @@ class MTFStudy(Study):
         res_is = run_backtest(bars, sig, cfg["risk"], self.start, self.is_end)
         res_oos = run_backtest(bars, sig, cfg["risk"], self.is_end, self.end)
         self.n_combos += 1
+        from ..evaluation.overfit import complexity, daily_returns
         row = {"stage": stage, "overrides": overrides, "is": res_is.meta["metrics"], "oos": res_oos.meta["metrics"],
-               "n_signals_window": int(((sig.index >= self.start) & (sig.index < self.end)).sum())}
+               "n_signals_window": int(((sig.index >= self.start) & (sig.index < self.end)).sum()),
+               "complexity": complexity(cfg)}
+        if not hasattr(self, "daily"):
+            self.daily = {}
+        self.daily[len(self.rows)] = {"is": daily_returns(res_is.equity), "oos": daily_returns(res_oos.equity)}
         self.rows.append(row)
         log.info("[%s] %s IS trades=%s avgR=%.2f totR=%.1f ret=%.3f | OOS trades=%s avgR=%.2f ret=%.3f", stage, overrides,
                  row["is"]["trades"], row["is"]["avg_r"], row["is"]["total_r"], row["is"]["total_return"],
@@ -211,10 +216,15 @@ class MTFStudy(Study):
         return row
 
     def _best_mtf(self, rows):
+        """IS-only selection; when IS metrics are within the declared tolerance, prefer the SIMPLER config."""
+        from ..evaluation.overfit import pick_with_simplicity
         ex = self.cfg["experiments_mtf"]
-        ok = [r for r in rows if r["is"]["trades"] >= ex["min_is_trades"]] or rows
-        m = ex["selection_metric"]
-        return max(ok, key=lambda r: (r["is"][m] if r["is"][m] is not None else -1e9))
+        best, info = pick_with_simplicity(rows, ex["selection_metric"], ex["min_is_trades"],
+                                          ex.get("simplicity_tol_abs", 0.0), ex.get("simplicity_tol_rel", 0.0))
+        if not hasattr(self, "selection_log"):
+            self.selection_log = []
+        self.selection_log.append({"stage": rows[0]["stage"] if rows else None, "chosen": best["overrides"], **info})
+        return best
 
     def level_method_step(self) -> dict | None:
         """Step 0: key-level accuracy on IS picks the pivot method/params (OOS only reported)."""

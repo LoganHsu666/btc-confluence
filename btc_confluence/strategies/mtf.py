@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pandas as pd
 from btc_confluence.core import SIGNAL_COLUMNS, resample_closed, align_htf_to_base, tf_to_ms, tf_to_rule
-from btc_confluence.indicators import vegas, macd, kdj, atr, swing_points, pivot_events, macd_divergence, bars_since
+from btc_confluence.indicators import vegas, macd, kdj, atr, swing_points, pivot_events, dow_trend, macd_divergence, bars_since
 from btc_confluence.levels import (SwingPivotBands, FibonacciBands, RollingVolumeProfile,
                                   LiquidationEstimator, floor_pivot_bands, vegas_bands, TrendlineTracker, RangeTracker)
 from btc_confluence.confluence import build_zones, ZoneHistoryTracker
@@ -21,7 +21,8 @@ def mtf_features_key(cfg):
                 'arbitration_tfs', 'kdj_window_bars', 'warmup_days'):
         mtf.pop(key, None)
     payload = {'base': single_features_key(cfg), 'mtf': mtf, 'trendline': cfg.get('trendline', {}),
-               'pivots': cfg.get('pivots', {}), 'ranges': cfg.get('ranges', {})}
+               'pivots': cfg.get('pivots', {}), 'ranges': cfg.get('ranges', {}),
+               'dow_direction': cfg['mtf'].get('direction_rule') == 'dow'}
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
@@ -75,6 +76,10 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         direction['direction_close'] = h.close
         direction['bull_age'] = bars_since(div.bull_div)
         direction['bear_age'] = bars_since(div.bear_div)
+        if mtf['direction_rule'] == 'dow':
+            dcfg = dict(cfg.get('pivots', {}).get('dow', {}))
+            dcfg.setdefault('atr_n', cfg.get('pivots', {}).get('zigzag', {}).get('atr_n', 14))
+            direction['dow_trend'] = dow_trend(h, cfg_dow=dcfg)
         frame = align_htf_to_base(direction, bars.index, mtf['direction_tf'], ms)
         timing = kdj(bars.high, bars.low, bars.close, **{k: ind['kdj'][k] for k in ('n', 'm1', 'm2')})
         frame = pd.concat([frame, timing], axis=1)
@@ -225,6 +230,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 direction = div or (r['direction_close'] > r['tunnel_hi'] if side == 1 else r['direction_close'] < r['tunnel_lo'])
             elif rule == 'div_or_dif_pos':
                 direction = div or side*r['dif'] > 0
+            elif rule == 'dow':
+                direction = r['dow_trend'] == side
             elif rule != 'div_only':
                 raise ValueError('unknown direction_rule')
             blocked = any(r['ltf_'+tf] == ('bear' if side == 1 else 'bull') for tf in self.cfg['mtf']['arbitration_tfs'])
@@ -327,6 +334,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     direction = div or (r['direction_close'] > r['tunnel_hi'] if side == 1 else r['direction_close'] < r['tunnel_lo'])
                 elif rule == 'div_or_dif_pos':
                     direction = div or side*r['dif'] > 0
+                elif rule == 'dow':
+                    direction = r['dow_trend'] == side
                 elif rule != 'div_only':
                     raise ValueError('unknown direction_rule')
                 disabled = set(cfg.get('_ablation_drop_direction', []))

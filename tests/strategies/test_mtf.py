@@ -160,3 +160,27 @@ def test_feature_keys():
         assert MTFConfluenceStrategy.features_key(other) != key
     with pytest.raises(ValueError, match='entry_tf'):
         MTFConfluenceStrategy(cfg).precompute(bars, {'timeframe': '5m'})
+
+
+def test_dow_direction_alignment_prefix_and_cache():
+    from copy import deepcopy
+    from btc_confluence.indicators import dow_trend
+    from btc_confluence.core import align_htf_to_base
+    cfg, bars = fixture(1600)
+    cfg['pivots']['dow']['base_atr_mult'] = 1.
+    old = deepcopy(cfg)
+    cfg['mtf']['direction_rule'] = 'dow'
+    strategy = MTFConfluenceStrategy(cfg)
+    f = strategy.precompute(bars, {})
+    assert strategy.features_key(cfg) != strategy.features_key(old)
+    h = resample_closed(bars, cfg['mtf']['direction_tf'], 900000)
+    dcfg = dict(cfg['pivots']['dow'], atr_n=cfg['pivots']['zigzag']['atr_n'])
+    expected = align_htf_to_base(dow_trend(h, cfg_dow=dcfg).to_frame(), bars.index, cfg['mtf']['direction_tf'], 900000)
+    pd.testing.assert_series_equal(f.frame.dow_trend, expected.dow_trend)
+    prefix = strategy.precompute(bars.iloc[:1231], {})
+    pd.testing.assert_frame_equal(prefix.frame, f.frame.iloc[:1231])
+    strategy.generate_signals(bars, {}, features=f)
+    occurrences = strategy.pattern_events(bars, {}, features=f)
+    if len(occurrences):
+        for row in occurrences.itertuples():
+            assert row.direction_ok == (f.frame.loc[row.time, 'dow_trend'] == row.side)

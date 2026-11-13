@@ -262,3 +262,33 @@ __all__ += ['TrendlineTracker']
 
 from .ranges import RangeTracker
 __all__ += ['RangeTracker']
+
+
+def segment_overlay(bars_1d_or_4h, cfg, methods=('zigzag', 'chan_bi', 'dow', 'fractal')):
+    """Export confirmed pivots on one supplied, already-closed source TF.
+
+    TF comes from bars.attrs['tf'/'timeframe'], or regular timestamp spacing.
+    Event timestamps retain the common bar-label (open-time) convention:
+    confirm_time labels the bar whose close makes the endpoint available.
+    """
+    from copy import deepcopy
+    from btc_confluence.indicators import pivot_events
+    bars = bars_1d_or_4h
+    tf = bars.attrs.get('tf', bars.attrs.get('timeframe'))
+    if tf is None and len(bars) >= 2:
+        spacing = bars.index.to_series().diff().dropna().min()
+        tf = {pd.Timedelta(days=1): '1d', pd.Timedelta(hours=4): '4h'}.get(spacing)
+    if tf not in ('1d', '4h'):
+        raise ValueError("overlay requires 1d/4h bars; set bars.attrs['tf'] for short data")
+    out = {}
+    for method in methods:
+        effective = deepcopy(cfg)
+        effective.setdefault('pivots', {})['method'] = method
+        events = pivot_events(bars, tf, effective)
+        out[method] = [dict(time=e.pivot_time.isoformat(), price=float(e.price),
+                            kind=e.kind, confirm_time=e.confirm_time.isoformat())
+                       for e in events.itertuples(index=False)]
+    return out
+
+
+__all__ += ['segment_overlay']

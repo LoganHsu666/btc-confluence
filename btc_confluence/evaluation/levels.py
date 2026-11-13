@@ -149,7 +149,7 @@ def level_method_comparison(bars, aux, cfg, start, end, variants=None):
                 node = node.setdefault(part, {})
             node[parts[-1]] = deepcopy(value)
         method = effective.get('pivots', {}).get('method', 'zigzag')
-        if method not in ('fractal', 'zigzag'):
+        if method not in ('fractal', 'zigzag', 'chan_bi', 'dow'):
             output[name] = dict(name=name, status='unsupported', reason='unsupported pivot method: '+str(method), overrides=deepcopy(overrides))
             continue
         effective.setdefault('liquidation', {})['enabled'] = False

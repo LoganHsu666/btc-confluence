@@ -1,7 +1,7 @@
 # levels：逐时点定位层
 
 ## 用途
-生成 `list[LevelBand]`，只使用截至决策线收盘已知的信息。返回对象支持 `.to_dict()`。价格正数、OHLCV 有限、成交量非负；输入时间有序。模块不计算指标，也不导入 indicators。
+生成 `list[LevelBand]`，只使用截至决策线收盘已知的信息。返回对象支持 `.to_dict()`。价格正数、OHLCV 有限、成交量非负；输入时间有序。价位带计算不计算指标；可视对比导出辅助函数会延迟导入 indicators。
 
 ## 公共接口
 从 `btc_confluence.levels` 导入：
@@ -83,3 +83,15 @@ MTF 显式传入 cfg_tl.tf，输出 `4h:TL:up` 等标签和 tf；独立调用也
 `4h:RANGE:top` / `4h:RANGE:bottom`；翻转追加 `:flipped`。
 side 为 support/resistance，top 翻转成 support，bottom 翻转成 resistance。
 区间识别和边界维护均只依赖前缀数据，跳跃查询会顺序处理遗漏柱。
+
+## 波段可视对比导出
+
+关键支撑阻力取 1d/4h 波段起止点；15m/1h 在这些大周期位附近入场，止损在位外，止盈参考下一大周期位。
+SwingPivotBands、FibonacciBands、TrendlineTracker、质量分与价位验证均通过同一确认事件接口支持四种方法。
+
+`segment_overlay(bars_1d_or_4h, cfg, methods=('zigzag','chan_bi','dow','fractal')) -> dict`
+从 `btc_confluence.levels` 导入。每个方法对应 `[{time, price, kind, confirm_time}]`，时间为 ISO 字符串。
+输入必须是已收线的单一来源周期；从时间间隔推断 1d/4h，也可用 `bars.attrs['tf']` 或 `['timeframe']` 指定
+（空表或单柱必须指定）。不重采样、不改写 cfg、不输出未确认尾端。
+`confirm_time` 沿用原柱开盘标签，图表须在该柱收盘之后展示为已确认点，不能在 pivot time 提前使用。
+此导出辅助函数会延迟导入 indicators；价位带计算自身仍只消费事件。

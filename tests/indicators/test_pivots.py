@@ -43,6 +43,6 @@ def test_large_fractal_dispatch_and_fallback():
     pd.testing.assert_frame_equal(pivot_events(bars, '1h', cfg), swing_points(bars.high, bars.low, 3))
     cfg['pivots']['method'] = 'zigzag'
     assert not pivot_events(bars, '1h', cfg).empty
-    cfg['pivots']['method'] = 'chan_bi'
+    cfg['pivots']['method'] = 'unknown'
     with pytest.raises(ValueError, match='unsupported'):
         pivot_events(bars, '1h', cfg)

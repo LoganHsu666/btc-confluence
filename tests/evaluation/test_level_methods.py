@@ -14,7 +14,7 @@ def test_comparison_deterministic_one_precompute_and_no_mutation(monkeypatch):
     variants = [dict(name='fractal', **{'pivots.method': 'fractal', 'pivots.fractal_n': {'1h': 8}, 'ranges.enabled': False}),
                 dict(name='zigzag', **{'pivots.method': 'zigzag', 'pivots.zigzag.atr_mult': 2., 'ranges.enabled': False}),
                 dict(name='ranges', **{'pivots.method': 'zigzag', 'ranges.enabled': True}),
-                dict(name='unsupported', **{'pivots.method': 'chan_bi'})]
+                dict(name='unsupported', **{'pivots.method': 'unknown'})]
     cfg['level_validation_grid']['variants'] = variants
     original = deepcopy(cfg)
     calls = []
@@ -63,3 +63,14 @@ def test_mtf_range_core_independent_tf_and_pivot_cache():
     other = deepcopy(cfg)
     other['ranges']['enabled'] = False
     assert key != strategy.features_key(other)
+
+
+def test_chan_and_dow_validation_variants():
+    cfg, bars = fixture(500)
+    cfg['mtf'].update(level_tfs=['1h'], level_layers_per_tf=['swing_pivot', 'fibonacci', 'trendline'])
+    cfg['pivots']['chan']['min_bars_between'] = 2
+    variants = [dict(name=m, **{'pivots.method': m, 'ranges.enabled': False}) for m in ('chan_bi', 'dow')]
+    variants.append(dict(name='chan_bi+ranges', **{'pivots.method': 'chan_bi', 'ranges.enabled': True}))
+    results = level_method_comparison(bars, {}, cfg, bars.index[100], bars.index[-1], variants)
+    assert all(r['status'] == 'ok' for r in results.values())
+    json.dumps(results, allow_nan=False)

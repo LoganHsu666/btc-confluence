@@ -42,3 +42,28 @@ ATR 尚未有效的极值不能确认。close 提供事件索引，反转判定�
 fractal 对照读取 `pivots.fractal_n[tf]`，缺失时回退 `mtf.swing_n[tf]`。
 不支持的 method 明确抛出 ValueError。背离继续使用 indicators.divergence.swing_n，
 入场结构止损继续使用 indicators.swing_pivot.n。
+
+## 缠论笔与道氏结构
+
+`chan_bi_points(high, low, cfg_chan)`、`dow_points(high, low, close, atr, cfg_dow)`
+均返回上述六列；`pivot_events` 支持 `chan_bi` / `dow`，配置分别取 `pivots.chan` / `pivots.dow`。
+所有输入均为已收线数据，确认事件不回写，任意前缀与完整输出按 confirm_pos 截断一致。
+时间仍采用原 K 线标签（开盘时间）；confirm_time 所指柱**收盘后**才可用。
+
+笔的规则：包含时按当前趋势上行取 max(high)/max(low)，下行取 min/min；初始趋势未知时约定向上。
+保留高低价格各自对应的原柱位置，相等取较早者。处理后顶分型要求中柱高、低均严格高于左右柱，底分型镜像。
+中柱位置差至少为 `min_bars_between`（默认 4；按位置差计，不是中间空出的柱数）。
+首个端点在合格反向分型前保持候选，同类更极端者替换；首笔两端在反向分型右柱收盘一起确认。
+之后仅接受满足间隔的异类分型，已确认端点不再移动；末尾尚不能组成首笔的候选不输出。
+`use_xianduan=true` 为简化特征序列：连续三个同类笔端点中间出现严格极值，在第三个端点确认时发布中间端点，线段端点高低交替。
+未实现递归特征包含、缺口及第二特征序列确认，不能等同完整缠论线段。
+
+道氏基础摆动为 ATR ZigZag，阈值 `base_atr_mult`（默认 1.5），ATR 周期优先 dow.atr_n，
+其次 zigzag.atr_n（默认 14）。相对已接受的同类结构端点分类 HH/HL/LH/LL，相等中性。
+初始化保留基础端点，HH+HL 建立上涨、LH+LL 建立下跌；上涨保留 HH/HL 和首个 LL，拒绝 LH，
+下跌镜像，首个 HH 转涨。确认位置沿用基础摆动，不等待未来趋势成立才追溯发布。
+结构筛选可能产生相邻同类端点，下游 Fibonacci 仍只使用相邻异类端点。
+
+`dow_trend(events_or_bars, index=None, cfg_dow=None) -> Series` 返回 +1/-1/0，
+仅在确认柱更新并向后保持。输入 OHLC 时自行计算基础摆动；输入事件时可提供完整来源柱 index，
+不提供则返回不同确认时间上的值。未知结构为 0，不向过去填充趋势。

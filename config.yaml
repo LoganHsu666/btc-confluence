@@ -222,6 +222,8 @@ tiers:                           # 两级结构（用户确认）
 experiments_mtf:
   selection_metric: avg_r        # 预先声明：样本内每笔平均净 R（v1 发现 total_r 在全负时偏向“交易最少”的配置）
   min_is_trades: 20
+  simplicity_tol_abs: 0.03       # 防过拟合：样本内 avg_r 与最优相差 ≤ 0.03R（或 ≤10% 相对）时，选复杂度更低的配置
+  simplicity_tol_rel: 0.10
   entry_tfs: [15m, 1h, 4h, 1d]   # 交易周期全部对比；大级别周期按 tf_hierarchy 自动对应
   level_tf_sets: [[1d, 4h], [1d, 4h, 1h]]
   pivot_configs: [A, B, A+B]
@@ -407,3 +409,24 @@ blogger:
   no_reentry_after_target: true  # 止盈命中后，同一区间/同一方向不追单，直到价格回到新的有效位（下一个触发需来自新区）
 risk_partial_breakeven_defaults: # 见 risk.partial_tp / risk.breakeven（引擎级，所有策略可用）
   note: engine-level
+
+# ======================= 防过拟合 / 多重检验（只读评估，不参与选择） =======================
+overfit:
+  deflated_sharpe: true          # 对样本内选中配置：按“总试验次数 + 试验间夏普方差”折减（Bailey & López de Prado）
+  reality_check: {enabled: true, n_boot: 1000, mean_block: 10, seed: 7}   # White's Reality Check：最优变体是否显著优于持币(0收益)
+  walk_forward:
+    enabled: true
+    start_utc: "2020-09-01"      # OI 数据起点
+    train_months: 12
+    test_months: 3
+    # 候选集合预先声明（不从主研究结果里挑，避免前推测试窗与主研究 IS 重叠造成泄漏）：
+    entry_tfs: [15m, 1h]
+    candidate_grid:              # 每个交易周期 × 下列变体 × 各预设
+      - {}                                        # 规格默认
+      - {confluence.pivot_config: B}
+      - {confluence.pivot_config: A+B}
+      - {timing.mode: kdj_or_patterns}
+      - {confluence.min_core_hits: 2}
+    include_presets: true
+    min_train_trades: 10
+  report_flags: true             # 报告中每个数字标注：IS（乐观）/ 选择后 OOS（诚实）/ 前推 OOS（诚实）

@@ -135,4 +135,14 @@ def pivot_events(bars_tf, tf, cfg):
         volatility = atr(bars_tf.high, bars_tf.low, bars_tf.close, z.get('atr_n', 14))
         return zigzag_points(bars_tf.high, bars_tf.low, bars_tf.close, volatility,
                              z.get('threshold_type', 'atr'), z.get('atr_mult', 3.), z.get('pct', .04))
+    if method == 'chan_bi':
+        return chan_bi_points(bars_tf.high, bars_tf.low, p.get('chan', {}))
+    if method == 'dow':
+        d = p.get('dow', {})
+        volatility = atr(bars_tf.high, bars_tf.low, bars_tf.close,
+                         d.get('atr_n', p.get('zigzag', {}).get('atr_n', 14)))
+        return dow_points(bars_tf.high, bars_tf.low, bars_tf.close, volatility, d)
     raise ValueError('unsupported pivot method: '+str(method))
+
+from .structure import chan_bi_points, dow_points, dow_trend
+__all__ += ['chan_bi_points', 'dow_points', 'dow_trend']

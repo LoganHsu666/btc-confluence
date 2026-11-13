@@ -95,3 +95,7 @@ study 保留原始验证结果。分位数表含真实/随机守住率及数量�
 指标有效的最大值记录，平手按输入顺序；无有效记录返回 None。仅将 IS 结果传入
 选择函数，OOS 由调用方固定已选参数后单独报告，不自动调参。
 翻转质量分量 flip 直接采用 ranges.flip_quality_bonus（0.15 即 +15 分），总分截在 0–100。
+
+价位方法对比现支持 `chan_bi`、`chan_bi+ranges`、`dow` 配置变体；与 zigzag/fractal 一样，
+均先经 pivot_events 产生点时事件，再进行质量分及价位验证；未知方法仍显式记录 unsupported。
+可视对比导出见 `btc_confluence.levels.segment_overlay`，包含每个端点的确认时间。
