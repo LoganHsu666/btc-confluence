@@ -170,3 +170,11 @@ pivots/ranges 配置纳入 MTF 特征键，避免不同定位方法复用错误�
 定位遵守 `confluence.core_layers` 覆盖；Fibonacci 未列入 core_layers 或
 confirm_only_layers 时，其价格带完全排除在区域之外，仅可用于出场。
 因此预设的 `[swing_pivot, vegas]` 不会被 Fibonacci 改变区域边界或核心命中数。
+
+`presets.yanchibit_rules` 对应颜驰Bit 音频转写提取的规则，启用 blogger.enabled 后生效：方向周期最近已收盘 MACD 线在零轴上方，且最近有效上升趋势线在回看期内未被收盘跌破（默认 20 根方向周期）。位置遵守 confluence.core_layers，可选 swing_pivot、range、flip；区间和翻转位使用已收盘大周期生成。
+
+blogger 时机接受区间下沿、区间突破回踩、spring、retest 任一触发。区间下沿以 edge_frac 定义，right_side_confirm 打开时需当根 KDJ 金叉、spring 收回或小级别结构转强。突破需大周期收盘越过上沿指定 ATR，再由入场周期回踩旧上沿并收回确认。全部入场为收盘确认后的下一根开盘；left_side_only_preset_levels 不增加任何挂单或左侧入场。
+
+大周期影线上刺已确认前高或既有区间上沿，随后在期限内收盘跌回，会从确认收盘起禁止指定数量入场周期的做多，diagnostics.vetoes 记录受禁 K 线数。资金费率从 data.funding_path 读取，仅在 calc_time 结算时刻及以后可见，缺文件警告并停用过滤；高费率可阻止做多，连续下降增加分数。diagnostics.funding_blocked 记录被费率拦截的候选。信号 detail 包含触发、费率、veto 状态和区间 ID，no_reentry_zone_id 将目标命中后的追单限制交给回测引擎。
+
+Vegas、斐波那契、筹码（VP）和清算不属于颜驰Bit 本人的方法；它们是本项目独立扩展，不能据此归因于博主。

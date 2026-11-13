@@ -33,7 +33,7 @@ class BacktestResult:
 
 TRADE_COLUMNS = ['signal_time', 'entry_time', 'entry', 'exit_time', 'exit', 'side', 'qty',
                  'stop', 'take_profit', 'pnl', 'pnl_pct', 'r_multiple', 'fees', 'exit_reason',
-                 'bars_held', 'confidence', 'layers', 'detail']
+                 'bars_held', 'confidence', 'layers', 'detail', 'partial_exits']
 
 
 def run_backtest(bars, signals, risk_cfg, start=None, end=None):
@@ -48,12 +48,13 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None):
                       (bars.index < pd.Timestamp(end) if end is not None else np.ones(len(bars), bool))]
     cash, position, records, values = initial, None, [], []
     sigs = signals.to_dict('index')
+    consumed_zones = set()
     for i, (t, bar) in enumerate(window.iterrows()):
         # A candidate from the immediately preceding actual bar only.
         pos = bars.index.get_loc(t)
         previous = bars.index[pos-1] if pos else None
         s = sigs.get(previous) if previous is not None and (start is None or previous >= pd.Timestamp(start)) else None
-        if position is None and s is not None:
+        if position is None and s is not None and s.get('no_reentry_zone_id') not in consumed_zones:
             side = int(s['side'])
             raw = float(bar.open)
             entry = raw * (1 + side*slip)
@@ -66,6 +67,9 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None):
                     raise ValueError('unknown sizing')
                 position = dict(s, signal_time=previous, entry_time=t, entry=entry, qty=qty,
                                 entry_equity=cash, entry_i=i, entry_fee=qty*entry*fee)
+                position.update(initial_stop=stop, remaining=1., realized=0., exit_fees=0., partial_exits=[],
+                                partial_cfg=s.get('partial_tp', cfg.get('partial_tp', {})),
+                                be_cfg=s.get('breakeven', cfg.get('breakeven', {})))
                 cash -= position['entry_fee']
         if position is not None:
             p = position
@@ -82,17 +86,53 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None):
                 price, reason = bar.close, 'end_of_window'
             if price is not None:
                 exit_price = float(price)*(1-side*slip)
-                exit_fee = p['qty']*exit_price*fee
-                gross = side*p['qty']*(exit_price-p['entry'])
+                pc, bc = p['partial_cfg'], p['be_cfg']
+                partial = reason == 'take_profit' and pc.get('enabled', False) and not p['partial_exits']
+                fraction = float(pc.get('tp1_fraction', .75)) if partial else p['remaining']
+                if not 0 < fraction <= p['remaining']:
+                    raise ValueError('invalid partial TP fraction')
+                exit_fee = p['qty']*fraction*exit_price*fee
+                gross = side*p['qty']*fraction*(exit_price-p['entry'])
                 cash += gross-exit_fee
-                pnl = gross-exit_fee-p['entry_fee']
-                record = {k: p.get(k) for k in TRADE_COLUMNS}
-                record.update(exit_time=t, exit=exit_price, pnl=pnl, pnl_pct=pnl/p['entry_equity'],
-                              r_multiple=pnl/(p['qty']*abs(p['entry']-stop)), fees=p['entry_fee']+exit_fee,
-                              exit_reason=reason, bars_held=i-p['entry_i']+1)
-                records.append(record)
-                position = None
-        mark = cash if position is None else cash+position['side']*position['qty']*(bar.close-position['entry'])
+                p['realized'] += gross
+                p['exit_fees'] += exit_fee
+                p['remaining'] -= fraction
+                if partial:
+                    p['partial_exits'].append(dict(time=t, price=exit_price, fraction=fraction, reason=reason))
+                    distance = abs(p['entry']-p['initial_stop'])
+                    p['stop'] = p['entry']+side*float(bc.get('offset_r', 0.))*distance
+                    p['take_profit'] = p['entry']+side*float(pc.get('runner_r', 4.))*distance
+                    if p.get('no_reentry_zone_id') is not None:
+                        consumed_zones.add(p['no_reentry_zone_id'])
+                    # With unknown intrabar ordering, conservatively allow a runner BE
+                    # stop on the TP bar; never assume a second target was hit after TP1.
+                    runner_stop = bar.low <= p['stop'] if side == 1 else bar.high >= p['stop']
+                    if (runner_stop or i == len(window)-1) and p['remaining'] > 0:
+                        px = float(p['stop'] if runner_stop else bar.close)*(1-side*slip)
+                        f = p['qty']*p['remaining']*px*fee
+                        g = side*p['qty']*p['remaining']*(px-p['entry'])
+                        cash += g-f
+                        p['realized'] += g
+                        p['exit_fees'] += f
+                        p['remaining'] = 0.
+                        exit_price, reason = px, 'stop' if runner_stop else 'end_of_window'
+                if p['remaining'] <= 0:
+                    pnl = p['realized']-p['exit_fees']-p['entry_fee']
+                    record = {k: p.get(k) for k in TRADE_COLUMNS}
+                    record.update(stop=p['initial_stop'], exit_time=t, exit=exit_price, pnl=pnl, pnl_pct=pnl/p['entry_equity'],
+                                  r_multiple=pnl/(p['qty']*abs(p['entry']-p['initial_stop'])),
+                                  fees=p['entry_fee']+p['exit_fees'], exit_reason=reason, bars_held=i-p['entry_i']+1)
+                    records.append(record)
+                    if reason == 'take_profit' and p.get('no_reentry_zone_id') is not None:
+                        consumed_zones.add(p['no_reentry_zone_id'])
+                    position = None
+            if position is not None:
+                bc = p['be_cfg']
+                distance = abs(p['entry']-p['initial_stop'])
+                if bc.get('enabled', False) and side*(bar.close-p['entry']) >= float(bc.get('trigger_r', 1.))*distance:
+                    new_stop = p['entry']+side*float(bc.get('offset_r', 0.))*distance
+                    p['stop'] = max(p['stop'], new_stop) if side == 1 else min(p['stop'], new_stop)
+        mark = cash if position is None else cash+position['side']*position['qty']*position['remaining']*(bar.close-position['entry'])
         values.append(float(mark))
     equity = pd.Series(values, index=window.index, name='equity', dtype=float)
     trades = pd.DataFrame(records, columns=TRADE_COLUMNS)

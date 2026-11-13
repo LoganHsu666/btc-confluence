@@ -23,6 +23,7 @@ def mtf_features_key(cfg):
     payload = {'base': single_features_key(cfg), 'mtf': mtf, 'trendline': cfg.get('trendline', {}),
                'pivots': cfg.get('pivots', {}), 'ranges': cfg.get('ranges', {}),
                'small_pivots': small_pivot_config(cfg)['pivots'],
+               'blogger': cfg.get('blogger', {}), 'funding_path': cfg.get('data', {}).get('funding_path'),
                'dow_direction': cfg['mtf'].get('direction_rule') == 'dow'}
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
@@ -112,12 +113,17 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         ms = tf_to_ms(mtf['entry_tf'])
         rc = cfg.get('ranges', {})
         range_tfs = set(rc.get('tfs', [])) if rc.get('enabled', False) else set()
-        core_layers = list(dict.fromkeys(co['core_layers'] + (['range'] if rc.get('enabled', False) else [])))
+        blogger = cfg.get('blogger', {}).get('enabled', False)
+        if blogger and rc.get('enabled', False):
+            range_tfs |= set(cfg.get('tiers', {}).get('big', {}).get('tfs', mtf['level_tfs']))
+        core_layers = co['core_layers'] if blogger else list(dict.fromkeys(co['core_layers'] + (['range'] if rc.get('enabled', False) else [])))
         tfs = range_tfs | set(mtf['level_tfs']) | {mtf['direction_tf'], '1d'} | set(mtf['arbitration_tfs'])
+        if blogger:
+            tfs |= set(cfg.get('tiers', {}).get('big', {}).get('tfs', mtf['level_tfs']))
         higher = {tf: closed_bars(bars, tf, ms) for tf in tfs}
         tunnels = {tf: vegas(h.close, **vegas_params(ind)) for tf, h in higher.items()}
         h = higher[mtf['direction_tf']]
-        m = macd(h.close, **ind['macd'])
+        m = macd(h.close, **(dict(ind['macd'], fast=12, slow=26) if blogger else ind['macd']))
         dc = ind['divergence']
         div = macd_divergence(h.close, h.high, h.low, m[dc['source']],
                               dc['swing_n'], dc['max_lookback_bars'])
@@ -141,6 +147,9 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
             frame['last_'+kind] = values.ffill()
 
         frame = pd.concat([frame, small_structure_frame(bars, cfg)], axis=1)
+        if blogger:
+            from .blogger import enrich
+            frame = pd.concat([frame, enrich(bars, higher, cfg, aux, ms)], axis=1)
 
         # Each set is built once per source bar, including decay in SOURCE bar units.
         # Only aligned integer IDs are mapped; no object reindexing or forming values.
@@ -178,7 +187,10 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 if tl is not None:
                     bands += tl.bands(j)
                 if range_tracker is not None:
-                    bands += range_tracker.bands(j)
+                    rb = range_tracker.bands(j)
+                    if blogger:
+                        rb = [replace(b, layer='flip') if ':flipped' in b.label else b for b in rb]
+                    bands += rb
                 sets.append(tag(bands, tf))
             band_sets[tf] = sets
             ids = pd.DataFrame({'pos': np.arange(len(h))}, index=h.index)
@@ -312,6 +324,40 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                                             structure=low))
         return out
 
+    def _blogger_events(self, bars, f, frame):
+        """Close confirmations only; no left-side/limit orders are emitted."""
+        events = self._events(bars, f, frame)
+        out = [e for e in events if e['type'] in ('spring', 'retest')]
+        by_pos = {}
+        for e in events:
+            by_pos.setdefault(e['pos'], []).append(e)
+        rc = self.cfg['blogger'].get('range_trading', {})
+        if not rc.get('enabled', True):
+            return out
+        big = self.cfg.get('tiers', {}).get('big', {}).get('tfs', self.cfg['mtf']['level_tfs'])
+        rows = frame.to_dict('records')
+        for i, bar in enumerate(bars.itertuples()):
+            r = rows[i]
+            confirms = [e['type'] for e in by_pos.get(i, []) if e['side'] == 1 and e['type'] in ('kdj_cross_in_zone', 'spring', 'structure_shift')]
+            if kdj_cross(rows[i-1] if i else None, r, 1, self.cfg):
+                confirms.append('kdj_cross')
+            for tf in big:
+                bottom, top, flip = (r.get(tf+'_'+c, np.nan) for c in ('range_bottom', 'range_top', 'flip_top'))
+                edge = bottom <= bar.close <= top and bar.close-bottom <= rc.get('edge_frac', .2)*(top-bottom)
+                kind = None
+                if edge and (confirms or not rc.get('right_side_confirm', True)):
+                    kind = 'range_edge'
+                elif np.isfinite(flip) and i and rows[i-1].get(tf+'_flip_top') == flip and bar.low <= flip < bar.close:
+                    kind = 'range_breakout'
+                if kind:
+                    price = bottom if kind == 'range_edge' else flip
+                    zones = [z for z in f.zones[i] if z.lo <= price <= z.hi]
+                    if zones:
+                        z = min(zones, key=lambda z: abs(z.center-price))
+                        out.append(dict(pos=i, start=i, type=kind, side=1, zone=z,
+                                        triggers=[kind]+confirms, range_id='%s:RANGE:%.6f' % (tf, price)))
+        return sorted(out, key=lambda e: e['pos'])
+
     def pattern_events(self, bars, aux, features=None):
         """Every key-zone occurrence, including direction/arbitration failures."""
         f = features if features is not None else self.precompute(bars, aux)
@@ -332,6 +378,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 direction = div or side*r['dif'] > 0
             elif rule == 'dow':
                 direction = r['dow_trend'] == side
+            elif rule == 'macd_zero_trendline' and self.cfg.get('blogger', {}).get('enabled', False):
+                direction = side*r['dif'] > 0 and not r.get('trendline_broken', False)
             elif rule != 'div_only':
                 raise ValueError('unknown direction_rule')
             blocked = any(r['ltf_'+tf] == ('bear' if side == 1 else 'bull') for tf in self.cfg['mtf']['arbitration_tfs'])
@@ -353,7 +401,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         cfg, co, ind, risk = self.cfg, self.cfg['confluence'], self.cfg['indicators'], self.cfg['risk']
         frame = self._timing_frame(bars, f)
         mode = cfg.get('timing', {}).get('mode', 'kdj')
-        if mode not in ('kdj', 'spring', 'retest', 'kdj_or_patterns', 'kdj_and_pattern', 'small_structure', 'kdj_or_small'):
+        if mode not in ('kdj', 'spring', 'retest', 'kdj_or_patterns', 'kdj_and_pattern', 'small_structure', 'kdj_or_small', 'blogger'):
             raise ValueError('unknown timing.mode')
         dropped = set(cfg.get('_ablation_drop_timing', []))
         if dropped:
@@ -373,10 +421,10 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
             history = {1: [], -1: []}
             paired = set()
             window = cfg.get('timing', {}).get('kdj_and_pattern_window_bars', 4)
-            for e in self._events(bars, f, frame):
+            for e in (self._blogger_events(bars, f, frame) if mode == 'blogger' else self._events(bars, f, frame)):
                 kind, side, i = e['type'], e['side'], e['pos']
                 if kind.startswith('small_') or kind == 'structure_shift':
-                    if mode not in ('small_structure', 'kdj_or_small'):
+                    if mode not in ('small_structure', 'kdj_or_small', 'blogger'):
                         continue
                 elif mode == 'small_structure' or (mode == 'kdj_or_small' and kind != 'kdj_cross_in_zone'):
                     continue
@@ -401,6 +449,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 if candidate is not None:
                     choices.setdefault((i, side), candidate)
         self.debug = frame.copy()
+        self.diagnostics = {'vetoes': int(frame.get('blogger_veto', pd.Series(dtype=bool)).sum()), 'funding_blocked': 0}
         output, rejected, used, episodes, active, last_touch = [], [], set(), {}, {1: set(), -1: set()}, {1: None, -1: None}
         rows = frame.to_dict('records')
         previous = None
@@ -445,6 +494,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     direction = div or side*r['dif'] > 0
                 elif rule == 'dow':
                     direction = r['dow_trend'] == side
+                elif rule == 'macd_zero_trendline' and cfg.get('blogger', {}).get('enabled', False):
+                    direction = side*r['dif'] > 0 and not r.get('trendline_broken', False)
                 elif rule != 'div_only':
                     raise ValueError('unknown direction_rule')
                 disabled = set(cfg.get('_ablation_drop_direction', []))
@@ -463,6 +514,13 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     previous['k'] >= previous['d'] and r['k'] < r['d'] and max(previous['k'], r['k']) > ind['kdj']['overbought_k'])
                 if not direction or blocked or (mode == 'kdj' and not cross) or not np.isfinite(r['atr']):
                     continue
+                if cfg.get('blogger', {}).get('enabled', False) and side == 1:
+                    if r.get('blogger_veto', False):
+                        continue
+                    fc = cfg['blogger'].get('funding_filter', {})
+                    if fc.get('enabled', False) and fc.get('mode', 'block') == 'block' and r.get('funding_rate', np.nan) >= fc.get('high_threshold', .0001):
+                        self.diagnostics['funding_blocked'] += 1
+                        continue
                 ref = bar['close']
                 stop = (z.lo-risk['stop_atr_mult']*r['atr']) if side == 1 else (z.hi+risk['stop_atr_mult']*r['atr'])
                 stop_method = 'zone'
@@ -529,6 +587,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 subscores['divergence'] = weights['divergence'] if div else 0.
                 strong = r['j'] < ind['kdj']['strong_oversold_j'] if side == 1 else r['j'] > 100-ind['kdj']['strong_oversold_j']
                 subscores['kdj_strong'] = weights['kdj_strong'] if strong else 0.
+                if cfg.get('blogger', {}).get('enabled', False):
+                    subscores['funding_falling'] = float(r.get('funding_bonus', 0.)) if pd.notna(r.get('funding_bonus')) else 0.
                 quality = quality_tracker.quality(replace(z, layers=tuple(sorted(layers))), side=side)
                 if cfg.get('level_quality', {}).get('enabled', True) and quality['score'] < cfg.get('level_quality', {}).get('min_quality_for_signal', 0):
                     continue
@@ -542,6 +602,14 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 detail['timing'] = pattern_type
                 detail['stop_method'] = stop_method
                 detail['tp_method'] = tp_method
+                if cfg.get('blogger', {}).get('enabled', False):
+                    zone_id = event.get('range_id') if event is not None else None
+                    zone_id = zone_id or ('%s:%.6f' % ('|'.join(z.labels), z.center))
+                    detail.update(triggers_fired=event.get('triggers', [pattern_type]) if event else [pattern_type],
+                                  funding_rate=float(r['funding_rate']) if pd.notna(r.get('funding_rate')) else None,
+                                  veto_status=bool(r.get('blogger_veto', False)), range_id=zone_id)
+                    if cfg['blogger'].get('no_reentry_after_target', False):
+                        candidate['no_reentry_zone_id'] = zone_id
                 candidate['detail'] = json.dumps(detail, sort_keys=True)
                 used.add(touch[2])
                 approved = True

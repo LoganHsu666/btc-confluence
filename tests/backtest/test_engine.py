@@ -73,3 +73,76 @@ def test_hand_metrics():
     assert m['monthly_returns'][0]['return'] == pytest.approx(-.01)
     assert m['monthly_returns'][1]['return'] == pytest.approx(120/99-1)
     json.dumps(m, allow_nan=False)
+
+
+def test_breakeven_activates_next_bar():
+    b, s, c = fixture()
+    c['breakeven'] = dict(enabled=True, trigger_r=1., offset_r=0.)
+    b.loc[b.index[1], ['high', 'low', 'close']] = [115, 95, 110]
+    b.loc[b.index[2], ['low', 'close']] = [99, 100]
+    t = run_backtest(b, s, c).trades.iloc[0]
+    assert t.exit_time == b.index[2]
+    assert t.exit == 100 and t.r_multiple == 0
+    assert t.stop == 90
+
+
+def test_partial_tp_runner_be_accounting():
+    b, s, c = fixture()
+    c.update(fee_rate=.001, slippage_rate=.001)
+    c['partial_tp'] = dict(enabled=True, tp1_fraction=.75, runner_r=4.)
+    c['breakeven'] = dict(enabled=False, offset_r=0.)
+    b.loc[b.index[1], ['high', 'low']] = [125, 101]
+    b.loc[b.index[2], 'low'] = 98
+    t = run_backtest(b, s, c).trades.iloc[0]
+    assert len(t.partial_exits) == 1
+    assert t.partial_exits[0]['fraction'] == .75
+    assert t.exit_reason == 'stop'
+    expected = t.qty*(.75*(120*.999-t.entry)+.25*(t.exit-t.entry))
+    assert t.pnl == pytest.approx(expected-t.fees)
+    assert t.r_multiple == pytest.approx(t.pnl/(t.qty*(t.entry-90)))
+
+
+def test_partial_runner_target_and_no_reentry():
+    b, s, c = fixture(7)
+    c['partial_tp'] = dict(enabled=True, tp1_fraction=.75, runner_r=4.)
+    s['no_reentry_zone_id'] = 'big-zone'
+    s = pd.concat([s, s.set_axis(b.index[3:4])])
+    b.loc[b.index[1], ['high', 'low']] = [125, 101]
+    b.loc[b.index[2], ['low', 'high']] = [101, 145]
+    t = run_backtest(b, s, c).trades
+    assert len(t) == 1
+    assert t.iloc[0].r_multiple == 2.5
+    assert t.iloc[0].exit_reason == 'take_profit'
+
+
+def test_disabled_extensions_same_results():
+    b, s, c = fixture()
+    old = run_backtest(b, s, c)
+    new = run_backtest(b, s, dict(c, partial_tp={'enabled': False}, breakeven={'enabled': False}))
+    pd.testing.assert_frame_equal(old.trades, new.trades)
+    pd.testing.assert_series_equal(old.equity, new.equity)
+
+
+def test_default_fixture_matches_legacy_values():
+    b, s, c = fixture()
+    c.update(fee_rate=.001, slippage_rate=.001)
+    b.loc[b.index[2], 'high'] = 125.
+    t = run_backtest(b, s, c).trades.iloc[0]
+    entry, exit_price = 100*1.001, 120*.999
+    qty = 10/(entry-90)
+    fees = qty*(entry+exit_price)*.001
+    pnl = qty*(exit_price-entry)-qty*exit_price*.001-qty*entry*.001
+    assert t.entry == entry and t.exit == exit_price
+    assert t.qty == qty
+    assert t.pnl == pnl
+    assert t.r_multiple == pnl/(qty*(entry-90))
+
+
+def test_partial_same_bar_runner_stop_conservative():
+    b, s, c = fixture()
+    c['partial_tp'] = dict(enabled=True, tp1_fraction=.75, runner_r=4.)
+    b.loc[b.index[1], ['high', 'low']] = [145, 99]
+    t = run_backtest(b, s, c).trades.iloc[0]
+    assert t.exit_time == b.index[1]
+    assert t.exit_reason == 'stop'
+    assert t.r_multiple == 1.5

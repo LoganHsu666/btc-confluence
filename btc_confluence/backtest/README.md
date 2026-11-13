@@ -13,3 +13,7 @@
 指标：trades、win_rate、payoff_ratio、profit_factor、total_return、max_drawdown、total_r、avg_r、expectancy（平均净货币盈亏）、monthly_returns（month/return 列表）、pct_positive_months（0–1）、monthly_return_std（总体标准差）。无亏损时比值为 null。月收益以初始资金作为首月基数；最大回撤也包含初始资金。
 
 依赖：numpy/pandas，无策略依赖。
+
+颜驰Bit 转写规则组件：`risk.breakeven` 以初始止损距离为 R，收盘浮盈达到 trigger_r 后，从下一根 K 线起将止损移到 entry ± offset_r×R；不在触发当根回溯执行。`risk.partial_tp` 在首目标平掉 tp1_fraction，余仓采用保本止损和 runner_r 目标；首目标当根若也触及保本位，保守按余仓保本退出。同根止损优先，跳空止损按开盘不利成交，每一腿分别计滑点和费用。最终仍输出一条交易，partial_exits 记录首次减仓，净 pnl 和 r_multiple 合并各腿，R 始终使用初始风险。信号可用 partial_tp / breakeven 字典覆盖引擎配置。
+
+信号的 no_reentry_zone_id 在目标成交后锁定；同一 ID 后续信号被忽略（包括 runner 随后保本出场的情况）。这些组件源于博主转写的保本、分批止盈和不追同一区间原则；Vegas、斐波那契、筹码和清算不是他的原方法。默认全部关闭时保留原交易计算。
