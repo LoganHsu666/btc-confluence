@@ -79,6 +79,16 @@ def main():
     trades = pd.concat([fin["is_"].trades.assign(sample="IS"), fin["oos"].trades.assign(sample="OOS")], ignore_index=True)
     trades.to_csv(out_dir / "trades.csv", index=False)
 
+    # diagnostic: same signals, zero fees/slippage (is there any gross edge before costs?)
+    from btc_confluence.backtest import run_backtest
+    r0 = dict(fin["cfg"]["risk"], fee_rate=0.0, slippage_rate=0.0)
+    cost_free = {"is": _strip(run_backtest(study.bars, fin["signals"], r0, study.start, study.is_end).meta["metrics"]),
+                 "oos": _strip(run_backtest(study.bars, fin["signals"], r0, study.is_end, study.end).meta["metrics"])}
+    st_tr = pd.concat([fin["is_"].trades, fin["oos"].trades])
+    stop_pct = ((st_tr["entry"] - st_tr["stop"]).abs() / st_tr["entry"] * 100) if len(st_tr) else pd.Series(dtype=float)
+    cost_diag = {"cost_free": cost_free, "stop_distance_pct_p10_p50_p90": [float(x) for x in np.percentile(stop_pct, [10, 50, 90])] if len(stop_pct) else None,
+                 "round_trip_cost_pct": (cfg["risk"]["fee_rate"] + cfg["risk"]["slippage_rate"]) * 2 * 100}
+
     # risk + Monte Carlo
     risk = {"is": risk_report(fin["is_"].trades, fin["is_"].equity), "oos": risk_report(fin["oos"].trades, fin["oos"].equity)}
     mc = {}
@@ -124,7 +134,7 @@ def main():
         "all_variants": [{"stage": r["stage"], "overrides": r["overrides"], "is": _strip(r["is"]), "oos": _strip(r["oos"]),
                           "n_signals": r["n_signals_window"]} for r in study.rows],
         "final": {"is": res["final"]["is"], "oos": res["final"]["oos"]},
-        "risk": risk, "monte_carlo": mc, "lookahead_mismatches": la, "duplicates": dup,
+        "risk": risk, "monte_carlo": mc, "cost_diagnostic": cost_diag, "lookahead_mismatches": la, "duplicates": dup,
         "curves": curves, "robustness_by_year": robustness,
         "trade_windows": trade_windows(study.bars, trades, fin["features"]),
         "trades": trades.drop(columns=["detail"]).to_dict("records"),

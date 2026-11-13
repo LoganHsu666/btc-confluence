@@ -96,6 +96,7 @@ class ConfluenceStrategy:
         sb, fb = [], []
         all_zones, longs, shorts, liquidations = [], [], [], []
         tol = co['zone_tolerance_pct']
+        tt = co.get('touch_tolerance_pct', tol)
         vrows = v.to_dict('records')
         for i, row in enumerate(bars.to_dict('records')):
             vp.update(row)
@@ -114,10 +115,10 @@ class ConfluenceStrategy:
                                 max_zone_width_pct=co['max_zone_width_pct'])
             zones = [z for z in zones if z.core_hits >= co['min_core_hits']]
             all_zones.append(zones)
-            longs.append([z for z in zones if z.center <= row['close']*(1+tol) and
-                          row['low'] <= z.hi*(1+tol) and row['close'] >= z.lo*(1-tol)])
-            shorts.append([z for z in zones if z.center >= row['close']*(1-tol) and
-                           row['high'] >= z.lo*(1-tol) and row['close'] <= z.hi*(1+tol)])
+            longs.append([z for z in zones if z.center <= row['close']*(1+tt) and
+                          row['low'] <= z.hi*(1+tt) and row['close'] >= z.lo*(1-tt)])
+            shorts.append([z for z in zones if z.center >= row['close']*(1-tt) and
+                           row['high'] >= z.lo*(1-tt) and row['close'] <= z.hi*(1+tt)])
         return Features(frame, all_zones, longs, shorts, liquidations, features_key(cfg))
 
     def generate_signals(self, bars, aux, features=None):

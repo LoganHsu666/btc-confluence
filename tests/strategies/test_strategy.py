@@ -2,6 +2,7 @@ from copy import deepcopy
 import json
 import numpy as np
 import pandas as pd
+import pytest
 import yaml
 from btc_confluence.strategies import ConfluenceStrategy, Features, features_key
 from btc_confluence.core import Zone, LevelBand
@@ -123,3 +124,28 @@ def test_zone_geometry_configuration_changes_features():
             assert 'vegas:ema_slow' in z.labels
             assert 'vegas:ema_fast' not in z.labels
             assert 'vegas:tunnel' not in z.labels
+
+
+@pytest.mark.parametrize('side', ['long', 'short'])
+def test_touch_tolerance_is_separate_from_zone_tolerance(monkeypatch, side):
+    cfg, bars = fixture()
+    cfg['confluence'].update(zone_tolerance_pct=.003, touch_tolerance_pct=0.)
+    z = Zone(99., 100., 99.5, ('vegas', 'fibonacci'), ('a', 'b'), 2, 0, 0)
+    monkeypatch.setattr('btc_confluence.strategies.build_zones', lambda *args, **kwargs: [z])
+    if side == 'long':
+        bars.loc[bars.index[-1], ['open', 'high', 'low', 'close']] = [100.2, 100.4, 100.1, 100.2]
+    else:
+        bars.loc[bars.index[-1], ['open', 'high', 'low', 'close']] = [98.8, 98.9, 98.6, 98.8]
+
+    def touches(config):
+        features = ConfluenceStrategy(config).precompute(bars, {})
+        assert features.zones == [[z]] * len(bars)
+        return getattr(features, 'touches_' + side)[-1]
+
+    assert touches(cfg) == []
+    relaxed = deepcopy(cfg)
+    relaxed['confluence']['touch_tolerance_pct'] = .003
+    assert features_key(relaxed) != features_key(cfg)
+    assert touches(relaxed) == [z]
+    del relaxed['confluence']['touch_tolerance_pct']
+    assert touches(relaxed) == [z]
