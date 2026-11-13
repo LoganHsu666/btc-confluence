@@ -82,8 +82,8 @@ def test_no_forming_bars(tf):
     start = (len(bars)//count)*count
     altered.iloc[start:, altered.columns.get_indexer(['open', 'high', 'low', 'close'])] *= 1.2
     changed = s.precompute(altered, {})
-    pd.testing.assert_frame_equal(f.frame.drop(columns=['k','d','j','atr','last_low','last_high']),
-                                  changed.frame.drop(columns=['k','d','j','atr','last_low','last_high']))
+    pd.testing.assert_frame_equal(f.frame.drop(columns=['k','d','j','atr','last_low','last_high','small_low','small_high','small_shift_low','small_shift_high']),
+                                  changed.frame.drop(columns=['k','d','j','atr','last_low','last_high','small_low','small_high','small_shift_low','small_shift_high']))
     assert f.zones == changed.zones
 
 

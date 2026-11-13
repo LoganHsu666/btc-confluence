@@ -122,3 +122,30 @@ pivots/ranges 配置纳入 MTF 特征键，避免不同定位方法复用错误�
 （做多 +1，做空 -1，未定义 0 不通过）。计算不依赖定位层所选 pivots.method，
 使用 pivots.dow 的基础 ATR 摆动；通过既有高周期收线对齐后才进入交易周期。
 其它方向规则保持原语义。
+
+## 两级结构：大级别定位，小级别择时
+
+大级别 `tiers.big.tfs = mtf.level_tfs`（当前为 1d、4h）负责 WHERE：原有
+大周期价位与区域构建保持不变，止损须在区域之外，`risk.take_profit=next_zone`
+沿用下一个大级别区域目标及原有回退规则。小级别价位绝不加入区域或 TP 候选。
+
+小级别使用 `mtf.entry_tf` 已收线柱，经同一个 `pivot_events` 波段分派器切分。
+方法由 `tiers.small.pivot_method` 指定，zigzag 使用
+`tiers.small.zigzag_atr_mult` 的 ATR 阈值。枢轴仅在 confirm_pos 收盘后可见。
+`precompute` 一次计算并保存 `small_low/high` 和 `small_shift_low/high`；方法及阈值
+进入 `features_key`，enabled、triggers、触碰窗口及 timing.mode 可在信号阶段切换。
+
+`tiers.small.enabled` 打开后，`small_structure` 使用 triggers 中除 kdj 外的触发，
+`kdj_or_small` 使用所启用的 KDJ 或小结构触发；既有模式保持原行为。
+多头 `small_reclaim` 为收盘跌破最近确认的小摆动低点后收回，`small_break`
+为收盘突破最近确认的小摆动高点，`structure_shift` 为确认 LL→HL 后突破最近
+小摆动高点；空头镜像。所有小结构触发必须关联大级别区域触碰，并在最近触碰后的
+`mtf.kdj_window_bars` 内完成（含触碰柱）；没有大区域触碰不能独立交易。
+这实现 `must_be_inside_big_zone=true` 的区内／刚触及后语义，关闭该键也不允许
+小级别独立交易。方向层、仲裁和 VP 确认继续生效。
+
+小结构止损使用触碰至触发的形态极值、已确认的小结构极值加 ATR 缓冲，
+与大区域止损取更远值；每个连续触碰 episode 最多发一个信号。
+`layers` 包含 `timing:small_break` 等标记，detail.timing 保存同名触发类型；
+`pattern_events` 也可返回小结构发生记录（保留方向失败的发生记录）。公共方法签名
+和信号列不变。

@@ -22,8 +22,41 @@ def mtf_features_key(cfg):
         mtf.pop(key, None)
     payload = {'base': single_features_key(cfg), 'mtf': mtf, 'trendline': cfg.get('trendline', {}),
                'pivots': cfg.get('pivots', {}), 'ranges': cfg.get('ranges', {}),
+               'small_pivots': small_pivot_config(cfg)['pivots'],
                'dow_direction': cfg['mtf'].get('direction_rule') == 'dow'}
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def small_pivot_config(cfg):
+    """Geometry only; enablement, trigger selection and zone gating are signal-time."""
+    out = deepcopy(cfg)
+    small = cfg.get('tiers', {}).get('small', {})
+    p = out.setdefault('pivots', {})
+    p['method'] = small.get('pivot_method', p.get('method', 'zigzag'))
+    p.setdefault('zigzag', {}).update(threshold_type='atr', atr_mult=small.get('zigzag_atr_mult', 2.))
+    tf = cfg['mtf']['entry_tf']
+    p.setdefault('fractal_n', {}).setdefault(tf, cfg['indicators']['swing_pivot']['n'])
+    return out
+
+
+def small_structure_frame(bars, cfg):
+    """Expose confirmed entry-TF pivots only, never price bands or zones."""
+    events = pivot_events(bars, cfg['mtf']['entry_tf'], small_pivot_config(cfg))
+    frame = pd.DataFrame(index=bars.index)
+    for kind in ('low', 'high'):
+        values = pd.Series(np.nan, index=bars.index)
+        shift = pd.Series(np.nan, index=bars.index)
+        history = []
+        for e in events[events.kind == kind].itertuples():
+            values.iloc[int(e.confirm_pos)] = e.price
+            history.append(e.price)
+            # Long LL -> HL; short HH -> LH. Reset on each new same-side pivot.
+            shift.iloc[int(e.confirm_pos)] = float(len(history) >= 3 and
+                ((history[-2] < history[-3] and history[-1] > history[-2]) if kind == 'low'
+                 else (history[-2] > history[-3] and history[-1] < history[-2])))
+        frame['small_'+kind] = values.ffill()
+        frame['small_shift_'+kind] = shift.ffill().fillna(0.)
+    return frame
 
 
 def vegas_params(ind):
@@ -90,6 +123,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
             ev = events[events.kind == kind]
             values.iloc[ev.confirm_pos.to_numpy(int)] = ev.price.to_numpy(float)
             frame['last_'+kind] = values.ffill()
+
+        frame = pd.concat([frame, small_structure_frame(bars, cfg)], axis=1)
 
         # Each set is built once per source bar, including decay in SOURCE bar units.
         # Only aligned integer IDs are mapped; no object reindexing or forming values.
@@ -210,7 +245,53 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 if 'kdj' not in self.cfg.get('_ablation_drop_timing', []) and kdj_cross(rows[i-1] if i else None, r, side, self.cfg):
                     for touch in last[side].values():
                         events.append(dict(pos=i, type='kdj_cross_in_zone', side=side, zone=touch[1], start=touch[2]))
+        events += self._small_events(bars, f, frame)
         return sorted((e for e in events if not self.cfg['confluence']['require_volume_profile_confirm'] or 'volume_profile' in e['zone'].layers), key=lambda e: e['pos'])
+
+    def _small_events(self, bars, f, frame):
+        small = self.cfg.get('tiers', {}).get('small', {})
+        if not small.get('enabled', False):
+            return []
+        enabled = set(small.get('triggers', [])) - set(self.cfg.get('_ablation_drop_timing', []))
+        if 'small_low' not in frame:
+            frame = pd.concat([frame, small_structure_frame(bars, self.cfg)], axis=1)
+        rows = frame.to_dict('records')
+        closes = bars.close.to_numpy()
+        active, episodes, recent, consumed = {1: set(), -1: set()}, {}, {1: {}, -1: {}}, set()
+        out = []
+        for i, r in enumerate(rows):
+            for side, touches in ((1, f.touches_long[i]), (-1, f.touches_short[i])):
+                if side == -1 and not self.cfg['signals'].get('enable_short', False):
+                    continue
+                identities = {z.labels for z in touches}
+                for z in touches:
+                    if z.labels not in active[side]:
+                        episodes[side, z.labels] = i
+                    recent[side][z.labels] = (i, z, episodes[side, z.labels])
+                active[side] = identities
+                recent[side] = {k: v for k, v in recent[side].items()
+                                if i-v[0] <= self.cfg['mtf']['kdj_window_bars']}
+                if not i:
+                    continue
+                low = r['small_low' if side == 1 else 'small_high']
+                high = r['small_high' if side == 1 else 'small_low']
+                reclaim = side*(closes[i-1]-low) < 0 < side*(closes[i]-low)
+                broken = side*(closes[i-1]-high) <= 0 < side*(closes[i]-high)
+                kinds = []
+                if reclaim:
+                    kinds.append('small_reclaim')
+                if broken:
+                    kinds.append('small_break')
+                    if r['small_shift_low' if side == 1 else 'small_shift_high']:
+                        kinds.append('structure_shift')
+                for touched, z, start in recent[side].values():
+                    for kind in kinds:
+                        key = (side, z.labels, start, kind)
+                        if kind in enabled and key not in consumed:
+                            consumed.add(key)
+                            out.append(dict(pos=i, type=kind, side=side, zone=z, start=start,
+                                            structure=low))
+        return out
 
     def pattern_events(self, bars, aux, features=None):
         """Every key-zone occurrence, including direction/arbitration failures."""
@@ -253,7 +334,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         cfg, co, ind, risk = self.cfg, self.cfg['confluence'], self.cfg['indicators'], self.cfg['risk']
         frame = self._timing_frame(bars, f)
         mode = cfg.get('timing', {}).get('mode', 'kdj')
-        if mode not in ('kdj', 'spring', 'retest', 'kdj_or_patterns', 'kdj_and_pattern'):
+        if mode not in ('kdj', 'spring', 'retest', 'kdj_or_patterns', 'kdj_and_pattern', 'small_structure', 'kdj_or_small'):
             raise ValueError('unknown timing.mode')
         dropped = set(cfg.get('_ablation_drop_timing', []))
         if dropped:
@@ -275,6 +356,13 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
             window = cfg.get('timing', {}).get('kdj_and_pattern_window_bars', 4)
             for e in self._events(bars, f, frame):
                 kind, side, i = e['type'], e['side'], e['pos']
+                if kind.startswith('small_') or kind == 'structure_shift':
+                    if mode not in ('small_structure', 'kdj_or_small'):
+                        continue
+                elif mode == 'small_structure' or (mode == 'kdj_or_small' and kind != 'kdj_cross_in_zone'):
+                    continue
+                if mode == 'kdj_or_small' and kind == 'kdj_cross_in_zone' and 'kdj' not in cfg.get('tiers', {}).get('small', {}).get('triggers', ['kdj']):
+                    continue
                 candidate = e
                 if mode == 'kdj_and_pattern':
                     candidate = None
@@ -320,6 +408,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     if event is None:
                         continue
                     touch = (event['start'], event['zone'], ('timing', side, event['type'], event['start'], event['zone'].labels))
+                if event is not None and mode in ('small_structure', 'kdj_or_small'):
+                    touch = (event['start'], event['zone'], ('small_episode', side, event['start'], event['zone'].labels))
                 if mode == 'touch' and not touches:
                     continue
                 if touch is None or (mode == 'kdj' and i-touch[0] > cfg['mtf']['kdj_window_bars']) or touch[2] in used or previous is None:
@@ -357,9 +447,16 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 ref = bar['close']
                 stop = (z.lo-risk['stop_atr_mult']*r['atr']) if side == 1 else (z.hi+risk['stop_atr_mult']*r['atr'])
                 pattern_type = event['type'] if event is not None else mode
-                if event is not None and pattern_type != 'kdj_cross_in_zone' and cfg.get('timing', {}).get('stop_for_patterns', 'pattern_low') == 'pattern_low':
+                if event is not None and pattern_type != 'kdj_cross_in_zone' and (pattern_type in ('small_reclaim', 'small_break', 'structure_shift') or cfg.get('timing', {}).get('stop_for_patterns', 'pattern_low') == 'pattern_low'):
                     extreme = bars.iloc[event['start']:event.get('end', i)+1]['low' if side == 1 else 'high']
-                    stop = (extreme.min()-risk['stop_atr_mult']*r['atr']) if side == 1 else (extreme.max()+risk['stop_atr_mult']*r['atr'])
+                    pattern_stop = (extreme.min()-risk['stop_atr_mult']*r['atr']) if side == 1 else (extreme.max()+risk['stop_atr_mult']*r['atr'])
+                    if pattern_type in ('small_reclaim', 'small_break', 'structure_shift'):
+                        stop = min(stop, pattern_stop) if side == 1 else max(stop, pattern_stop)
+                    else:
+                        stop = pattern_stop
+                if event is not None and 'structure' in event and np.isfinite(event['structure']):
+                    structural_stop = event['structure']-side*risk['stop_atr_mult']*r['atr']
+                    stop = min(stop, structural_stop) if side == 1 else max(stop, structural_stop)
                 structure = r['last_low' if side == 1 else 'last_high']
                 if np.isfinite(structure):
                     structural = structure*(1-side*risk['stop_structure_buffer_pct'])

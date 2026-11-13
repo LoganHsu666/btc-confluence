@@ -227,12 +227,12 @@ experiments_mtf:
   entry_tfs: [15m, 1h, 4h, 1d]   # 交易周期全部对比；大级别周期按 tf_hierarchy 自动对应
   level_tf_sets: [[1d, 4h], [1d, 4h, 1h]]
   pivot_configs: [A, B, A+B]
-  divergence_validity_bars: [3, 6, 12]
-  kdj_window_bars: [0, 2, 4]
+  divergence_validity_bars: [6, 12]   # 预算：网格缩小
+  kdj_window_bars: [0, 4]
   min_core_hits: [2, 3]
-  direction_rule: [div_or_vegas, div_or_dif_pos, div_only]
+  direction_rule: [div_or_vegas, div_or_dif_pos]
   arbitration_tfs: [[1d], [1d, 4h], [1d, 4h, 1h]]
-  timing_modes: [kdj, spring, retest, kdj_or_patterns, kdj_and_pattern, small_structure, kdj_or_small]
+  timing_modes: [kdj, spring, retest, kdj_or_patterns, kdj_or_small]
   take_profit: [{take_profit: r_multiple, tp_r: 2.0}, {take_profit: r_multiple, tp_r: 1.5}, {take_profit: next_zone}]
   sizing: [risk_pct, full]
 
