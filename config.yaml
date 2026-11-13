@@ -169,3 +169,37 @@ ops:
   update_every_minutes: 5        # cron：每 5 分钟 REST 增量更新（1m/5m），每天 02:30 UTC 更新期货 OI 归档
   alerts_path: logs/alerts.jsonl # 错误告警落盘；以后可接推送（Telegram/邮件等），目前只写文件
   signal_push: {enabled: false}  # 未来信号推送占位；永远不自动交易
+
+# ======================= 多周期（MTF）版本 —— 新的主设计 =======================
+# 关键价位来自高周期（1d/4h/1h，各自只用本周期已收线 K 线；摆动点在本周期右侧 N 根收线后才可用），
+# 方向来自大周期（4h 主、1d 仲裁），入场/时机在 entry_tf（默认 15m）。旧版 5m 单周期保留为对比变体。
+strategy:
+  name: mtf_confluence           # mtf_confluence（新主设计）| confluence（旧 5m 单周期版）
+mtf:
+  entry_tf: 15m                  # 入场/时机周期：15m（默认）| 1h | 5m（仅对比）
+  level_tfs: [1d, 4h, 1h]        # 关键价位来源周期；对比 [1d, 4h]
+  level_tf_weights: {1d: 2.0, 4h: 1.5, 1h: 1.0}   # 共振打分中：每层得分 = 层权重 × 该层命中价位中最高周期的权重
+  level_layers_per_tf: [swing_pivot, fibonacci, vegas, volume_profile]   # 每个高周期计算这些价位层
+  floor_pivot_tf: 1d             # 口径 B 仍按前一 UTC 日
+  swing_n: {1d: 3, 4h: 3, 1h: 3} # 各周期摆动点左右 N 根
+  vp_lookback_bars: {1d: 60, 4h: 120, 1h: 200}  # 各周期 Volume Profile 回看根数（约 60 天 / 20 天 / 8 天）
+  direction_tf: 4h               # 方向层主周期（MACD 背离 + Vegas/EMA）
+  direction_rule: div_or_vegas   # div_or_vegas（4h 底背离有效期内 或 4h 收盘在 4h EMA144/169 通道上方）| div_or_dif_pos | div_only
+  divergence_validity_bars: 6    # 方向周期根数（4h×6=24 小时）；对比 3/6/12
+  arbitration_tfs: [1d]          # 仲裁周期：这些周期 Vegas 通道看空时禁止做多；对比 [1d,4h] / [1d,4h,1h]（1h 为次要）
+  kdj_window_bars: 2             # 入场周期根数：触及共振区后 X 根内出现 KDJ 超卖金叉；对比 0/2/4
+  stop_swing_tf: entry           # 结构止损用的摆动低点周期：entry（入场周期）
+  warmup_days: 400               # 1d EMA169 需约 169 天，再留余量
+experiments_mtf:
+  selection_metric: avg_r        # 预先声明：样本内每笔平均净 R（v1 发现 total_r 在全负时偏向“交易最少”的配置）
+  min_is_trades: 20
+  entry_tfs: [15m, 1h]
+  level_tf_sets: [[1d, 4h, 1h], [1d, 4h]]
+  pivot_configs: [A, B, A+B]
+  divergence_validity_bars: [3, 6, 12]
+  kdj_window_bars: [0, 2, 4]
+  min_core_hits: [2, 3]
+  direction_rule: [div_or_vegas, div_or_dif_pos, div_only]
+  arbitration_tfs: [[1d], [1d, 4h], [1d, 4h, 1h]]
+  take_profit: [{take_profit: r_multiple, tp_r: 2.0}, {take_profit: r_multiple, tp_r: 1.5}, {take_profit: next_zone}]
+  sizing: [risk_pct, full]
