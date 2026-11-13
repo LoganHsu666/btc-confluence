@@ -32,7 +32,7 @@ def test_swings_incremental_fib():
         assert fib.bands(t)==fib_bands(e,t,[.5])
         assert swing_pivot_bands(e[e.confirm_pos<=t],t,cfg)==inc.bands(t)
     assert fib_bands(e,0,[.5])==[]
-    assert len(vegas_bands(dict(tunnel_lo=2,tunnel_hi=3,ema_fast=2,ema_slow=3)))==3
+    assert len(vegas_bands(dict(tunnel_lo=2,tunnel_hi=3,ema_fast=2,ema_slow=3)))==2
 
 def test_profile_prefix_rolling_and_conservation():
     b=bars()
@@ -137,3 +137,11 @@ def test_swing_single_linkage_and_keep_last():
     assert len(swing_pivot_bands(e,4,cfg))==2
     out=swing_pivot_bands(e,4,cfg | {'keep_last_m':1})
     assert len(out)==1 and out[0].price==110
+
+
+def test_vegas_selected_point_bands_only():
+    row = dict(tunnel_lo=100, tunnel_hi=110, ema_fast=110, ema_slow=100, ema_filter=90)
+    bands = vegas_bands(row, ['ema_slow'])
+    assert [(b.lo, b.hi, b.label) for b in bands] == [(100, 100, 'vegas:ema_slow')]
+    assert all(b.lo == b.hi for b in vegas_bands(row))
+    assert vegas_bands(row, []) == []

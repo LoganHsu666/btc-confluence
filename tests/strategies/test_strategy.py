@@ -105,3 +105,21 @@ def test_nonempty_signal_prefix_causality():
     s = ConfluenceStrategy(cfg)
     assert not s.generate_signals(b, {}).empty
     assert lookahead_check(s, b, {}, [300, 600, 900]) == []
+
+
+def test_zone_geometry_configuration_changes_features():
+    cfg, bars = fixture()
+    for key, value in [('max_zone_width_pct', .001), ('vegas_zone_bands', ['ema_slow'])]:
+        other = deepcopy(cfg)
+        other['confluence'][key] = value
+        assert features_key(other) != features_key(cfg)
+    cfg['confluence'].update(max_zone_width_pct=.001, min_core_hits=1,
+                             core_layers=['vegas'], vegas_zone_bands=['ema_slow'])
+    features = ConfluenceStrategy(cfg).precompute(bars, {})
+    assert any(features.zones)
+    for zones in features.zones:
+        for z in zones:
+            assert z.lo == z.hi
+            assert 'vegas:ema_slow' in z.labels
+            assert 'vegas:ema_fast' not in z.labels
+            assert 'vegas:tunnel' not in z.labels

@@ -103,15 +103,15 @@ class ConfluenceStrategy:
             liquidations.append(lb)
             if i in confirmations:
                 sb, fb = swing.bands(i), fib.bands(i)
-            bands = vegas_bands(vrows[i]) + fb
+            bands = vegas_bands(vrows[i], co['vegas_zone_bands']) + fb
             if 'A' in co['pivot_config']:
                 bands += sb
             if 'B' in co['pivot_config']:
                 bands += floor_pivot_bands({x: floors[i][x] for x in ind['floor_pivot']['levels']})
-            # VP must be in the clustering graph even when remote: a chain can connect
-            # otherwise separated core bands. Do not discard distant resistance targets.
+            # Only core bands define geometry; VP attaches without bridging zones.
             zones = build_zones(bands+vp.bands(), tol, core_layers=co['core_layers'],
-                                confirm_layers=co['confirm_only_layers'], weights={})
+                                confirm_layers=co['confirm_only_layers'], weights={},
+                                max_zone_width_pct=co['max_zone_width_pct'])
             zones = [z for z in zones if z.core_hits >= co['min_core_hits']]
             all_zones.append(zones)
             longs.append([z for z in zones if z.center <= row['close']*(1+tol) and
@@ -135,7 +135,7 @@ class ConfluenceStrategy:
             for side, touches in ((1, f.touches_long[i]), (-1, f.touches_short[i])):
                 current = set()
                 for z in touches:
-                    # Labels identify a structural zone; bounds move with EMA/VP.
+                    # Labels identify a structural zone; bounds move with core EMA lines.
                     identity = (side, z.labels)
                     current.add(identity)
                     if identity not in active[side]:

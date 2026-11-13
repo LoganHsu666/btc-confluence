@@ -1,0 +1,141 @@
+"""Main study pipeline (GrokBot orchestration over Codex's strategy/backtest/evaluation modules).
+
+Protocol (never tune on OOS):
+  stage 1  pivot_config {A,B,A+B} x liquidation {off,on}               -> pick best by IS selection metric
+  stage 2  divergence validity {24,48,96} x KDJ window {0,6,12} x min_core_hits {2,3}  (on stage-1 winner)
+  stage 3  one-at-a-time: direction_rule (3), long_tf (3), take_profit (3)  (greedy, each on the running best)
+  sizing   risk_pct vs full: same signals; chosen by IS return / max drawdown
+OOS metrics are computed for every variant for REPORTING ONLY; selection uses IS only. Robustness: the final
+IS-selected config is run per calendar year on the full history (no tuning). Everything is saved to the registry.
+"""
+from __future__ import annotations
+import json
+import time
+from copy import deepcopy
+import numpy as np
+import pandas as pd
+from ..core.config import override, resolve, ROOT
+from ..core.logging_utils import get_logger
+from ..data_store.store import load_bars, load_oi_metrics, study_window
+from ..strategies import ConfluenceStrategy
+from ..backtest import run_backtest
+from ..risk import risk_report
+from ..evaluation import monte_carlo, lookahead_check
+from .registry import ExperimentRegistry, _jsonable
+
+log = get_logger("study")
+
+
+def _strip(m: dict) -> dict:
+    return {k: v for k, v in m.items() if k != "monthly_returns"}
+
+
+class Study:
+    def __init__(self, cfg: dict, months: int | None = None):
+        self.cfg = cfg
+        self.months = months or cfg["data"]["history_months"]
+        self.start, self.is_end, self.end = study_window(cfg, self.months)
+        warm = pd.Timedelta(days=cfg["data"]["warmup_days"])
+        self.bars = load_bars(cfg, cfg["data"]["interval"], self.start - warm, self.end)
+        oi = load_oi_metrics(cfg)
+        self.oi = oi[(oi.index >= self.start - warm - pd.Timedelta(days=1)) & (oi.index < self.end)]
+        self.aux = {"oi": self.oi, "timeframe": cfg["data"]["interval"], "cfg": cfg}
+        self.cache: dict = {}
+        self.rows: list[dict] = []
+        self.registry = ExperimentRegistry(resolve(cfg["experiments_registry"]["root"]), ROOT)
+        self.n_combos = 0
+
+    # ---- one variant -------------------------------------------------------------------------
+    def evaluate(self, overrides: dict, stage: str, keep=False):
+        cfg = override(self.cfg, overrides)
+        st = ConfluenceStrategy(cfg)
+        key = st.features_key(cfg)
+        if key not in self.cache:
+            t = time.time()
+            self.cache[key] = st.precompute(self.bars, self.aux)
+            log.info("precompute %s %.1fs", {k: v for k, v in overrides.items()}, time.time() - t)
+        f = self.cache[key]
+        sig = st.generate_signals(self.bars, self.aux, features=f)
+        res_is = run_backtest(self.bars, sig, cfg["risk"], self.start, self.is_end)
+        res_oos = run_backtest(self.bars, sig, cfg["risk"], self.is_end, self.end)
+        self.n_combos += 1
+        row = {"stage": stage, "overrides": overrides, "is": res_is.meta["metrics"], "oos": res_oos.meta["metrics"],
+               "n_signals_window": int(((sig.index >= self.start) & (sig.index < self.end)).sum())}
+        self.rows.append(row)
+        log.info("[%s] %s IS trades=%s totR=%.1f ret=%.3f | OOS trades=%s totR=%.1f ret=%.3f", stage, overrides,
+                 row["is"]["trades"], row["is"]["total_r"], row["is"]["total_return"], row["oos"]["trades"],
+                 row["oos"]["total_r"], row["oos"]["total_return"])
+        if keep:
+            return row, cfg, st, f, sig, res_is, res_oos
+        return row
+
+    def _best(self, rows, metric):
+        mt = self.cfg["experiments"]["min_is_trades"]
+        ok = [r for r in rows if r["is"]["trades"] >= mt] or rows
+        return max(ok, key=lambda r: (r["is"][metric] if r["is"][metric] is not None else -1e9))
+
+    # ---- protocol ----------------------------------------------------------------------------
+    def run(self) -> dict:
+        ex = self.cfg["experiments"]
+        metric = ex["selection_metric"]
+        s1 = [self.evaluate({"confluence.pivot_config": p, "liquidation.enabled": l}, "1_pivot_liq")
+              for p in ex["pivot_configs"] for l in ex["liquidation"]]
+        best = dict(self._best(s1, metric)["overrides"])
+        s2 = []
+        for v in ex["divergence_validity_bars"]:
+            for k in ex["kdj_window_bars"]:
+                for h in ex["min_core_hits"]:
+                    s2.append(self.evaluate({**best, "indicators.divergence.validity_bars": v,
+                                             "signals.kdj_window_bars": k, "confluence.min_core_hits": h}, "2_signal_grid"))
+        best = dict(self._best(s2, metric)["overrides"])
+        oat = {}
+        for name, key, values in [("direction_rule", "signals.direction_rule", ex["direction_rule"]),
+                                  ("long_tf", "timeframes.long_tf", ex["long_tf"])]:
+            rows = [self.evaluate({**best, key: v}, f"3_{name}") for v in values]
+            oat[name] = rows
+            best = dict(self._best(rows, metric)["overrides"])
+        rows = []
+        for tp in ex["take_profit"]:
+            o = {**best, **{f"risk.{k}": v for k, v in tp.items()}}
+            rows.append(self.evaluate(o, "3_take_profit"))
+        oat["take_profit"] = rows
+        best = dict(self._best(rows, metric)["overrides"])
+        # sizing: same signals -> judge by IS return / maxDD (Calmar-like)
+        srows = [self.evaluate({**best, "risk.sizing": s}, "4_sizing") for s in ex["sizing"]]
+
+        def calmar(r):
+            m = r["is"]
+            return (m["total_return"] or 0) / max(m["max_drawdown"] or 1e-9, 1e-9)
+        best = dict(max(srows, key=calmar)["overrides"])
+        final_row, cfg, st, f, sig, r_is, r_oos = self.evaluate(best, "final", keep=True)
+        self.final = dict(cfg=cfg, strategy=st, features=f, signals=sig, is_=r_is, oos=r_oos, overrides=best)
+        return {"stage1": s1, "stage2": s2, "oat": oat, "sizing": srows, "final": final_row,
+                "selected_overrides": best, "n_combos": self.n_combos}
+
+
+def per_year_robustness(cfg: dict, overrides: dict, years: list[int] | None = None) -> list[dict]:
+    """Fixed (IS-selected) params, each calendar year separately with warmup. Reporting only — no tuning."""
+    c = override(cfg, overrides)
+    first = pd.Timestamp(cfg["data"]["history_start_utc"]).year
+    last = pd.Timestamp(cfg["data"]["end_utc"]).year
+    years = years or list(range(first, last + 1))
+    oi_all = load_oi_metrics(cfg)
+    out = []
+    for y in years:
+        ys = pd.Timestamp(year=y, month=1, day=1, tz="UTC")
+        ye = min(pd.Timestamp(year=y + 1, month=1, day=1, tz="UTC"), pd.Timestamp(cfg["data"]["end_utc"]))
+        bars = load_bars(c, c["data"]["interval"], ys - pd.Timedelta(days=c["data"]["warmup_days"]), ye)
+        if len(bars) < 5000:
+            continue
+        oi = oi_all[(oi_all.index >= ys - pd.Timedelta(days=c["data"]["warmup_days"] + 1)) & (oi_all.index < ye)]
+        st = ConfluenceStrategy(c)
+        t = time.time()
+        sig = st.generate_signals(bars, {"oi": oi, "timeframe": c["data"]["interval"], "cfg": c})
+        res = run_backtest(bars, sig, c["risk"], max(ys, bars.index[0]), ye)
+        m = res.meta["metrics"]
+        start_px, end_px = float(bars.loc[bars.index >= ys, "close"].iloc[0]), float(bars["close"].iloc[-1])
+        out.append({"year": y, "from": max(ys, bars.index[0]).isoformat(), "to": ye.isoformat(),
+                    "oi_available": bool(len(oi)), "btc_buy_hold": end_px / start_px - 1, **_strip(m),
+                    "monthly_returns": m["monthly_returns"]})
+        log.info("year %s: trades=%s ret=%.3f dd=%.3f (%.0fs)", y, m["trades"], m["total_return"], m["max_drawdown"], time.time() - t)
+    return out

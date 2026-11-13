@@ -10,11 +10,13 @@
 - `SwingPivotBands(events, cfg)`：预排序和缓存事件；`bands(t_pos)`、`iter_bands(positions)`；位置必须不递减。每次仅摄入新确认事件，计算成本与 keep_last_m 有关，与总历史长度无关。
 - `floor_pivots(bars) -> DataFrame[P,R1,S1,R2,S2,R3,S3]`：返回原索引。UTC 自然日 H/L/C 在下一自然日开盘才可用，不跨缺失日填充。第一天无值。完整日指日历已经结束，交易所缺线不补造；输入若从日中开始，首日使用已有观测。
 - `floor_pivot_bands(row) -> list[LevelBand]`：有限的 P/S1/S2/S3/R1/R2/R3 转零宽带，标签 B:*。
-- `vegas_bands(row) -> list[LevelBand]`：row 包含 tunnel_lo、tunnel_hi、ema_fast、ema_slow。返回 vegas:tunnel、vegas:ema_fast、vegas:ema_slow；通道代表价为中点，三者均属同一 vegas 层。
+- `vegas_bands(row, zone_bands=('ema_fast', 'ema_slow')) -> list[LevelBand]`：仅将指定 EMA 线转为零宽点带，标签 vegas:线名，均属同一 vegas 层。支持 ema_fast、ema_slow、ema_filter；跳过缺失值。不输出通道区间带，避免趋势中的宽通道扩大位置区域。通道上下沿仍可用于长周期状态判断。
 - `fib_bands(events, t_pos, levels) -> list[LevelBand]`；`FibonacciBands(events, levels).bands(t_pos)` 为顺序版本。使用截至 t 最新一对相邻异类事件（不是任意一对极值），高低同一 pivot_time 时以事件顺序处理。上行从高点向下回撤，下行从低点向上回撤。标签 fib:比例。
 - `volume_profile_bands(bars, t_pos, lookback=200, bin_pct=0.001, top_pct=0.30) -> list[LevelBand]`：包含 t，只有当前回看窗口。
 - `RollingVolumeProfile(lookback=200, bin_pct=0.001, top_pct=0.30)`：`update(bar) -> self`，bar 为带 low/high/volume 的映射或 Series；`bands() -> list[LevelBand]`。固定全局 log1p(bin_pct) 网格，价格在每根 low/high 上按单位价格均匀分配成交量，边缘箱按实际覆盖长度分配。零振幅成交量全部落入一个箱。队列增删窗口贡献，避免每根重算历史。POC 最大量箱（平量取低价箱），密集箱按成交量降序选至累计占比达到 top_pct，再合并连续箱；POC 也可能属于密集带。标签 vp:poc / vp:dense，默认 weight=1。
 - `LiquidationEstimator(cfg, oi=None, bar_ms=300_000)`：`step(bar, timestamp=None, oi_value=None) -> list[LevelBand]`；`bands(price) -> list[LevelBand]` 查询当前显著箱。timestamp 是本线开盘，省略则用 Series.name，必须严格递增。oi 为 UTC 索引、sum_open_interest 列（BTC）的 DataFrame。bar 至少含 high/low/close。oi_value 是调用方**已完成可用性过滤**的快照覆盖值，不代表原始未来快照。
+
+VP（筹码集中度）仅供确认，不能定义关键价位；confluence 仅将其附加到容差扩展后与带重叠的核心区域，不改变区域边界、不桥接区域。核心区域受 confluence.max_zone_width_pct 限制。清算仅用于策略的附近加分和 TP 目标，不参与区域构建。
 
 ## 清算估算的约定与限制
 这是持仓分布的免费近似，并非真实交易所清算账本或 Coinglass 数据。未知多空占比由 long_share 假定，各杠杆权重归一化。首个 OI 只建立基线，没有新增差量，因此没有带；没有 OI 数据则没有带。快照在本线收盘 >= 快照时间 + availability_lag_bars*bar_ms 时可用；每根只用最后一条可用快照，与旧基线求净差，适配更粗周期。快照间没有新数据时保留并衰减已有估算，不凭空推断缺失 OI。
@@ -26,7 +28,7 @@
 ## 使用的 config 键
 - 摆动 cfg 传 `indicators.swing_pivot`：keep_last_m、cluster_pct、time_decay_half_life_bars；n 由调用方生成事件时使用。
 - Fibonacci 传 `indicators.fibonacci.levels`。
-- Vegas 传 indicators 输出行；周期由调用方配置。
+- Vegas 传 indicators 输出行与 confluence.vegas_zone_bands；周期由调用方配置。
 - 成交量传 `indicators.volume_profile.lookback_bars` → lookback，bin_pct，value_area_top_pct → top_pct。
 - floor_pivot.levels 由调用方筛选输出行/带（本函数默认返回全部七条）。
 - 清算 cfg 传 `liquidation`：availability_lag_bars、long_share、leverage_tiers、leverage_weights、maintenance_margin、half_life_bars、bin_pct、cluster_quantile；bar_ms 传当前研究周期毫秒。enabled、proximity_pct、use_as_tp_target 是策略层职责。

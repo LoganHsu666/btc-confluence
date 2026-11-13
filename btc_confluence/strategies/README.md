@@ -15,10 +15,10 @@
 
 审核上下文含 recent_bars（截至当前的窗口 DataFrame）、indicators 字典、可选 chart_image_path。返回 `{'approve': bool, 'reason': str}`；键为含决策时间的候选与审核器名称的 SHA1。审核器名称应含实现版本；同名版本及候选必须代表同一判断规则。拒绝消耗该触碰机会。PassThroughReviewer 仅在测试内定义。
 
-相同标签且连续触碰视作一次 episode；中断后重触允许新信号。清算在几何聚类之后加分，不能创建/扩大 zone；VP 始终参与聚类。摆动价格带几何仅在新确认事件时更新；时间衰减权重不参与按层计分，因此无需逐根重算。双长周期始终预计算；无已收盘长周期数据时为 neutral。
+相同标签且连续触碰视作一次 episode；中断后重触允许新信号。清算在几何聚类之后加分，不能创建/扩大 zone；VP（筹码集中度）仅在与容差扩展区域重叠时附加确认，不能定义边界或桥接区域。仅 core_layers 聚类，合并后宽度 hi/lo-1 不超过 confluence.max_zone_width_pct；过宽的原始核心带忽略。Vegas 位置层仅使用 confluence.vegas_zone_bands 指定 EMA 线的零宽带，不使用整个通道区间；双长周期通道状态逻辑保持不变。max_zone_width_pct 与 vegas_zone_bands 均纳入 features_key。摆动价格带几何仅在新确认事件时更新；时间衰减权重不参与按层计分，因此无需逐根重算。双长周期始终预计算；无已收盘长周期数据时为 neutral。
 
 依赖：core、indicators、levels、confluence 公共接口，numpy/pandas。OI 清算是近似模型，详见 levels。
 
-性能实测（2026-11-13，本运行环境，固定 seed=42 的对数随机游走，逐根 OI，默认配置，清算开启）：115,000 根 precompute 29.486 秒，峰值 RSS 676.08 MiB；970,000 根 252.814 秒，峰值 RSS 4657.05 MiB。均保留全量特征，1h/4h 同时计算，无网络。不同价格振幅、VP 分箱数及清算活跃箱数量会影响耗时和内存；这些不是实盘历史数据测量。
+旧版性能实测（本次聚类修复前，2026-11-13，本运行环境，固定 seed=42 的对数随机游走，逐根 OI，默认配置，清算开启）：115,000 根 precompute 29.486 秒，峰值 RSS 676.08 MiB；970,000 根 252.814 秒，峰值 RSS 4657.05 MiB。均保留全量特征，1h/4h 同时计算，无网络。不同价格振幅、VP 分箱数及清算活跃箱数量会影响耗时和内存；这些不是实盘历史数据测量。
 
 复现：`PYTHONPATH=. .venv/bin/python tests/strategies/profile_precompute.py 115000`（或 970000）；不纳入常规 pytest。缓存几何及增量 VP/清算使吞吐约 3,800–3,900 根/秒，无需裁剪远端 zone，因此 next_zone 目标仍完整。

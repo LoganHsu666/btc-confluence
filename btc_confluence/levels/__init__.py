@@ -68,14 +68,15 @@ def floor_pivot_bands(row):
     return [LevelBand(float(row[k]), float(row[k]), float(row[k]), 'floor_pivot', 'B:'+k)
             for k in ('P','S1','S2','S3','R1','R2','R3') if k in row and pd.notna(row[k])]
 
-def vegas_bands(row):
-    if any(pd.isna(row[k]) for k in ('tunnel_lo','tunnel_hi','ema_fast','ema_slow')):
-        return []
-    lo, hi = float(row['tunnel_lo']), float(row['tunnel_hi'])
-    out = [LevelBand((lo+hi)/2, lo, hi, 'vegas', 'vegas:tunnel')]
-    for k in ('ema_fast','ema_slow'):
-        p = float(row[k])
-        out.append(LevelBand(p,p,p,'vegas','vegas:'+k))
+def vegas_bands(row, zone_bands=('ema_fast', 'ema_slow')):
+    """Selected EMA lines as point bands; the tunnel is never a zone band."""
+    out = []
+    for k in dict.fromkeys(zone_bands):
+        if k not in ('ema_fast', 'ema_slow', 'ema_filter'):
+            raise ValueError('Vegas zone bands must name EMA lines')
+        if pd.notna(row[k]):
+            p = float(row[k])
+            out.append(LevelBand(p, p, p, 'vegas', 'vegas:' + k))
     return out
 
 class FibonacciBands:

@@ -101,6 +101,7 @@ liquidation:
 confluence:
   pivot_config: A+B              # A | B | A+B
   zone_tolerance_pct: 0.003      # 价位间距 ≤0.3% 视为同一共振区
+  touch_tolerance_pct: 0.0       # 触及判定容差：K线最低价进入共振区[lo,hi]且收盘不跌破lo（0=必须真实进入区内）；与聚类容差 0.3% 分开
   max_zone_width_pct: 0.006      # 单个共振区最大宽度（防止单链聚类把一串价位连成一大片）
   vegas_zone_bands: [ema_fast, ema_slow]   # 参与共振的 Vegas 价位（通道上下沿两条线；整个通道区间不作为价位带）
   min_core_hits: 2               # 核心定位层(A/B/Vegas/Fib)最少命中数；对比 2/3
