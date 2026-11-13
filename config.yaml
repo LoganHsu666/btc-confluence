@@ -201,5 +201,31 @@ experiments_mtf:
   min_core_hits: [2, 3]
   direction_rule: [div_or_vegas, div_or_dif_pos, div_only]
   arbitration_tfs: [[1d], [1d, 4h], [1d, 4h, 1h]]
+  timing_modes: [kdj, spring, retest, kdj_or_patterns, kdj_and_pattern]
   take_profit: [{take_profit: r_multiple, tp_r: 2.0}, {take_profit: r_multiple, tp_r: 1.5}, {take_profit: next_zone}]
   sizing: [risk_pct, full]
+
+# ======================= 时机层入场形态（用户假设；可开关） =======================
+# 所有形态仍必须同时满足方向层 + 位置层（共振区）；只替换/补充“时机层”。只用已收线 K 线判断。
+timing:
+  mode: kdj                      # kdj | spring | retest | kdj_or_patterns | kdj_and_pattern
+  kdj_and_pattern_window_bars: 4 # kdj_and_pattern：KDJ 金叉与任一形态在 N 根入场K线内先后出现即可
+  spring:                        # (1) 假跌破 / 收回（spring）：收盘跌破支撑区下沿，X 根内收盘重新站上区下沿
+    enabled: true
+    min_penetration_pct: 0.001   # 跌破收盘价至少低于区下沿 0.1%
+    max_penetration_pct: 0.02    # 跌破超过 2% 视为真破位，不算
+    reclaim_within_bars: 6       # 1–6 根内收回
+    reclaim_close_above: lo      # 收回标准：收盘 > 区下沿（lo）| 区中心（center）
+  retest:                        # (2) 突破—回踩—再突破：收盘上破阻力区上沿 → 回落到区内/区下 → Y 根内再次收盘站上区上沿
+    enabled: true
+    min_breakout_pct: 0.001      # 首次突破收盘至少高于区上沿 0.1%
+    retest_depth: into_zone      # into_zone（最低价回到区内即可）| below_zone（收盘跌回区下沿以下）
+    rebreak_within_bars: 12      # 首次突破后 Y 根内完成回踩 + 再突破
+  stop_for_patterns: pattern_low # 形态入场止损：pattern_low（形态最低点 − 0.5ATR，与结构低点取更远）| zone（同 KDJ 规则）
+event_study:                     # 形态基础概率统计（直接检验用户假设）
+  horizons_bars: [4, 16, 48]     # 前瞻收益周期（入场周期根数）
+  r_unit: atr                    # 1R = 1×ATR(14)（入场周期）
+  r_mult: 1.0                    # 统计“先 +1R 还是先 −1R”
+  max_bars: 96                   # 最长观察 96 根
+  random_baseline_samples: 5000  # 随机基线：随机抽取入场K线（同一时期、同样的方向/位置条件可选）
+  seed: 42
