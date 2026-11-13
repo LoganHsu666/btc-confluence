@@ -257,6 +257,7 @@ class MTFStudy(Study):
         except Exception as e:  # noqa
             log.exception("level method step failed: %s", e)
             self.level_step = None
+            self.level_step_error = str(e)
         if self.level_overrides:
             self.cfg = override(self.cfg, self.level_overrides)   # chosen on IS; applied to every later variant
         s1 = []

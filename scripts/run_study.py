@@ -73,7 +73,7 @@ def _count_ablation(ab):
         return 0
     x = ab.get("is") if isinstance(ab, dict) else None
     if isinstance(x, dict):
-        for k in ("n_variants", "n_combos", "n_tests"):
+        for k in ("n_variants_tested", "n_variants", "n_combos", "n_tests"):
             if isinstance(x.get(k), int):
                 return x[k]
         for k in ("rows", "variants", "results"):
@@ -102,7 +102,7 @@ def overfit_section(cfg, study, res, fin, ablation, a):
         seen.add(k); cols[f"v{i}:{r['stage']}"] = study.daily[i]["is"]
     mat = pd.DataFrame(cols).fillna(0.0)
     trial_sr = [sharpe(mat[c].values) for c in mat.columns]
-    sel_key = json.dumps(res["selected_overrides"], sort_keys=True, default=str)
+    sel_key = json.dumps(fin["overrides"], sort_keys=True, default=str)
     sel_i = next((i for i, r in enumerate(study.rows) if json.dumps(r["overrides"], sort_keys=True, default=str) == sel_key), None)
     dsr_is = deflated_sharpe(study.daily[sel_i]["is"].values, study.n_combos, trial_sr) if sel_i is not None else None
     dsr_oos = deflated_sharpe(study.daily[sel_i]["oos"].values, 1, [0.0]) if sel_i is not None else None   # 1 trial = PSR vs 0
@@ -238,6 +238,7 @@ def main():
         curves[label] = {"is": equity_daily(ri.equity), "oos": equity_daily(ro.equity), "chained": equity_daily(full),
                          "dd": drawdown(full)}
 
+    errors = {"level_method": study.level_step_error} if getattr(study, "level_step_error", None) else {}
     pattern_study, level_study = None, None
     if a.design == "mtf":
         try:
@@ -246,12 +247,14 @@ def main():
                              "oos": windowed_event_study(bars_f, ev, fin["cfg"], study.is_end, study.end),
                              "n_events_by_type": ev[(ev["time"] >= study.start) & (ev["time"] < study.end)]["type"].value_counts().to_dict()}
         except Exception as e:  # noqa
+            errors["pattern event study"] = str(e)
             log.exception("pattern event study failed: %s", e)
         try:
             from btc_confluence.evaluation import level_validation_study
             level_study = {"is": level_validation_study(bars_f, fin["features"], fin["cfg"], study.start, study.is_end),
                            "oos": level_validation_study(bars_f, fin["features"], fin["cfg"], study.is_end, study.end)}
         except Exception as e:  # noqa
+            errors["level validation study"] = str(e)
             log.exception("level validation study failed: %s", e)
     ablation = None
     if a.design == "mtf":
@@ -261,14 +264,21 @@ def main():
             ablation = {"is": ablation_study(bars_f, ab_aux, fin["cfg"], study.start, study.is_end, strat_cls),
                         "oos": ablation_study(bars_f, ab_aux, fin["cfg"], study.is_end, study.end, strat_cls)}
         except Exception as e:  # noqa
+            errors["ablation study"] = str(e)
             log.exception("ablation study failed: %s", e)
     overfit = None
     if a.design == "mtf" and cfg.get("overfit"):
         try:
             overfit = overfit_section(cfg, study, res, fin, ablation, a)
         except Exception as e:  # noqa
+            errors["overfit section"] = str(e)
             log.exception("overfit section failed: %s", e)
-    robustness = [] if a.skip_robustness else (per_year_robustness_mtf(cfg, res["selected_overrides"]) if a.design == "mtf" else per_year_robustness(cfg, fin["overrides"]))
+    robustness = None
+    try:
+        robustness = [] if a.skip_robustness else (per_year_robustness_mtf(cfg, res["selected_overrides"]) if a.design == "mtf" else per_year_robustness(cfg, fin["overrides"]))
+    except Exception as e:
+        errors["robustness_by_year"] = str(e)
+        log.exception("per-year robustness failed: %s", e)
     v1p = resolve(cfg["output"]["reports_dir"]) / ("v1_5m_24m" if study.months == 24 else "v1_5m_12m") / "study_results.json"
     v1_ref = None
     if a.design == "mtf" and v1p.exists():
@@ -282,6 +292,7 @@ def main():
     for k in ("klines_1m", "klines_5m"):
         gap.get(k, {}).pop("gaps", None)
     result = {
+        "errors": errors,
         "generated_utc": pd.Timestamp.now(tz="UTC").isoformat(),
         "window": {"start": study.start.isoformat(), "is_end": study.is_end.isoformat(), "end": study.end.isoformat(),
                    "months": study.months, "bars_loaded": len(study.bars)},
@@ -294,6 +305,7 @@ def main():
         "final": {"is": res["final"]["is"], "oos": res["final"]["oos"]},
         "risk": risk, "monte_carlo": mc, "cost_diagnostic": cost_diag, "lookahead_mismatches": la, "duplicates": dup,
         "curves": curves, "robustness_by_year": robustness,
+        "liquidation_effect": {"rows": [r for r in study.rows if r["stage"].startswith("R_liq")], "selected": {"is": _strip(res["final"]["is"]), "oos": _strip(res["final"]["oos"]) }},
         "trade_windows": trade_windows(bars_f, trades, fin["features"]),
         "trades": trades.drop(columns=["detail"]).to_dict("records"),
         "runtime_s": round(time.time() - t0, 1),

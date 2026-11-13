@@ -132,12 +132,16 @@ def level_method_comparison(bars, aux, cfg, start, end, variants=None):
     precomputes once, with liquidation disabled for this geometry study.
     """
     from copy import deepcopy
+    import time
+    from btc_confluence.core.logging_utils import get_logger
+    log = get_logger("level_comparison")
     from btc_confluence.strategies.mtf import MTFConfluenceStrategy
 
     variants = cfg.get('level_validation_grid', {}).get('variants', []) if variants is None else variants
     output = {}
     for variant in variants:
         name = variant['name']
+        started = time.monotonic()
         if name in output:
             raise ValueError('duplicate level variant: '+name)
         effective = deepcopy(cfg)
@@ -175,6 +179,7 @@ def level_method_comparison(bars, aux, cfg, start, end, variants=None):
                                                    for q, b in zip(rs['quality_quantiles'], bs['quality_quantiles'])])
         result.update(result['overall'])
         output[name] = result
+        log.info("%s [%s, %s): %.1fs, touches=%s", name, start, end, time.monotonic()-started, result['n_touches'])
     return output
 
 
