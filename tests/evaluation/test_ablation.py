@@ -33,6 +33,7 @@ def test_ablation_seed_cap_one_precompute_and_json():
 
 def test_trendline_feature_key_and_core_prefix():
     cfg, bars = fixture(1800)
+    cfg['ranges']['enabled'] = False
     cfg['mtf'].update(level_tfs=['1h'], level_layers_per_tf=['trendline'])
     cfg['confluence']['pivot_config'] = 'A'
     cfg['trendline']['slope_max_atr_per_bar'] = 2.

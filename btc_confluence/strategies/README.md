@@ -99,3 +99,21 @@ trendline 属于 confluence.core_layers，参与聚类、min_core_hits 和 score
 本次趋势线版本实测：110,000 根合成 15m 柱、seed=42、默认配置、逐根 OI，
 MTF precompute 19.85 秒，复用特征 generate_signals 2.93 秒。
 复现及全部 77 变体研究基准：`PYTHONPATH=. .venv/bin/python tests/strategies/profile_ablation.py`。
+
+## 大波段定位与区间核心层
+
+MTF 的 swing A、Fibonacci 锚点、趋势线统一经 pivot_events 分派；
+pivots.method 缺省 zigzag，以来源周期 ATR 自适应阈值确认大波段。
+fractal 只作对照，N 使用 pivots.fractal_n，缺失回退 mtf.swing_n。
+以上替代“所有周期固定小 N”的定位逻辑；背离与入场结构止损仍使用各自 indicators 参数。
+只有确认柱收盘后才向入场周期对齐，形成中 HTF 不可见。
+
+ranges.enabled 时，无需修改 confluence.core_layers 或 level_layers_per_tf，
+代码自动加入 range 核心层，并在 ranges.tfs 上计算边界（可独立于 level_tfs）。
+range 独立计核心命中；信号层权重缺省 1.0，显式 confluence.weights.range 可覆盖，
+乘命中来源周期的最高 level_tf_weights。标签保留来源周期和翻转标记。
+含翻转边界的区域质量额外增加 100×ranges.flip_quality_bonus，components.flip
+暴露该 0–1 分量；不按 component_weights 再加权，总分封顶 100。
+
+pivots/ranges 配置纳入 MTF 特征键，避免不同定位方法复用错误缓存。
+消融研究重建生产区域时也自动加入启用的 range，以保持完整模型一致。

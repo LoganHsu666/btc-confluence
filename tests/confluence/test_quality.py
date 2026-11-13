@@ -21,7 +21,7 @@ def test_components_maturity_and_prefix():
     z, c, h = fixture()
     assert zone_quality(z, h, 2, c)['components']['prior_reactions'] == 0
     q = zone_quality(z, h, 3, c)['components']
-    assert q == pytest.approx(dict(tf=1., prior_reactions=1/3, reaction_strength=1., volume=1., recency=2**(-.5), layers=.4))
+    assert q == pytest.approx(dict(tf=1., prior_reactions=1/3, reaction_strength=1., volume=1., recency=2**(-.5), layers=.4, flip=0.))
     assert zone_quality(z, h, 5, c)['components']['recency'] == pytest.approx(2**(-1.5))
     assert zone_quality(z, h, 5, c)['components']['prior_reactions'] == 1/3
     tracker = ZoneHistoryTracker(c)

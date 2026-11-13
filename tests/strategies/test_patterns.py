@@ -129,7 +129,7 @@ def test_quality_detail_and_filter():
     out = strategy.generate_signals(bars, {}, f)
     detail = json.loads(out.iloc[0].detail)
     assert 0 <= detail['quality'] <= 100
-    assert len(detail['quality_components']) == 6
+    assert len(detail['quality_components']) == 7
     cfg['level_quality']['min_quality_for_signal'] = 100
     assert MTFConfluenceStrategy(cfg).generate_signals(bars, {}, f).empty
 

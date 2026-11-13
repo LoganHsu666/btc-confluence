@@ -154,7 +154,7 @@ def ablation_study(bars, aux, cfg, start, end, strategy_cls):
                 else:
                     zs = build_zones(selected, co['zone_tolerance_pct'],
                                      max_zone_width_pct=co['max_zone_width_pct'],
-                                     core_layers=co['core_layers'] if production_cfg else sources,
+                                     core_layers=(list(co['core_layers']) + (['range'] if c.get('ranges', {}).get('enabled', False) else [])) if production_cfg else sources,
                                      confirm_layers=co['confirm_only_layers'] if production_cfg else [], weights={})
                     zs = [z for z in zs if z.core_hits >= co['min_core_hits']]
                 if production_cfg is None and len(sources) > 1:
@@ -207,6 +207,8 @@ def ablation_study(bars, aux, cfg, start, end, strategy_cls):
     def production(drop_level=None, drop_timing=None, drop_direction=None):
         c = deepcopy(cfg)
         sources = set(c['mtf']['level_layers_per_tf']) | {'floor_pivot'}
+        if c.get('ranges', {}).get('enabled', False):
+            sources.add('range')
         if 'A' not in c['confluence']['pivot_config']:
             sources.discard('swing_pivot')
         if 'B' not in c['confluence']['pivot_config']:

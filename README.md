@@ -60,3 +60,20 @@ nohup .venv/bin/python scripts/run_scheduler.py &    # 常驻调度（盒子上�
 .venv/bin/python scripts/run_backtest.py --timeframe 15m --start 2024-01-01 --end 2025-01-01 --set confluence.pivot_config=A
 ```
 每次运行自动登记到 `experiments_registry/`（config、git commit、指标、产物）。
+
+## 策略预设对比（同一引擎，`config.yaml → presets`）
+| 预设 | 方向 | 位置 | 确认 | 出场 |
+|---|---|---|---|---|
+| `spec_confluence` | 规格版（MACD 背离/DIF + Vegas/EMA，样本内选择） | 大周期共振区 | KDJ/形态 | 规格版止损 + R 倍数/下一区止盈 |
+| `blogger_dow_vegas_fib` | 方向周期道氏结构 HH/HL | Vegas 通道 + 大周期波段位 | 筹码(VP) + 估算清算 | 止损：0.786 回撤位或波段低点之外取更远；止盈：最近大周期波段 1.272/1.618 扩展（第一个 ≥1R） |
+| `yanchibit_rules` | MACD 零轴上方 + 趋势线未破 | 大周期波段位 + 震荡区间上下沿 + 极性互换位 | 资金费率过滤；假突破禁多 | 分批止盈（TP1 走 75%，留 25% 保本跑到 4R）、浮盈 1R 后移保本、止盈后同区不追 |
+
+`yanchibit_rules` 的规则来自博主 颜驰Bit 的音频转写（`/workspace/yanchibit/transcripts/`，fox 整理）：破阻变撑、区间下沿做多/突破后顺势、优先右侧收盘确认（左侧只在预设位）、上破前高后收回区间=强烈看空、MACD 零轴 + 趋势线判断趋势、资金费率高（≥0.01%/8h）不利多头、到目标先大部分止盈、有浮盈移保本、小止损、止盈后不追。
+**他本人基本不用 Vegas / 斐波那契 / 筹码 / 清算**——这些是我们的加法，只在 `blogger_dow_vegas_fib` 里。还额外对比了“规格版 + 颜驰Bit 出场”，以隔离出场规则本身的贡献。
+他的帖子配图（SNDK/SKHYNIX 等个股，非 BTC）只作画线方式的视觉参考，不参与训练/调参。
+
+### 资金费率数据
+- 来源：data.binance.vision `futures/um/monthly/fundingRate/BTCUSDT`，2020-01 起，每 8h 一条（`data/futures/funding.parquet`）。
+- 点时：费率在结算时刻 `calc_time` 之后才可用。
+- 增量：`fapi.binance.com` 在本机所在地区返回 451（受限），因此增量退回为“刷新月度归档”——当月费率要到次月初归档发布后才补齐；最近几周缺失时过滤器视为“无数据、不过滤”。
+- 运行 `python scripts/fetch_funding.py`；调度器每日任务自动刷新。

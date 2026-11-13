@@ -65,8 +65,9 @@ class ZoneHistoryTracker:
                           volume=float(np.mean(spikes)) if touches else 0.,
                           recency=0.5**((t-max(x[1] for x in holds))/c.get('recency_half_life_bars', 480)) if holds else 0.,
                           layers=min(1., len(set(zone.layers))/5))
+        components['flip'] = float(c.get('flip_quality_bonus', 0.)) if any(label.endswith(':flipped') for label in zone.labels) else 0.
         weights = c.get('component_weights', {})
-        return {'score': float(np.clip(100*sum(weights.get(k, 0)*v for k, v in components.items()), 0, 100)),
+        return {'score': float(np.clip(100*(sum(weights.get(k, 0)*v for k, v in components.items() if k != 'flip') + components['flip']), 0, 100)),
                 'components': {k: float(v) for k, v in components.items()}}
 
 

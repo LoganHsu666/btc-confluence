@@ -67,3 +67,19 @@ close 穿越超过 invalidate_close_atr × 当柱 ATR 永久删除该候选。
 投影带为 line(t) ± band_half_width_atr × ATR_t，层为 trendline。
 MTF 显式传入 cfg_tl.tf，输出 `4h:TL:up` 等标签和 tf；独立调用也可传 tf，
 或由 bars_tf.attrs.timeframe / 固定频率 DatetimeIndex 推断；无周期元数据时 tf 为空。
+
+## 盘整区间与极性翻转
+
+`RangeTracker(bars_tf, atr_tf, cfg_ranges, tf).bands(t_pos)` 接受不递减的
+来源周期位置，只摄入截至 t_pos 已收线数据。最近 min_bars 窗口满足
+`max(high)-min(low) < max_width_atr*ATR_t` 即形成区间；更长同终点窗口
+不会更窄，因此无需逐长度扫描。每次采用最新合格窗口，不合格时保留最近区间。
+先对上一已知边界检查突破，再更新窗口；仅当 close 越过边界且距离
+≥ breakout_close_atr×当前 ATR 才翻转，影线不触发。
+突破后至少等待 min_bars 根新柱再识别新区间；旧翻转边界独立保留。
+年龄从该窗口识别时开始，超过 max_age_bars 后过期，突破不刷新年龄。
+
+输出零宽 LevelBand，layer=range、tf 为输入周期，标签如
+`4h:RANGE:top` / `4h:RANGE:bottom`；翻转追加 `:flipped`。
+side 为 support/resistance，top 翻转成 support，bottom 翻转成 resistance。
+区间识别和边界维护均只依赖前缀数据，跳跃查询会顺序处理遗漏柱。

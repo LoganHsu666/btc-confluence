@@ -47,6 +47,8 @@ def test_prefix_and_lookahead():
 
 def test_htf_pivot_confirmation():
     cfg, bars = fixture(1600)
+    cfg['pivots'] = {'method': 'fractal', 'fractal_n': {'4h': 2}}
+    cfg['ranges']['enabled'] = False
     cfg['mtf'].update(level_tfs=['4h'], level_layers_per_tf=['swing_pivot'], swing_n={'4h': 2})
     cfg['confluence'].update(pivot_config='A', max_zone_width_pct=.1)
     htf = resample_closed(bars, '4h', 900000)
@@ -63,6 +65,7 @@ def test_htf_pivot_confirmation():
 @pytest.mark.parametrize('tf', ['4h', '1d'])
 def test_no_forming_bars(tf):
     cfg, bars = fixture(550)
+    cfg['ranges']['enabled'] = False
     cfg['mtf'].update(level_tfs=[tf], level_layers_per_tf=['vegas'], direction_tf=tf)
     cfg['confluence']['pivot_config'] = 'A'
     s = MTFConfluenceStrategy(cfg)

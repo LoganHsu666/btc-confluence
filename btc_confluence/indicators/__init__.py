@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-__all__ = ['ema', 'macd', 'vegas', 'kdj', 'atr', 'swing_points', 'macd_divergence', 'bars_since']
+__all__ = ['ema', 'macd', 'vegas', 'kdj', 'atr', 'swing_points', 'zigzag_points', 'pivot_events', 'macd_divergence', 'bars_since']
 
 def _positive(n):
     if int(n) != n or n <= 0:
@@ -75,3 +75,64 @@ def bars_since(flag):
     positions = np.arange(len(flag))
     last = np.maximum.accumulate(np.where(flag.fillna(False).to_numpy(dtype=bool), positions, -1))
     return pd.Series(np.where(last >= 0, positions-last, np.nan), index=flag.index, name='bars_since')
+
+
+def zigzag_points(high, low, close, atr, threshold_type='atr', atr_mult=3., pct=0.04):
+    """Confirmed alternating extremes; thresholds are frozen at the extreme bar.
+
+    Reversal uses the opposite wick on a later bar. A bar extending the running
+    extreme cannot also confirm it: OHLC does not reveal intrabar ordering.
+    The first qualifying high/low reversal initializes direction (high wins ties).
+    """
+    if threshold_type not in ('atr', 'pct'):
+        raise ValueError('unknown zigzag threshold_type')
+    if not np.isfinite(atr_mult) or atr_mult <= 0 or not np.isfinite(pct) or pct <= 0:
+        raise ValueError('zigzag thresholds must be positive and finite')
+    if not all(close.index.equals(s.index) for s in (high, low, atr)):
+        raise ValueError('zigzag inputs must have identical indices')
+    columns = ['pivot_time', 'confirm_time', 'kind', 'price', 'pivot_pos', 'confirm_pos']
+    rows, direction = [], None
+    hi = lo = None
+    hv, lv, av = high.to_numpy(float), low.to_numpy(float), atr.to_numpy(float)
+    def threshold(pos, price):
+        return atr_mult*av[pos] if threshold_type == 'atr' else pct*abs(price)
+    for i in range(len(close)):
+        if not np.isfinite(hv[i]) or not np.isfinite(lv[i]):
+            continue
+        if hi is None or hv[i] > hv[hi]:
+            hi = i
+        if lo is None or lv[i] < lv[lo]:
+            lo = i
+        high_reversed = i > hi and np.isfinite(threshold(hi, hv[hi])) and threshold(hi, hv[hi]) > 0 and hv[hi]-lv[i] >= threshold(hi, hv[hi])
+        low_reversed = i > lo and np.isfinite(threshold(lo, lv[lo])) and threshold(lo, lv[lo]) > 0 and hv[i]-lv[lo] >= threshold(lo, lv[lo])
+        kind = ('high' if high_reversed else 'low' if low_reversed else None) if direction is None else (
+            'high' if direction == 'high' and high_reversed else 'low' if direction == 'low' and low_reversed else None)
+        if kind is None:
+            continue
+        pos = hi if kind == 'high' else lo
+        price = hv[pos] if kind == 'high' else lv[pos]
+        rows.append((close.index[pos], close.index[i], kind, float(price), int(pos), i))
+        direction = 'low' if kind == 'high' else 'high'
+        hi = lo = i
+    result = pd.DataFrame(rows, columns=columns)
+    # Empty prefixes carry the same dtypes as nonempty event streams.
+    for column in ('pivot_time', 'confirm_time'):
+        result[column] = result[column].astype(close.index.dtype)
+    return result.astype({'kind': 'str', 'price': 'float64', 'pivot_pos': 'int64', 'confirm_pos': 'int64'})
+
+
+def pivot_events(bars_tf, tf, cfg):
+    """Dispatch structural pivots independently of divergence/entry stop pivots."""
+    p = cfg.get('pivots', {})
+    method = p.get('method', 'zigzag')
+    if method == 'fractal':
+        n = p.get('fractal_n', {}).get(tf)
+        if n is None:
+            n = cfg['mtf']['swing_n'][tf]
+        return swing_points(bars_tf.high, bars_tf.low, n)
+    if method == 'zigzag':
+        z = p.get('zigzag', {})
+        volatility = atr(bars_tf.high, bars_tf.low, bars_tf.close, z.get('atr_n', 14))
+        return zigzag_points(bars_tf.high, bars_tf.low, bars_tf.close, volatility,
+                             z.get('threshold_type', 'atr'), z.get('atr_mult', 3.), z.get('pct', .04))
+    raise ValueError('unsupported pivot method: '+str(method))

@@ -134,7 +134,10 @@ def main():
         sel = fin["overrides"]
         variants = [("selected", sel)] + [(f"pivot {p}", {**sel, "confluence.pivot_config": p}) for p in ("A", "B", "A+B")] + \
                    [(f"entry {tf}", {**sel, "mtf.entry_tf": tf}) for tf in ("15m", "1h")] + \
-                   [("levels 1d+4h" if len(lt) == 2 else "levels 1d+4h+1h", {**sel, "mtf.level_tfs": lt}) for lt in cfg["experiments_mtf"]["level_tf_sets"]]
+                   [("levels 1d+4h" if len(lt) == 2 else "levels 1d+4h+1h", {**sel, "mtf.level_tfs": lt}) for lt in cfg["experiments_mtf"]["level_tf_sets"]] + \
+                   [(f"preset {n} 15m", {**{k: v for k, v in sel.items() if k not in ("mtf.level_tfs", "mtf.direction_tf", "mtf.arbitration_tfs", "tiers.big.tfs")},
+                                         "mtf.entry_tf": "15m", **pov}) for n, pov in (cfg.get("presets") or {}).items() if pov] + \
+                   [("spec + blogger exits 15m", {**sel, "risk.partial_tp.enabled": True, "risk.breakeven.enabled": True})]
     else:
         variants = [("selected", fin["overrides"])] + [(f"{r['overrides']['confluence.pivot_config']}{'+liq' if r['overrides']['liquidation.enabled'] else ''}", r["overrides"]) for r in res["stage1"]]
     for label, ov in variants:

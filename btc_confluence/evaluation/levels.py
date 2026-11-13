@@ -26,7 +26,7 @@ def _summary(records, quantiles, edges):
         lo, hi = edges[k:k+2]
         subset = [r for r in records if lo <= r['quality'] and (r['quality'] < hi or k == quantiles-1 and r['quality'] <= hi)]
         result['quality_quantiles'].append(dict(lo=float(lo), hi=float(hi), **_rate(subset)))
-    for component in ('tf', 'prior_reactions', 'reaction_strength', 'volume', 'recency', 'layers'):
+    for component in ('tf', 'prior_reactions', 'reaction_strength', 'volume', 'recency', 'layers', 'flip'):
         result['component_bins'][component] = [dict(lo=k/5, hi=(k+1)/5, **_rate([r for r in records if min(4, int(r['quality_components'][component]*5)) == k])) for k in range(5)]
     result['touches_per_tf'] = dict(Counter(tf for r in records for tf in r['tfs']))
     result['touches_per_layer'] = dict(Counter(layer for r in records for layer in r['layers']))
@@ -52,7 +52,7 @@ def level_validation_study(bars, features, cfg, start, end):
         raise ValueError('quantiles must be positive')
     start, end = pd.Timestamp(start), pd.Timestamp(end)
     rows = bars.loc[bars.index < end].to_dict('records')
-    tracker = ZoneHistoryTracker(cfg['level_quality'])
+    tracker = ZoneHistoryTracker(dict(cfg['level_quality'], flip_quality_bonus=cfg.get('ranges', {}).get('flip_quality_bonus', 0.)))
     rng = np.random.default_rng(c.get('seed', 42))
     records, baseline, skipped = [], [], 0
     active = set()
@@ -123,3 +123,63 @@ def level_validation_study(bars, features, cfg, start, end):
                 x['difference_vs_baseline'] = _differences(x, y)
         output[name] = dict(real=rs, baseline=bs)
     return output
+
+
+def level_method_comparison(bars, aux, cfg, start, end, variants=None):
+    """Compare dotted pivot/range overrides, without trading or OOS selection.
+
+    Unsupported methods are explicit skipped entries. Each supported variant
+    precomputes once, with liquidation disabled for this geometry study.
+    """
+    from copy import deepcopy
+    from btc_confluence.strategies.mtf import MTFConfluenceStrategy
+
+    variants = cfg.get('level_validation_grid', {}).get('variants', []) if variants is None else variants
+    output = {}
+    for variant in variants:
+        name = variant['name']
+        if name in output:
+            raise ValueError('duplicate level variant: '+name)
+        effective = deepcopy(cfg)
+        overrides = variant.get('overrides', {k: v for k, v in variant.items() if k != 'name'})
+        for dotted, value in overrides.items():
+            node = effective
+            parts = dotted.split('.')
+            for part in parts[:-1]:
+                node = node.setdefault(part, {})
+            node[parts[-1]] = deepcopy(value)
+        method = effective.get('pivots', {}).get('method', 'zigzag')
+        if method not in ('fractal', 'zigzag'):
+            output[name] = dict(name=name, status='unsupported', reason='unsupported pivot method: '+str(method), overrides=deepcopy(overrides))
+            continue
+        effective.setdefault('liquidation', {})['enabled'] = False
+        # Pre-end warmup is retained; neither geometry nor outcomes see >= end.
+        source = bars.loc[bars.index < pd.Timestamp(end)]
+        strategy = MTFConfluenceStrategy(effective)
+        features = strategy.precompute(source, aux)
+        study = level_validation_study(source, features, effective, start, end)
+        result = dict(name=name, status='ok', overrides=deepcopy(overrides), study=study)
+        for side in ('overall', 'support', 'resistance'):
+            rs, bs = study[side]['real'], study[side]['baseline']
+            real, random = rs['overall'], bs['overall']
+            # Conservative interval from marginal Wilson intervals; descriptive,
+            # not an independence claim about correlated touch episodes.
+            ci = ([real['ci95'][0]-random['ci95'][1], real['ci95'][1]-random['ci95'][0]]
+                  if real['touches'] and random['touches'] else [None, None])
+            result[side] = dict(hold_rate=real['hold_rate'], random_baseline_hold_rate=random['hold_rate'],
+                                hold_rate_minus_random=real['difference_vs_baseline'],
+                                ci95=real['ci95'], random_ci95=random['ci95'], difference_ci95=ci,
+                                n_touches=real['touches'], n_random=random['touches'],
+                                quality_quantiles=[dict(q, random_baseline_hold_rate=b['hold_rate'],
+                                                        random_ci95=b['ci95'], n_random=b['touches'])
+                                                   for q, b in zip(rs['quality_quantiles'], bs['quality_quantiles'])])
+        result.update(result['overall'])
+        output[name] = result
+    return output
+
+
+def select_level_method(results_is, metric='hold_rate_minus_random'):
+    """Return the best valid IS variant record; stable input order breaks ties."""
+    candidates = [r for r in results_is.values() if r.get('status') == 'ok' and
+                  r.get('n_touches', 0) > 0 and r.get(metric) is not None and np.isfinite(r[metric])]
+    return max(candidates, key=lambda r: r[metric], default=None)

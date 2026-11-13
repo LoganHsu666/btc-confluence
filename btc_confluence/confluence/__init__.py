@@ -42,7 +42,7 @@ def build_zones(bands, tol_pct=0.003, *, max_zone_width_pct=0.006,
                         tuple(sorted({b.label for b in members})),
                         len(set(layers) & core_layers),
                         len(set(layers) & confirm_layers),
-                        float(sum(weights.get(layer, 0.) *
+                        float(sum(weights.get(layer, 1. if layer == 'range' else 0.) *
                                   (max((1. if layer == 'liquidation' else tf_weights.get(b.tf, 1.))
                                        for b in members if b.layer == layer)
                                    if tf_weights is not None else 1.)

@@ -111,3 +111,6 @@ __all__ += ['level_validation_study']
 
 from .ablation import ablation_study
 __all__ += ['ablation_study']
+
+from .levels import level_method_comparison, select_level_method
+__all__ += ['level_method_comparison', 'select_level_method']

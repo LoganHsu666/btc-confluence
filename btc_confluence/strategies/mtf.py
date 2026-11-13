@@ -6,9 +6,9 @@ import json
 import numpy as np
 import pandas as pd
 from btc_confluence.core import SIGNAL_COLUMNS, resample_closed, align_htf_to_base, tf_to_ms, tf_to_rule
-from btc_confluence.indicators import vegas, macd, kdj, atr, swing_points, macd_divergence, bars_since
+from btc_confluence.indicators import vegas, macd, kdj, atr, swing_points, pivot_events, macd_divergence, bars_since
 from btc_confluence.levels import (SwingPivotBands, FibonacciBands, RollingVolumeProfile,
-                                  LiquidationEstimator, floor_pivot_bands, vegas_bands, TrendlineTracker)
+                                  LiquidationEstimator, floor_pivot_bands, vegas_bands, TrendlineTracker, RangeTracker)
 from btc_confluence.confluence import build_zones, ZoneHistoryTracker
 from .patterns import pattern_occurrences, kdj_cross
 from . import Features, ConfluenceStrategy, features_key as single_features_key
@@ -20,7 +20,8 @@ def mtf_features_key(cfg):
     for key in ('level_tf_weights', 'divergence_validity_bars', 'direction_rule',
                 'arbitration_tfs', 'kdj_window_bars', 'warmup_days'):
         mtf.pop(key, None)
-    payload = {'base': single_features_key(cfg), 'mtf': mtf, 'trendline': cfg.get('trendline', {})}
+    payload = {'base': single_features_key(cfg), 'mtf': mtf, 'trendline': cfg.get('trendline', {}),
+               'pivots': cfg.get('pivots', {}), 'ranges': cfg.get('ranges', {})}
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
@@ -40,7 +41,7 @@ def tag(bands, tf):
 
 def zone_multipliers(zone, tf_weights):
     aliases = {'A': 'swing_pivot', 'B': 'floor_pivot', 'fib': 'fibonacci',
-               'vegas': 'vegas', 'vp': 'volume_profile', 'TL': 'trendline'}
+               'vegas': 'vegas', 'vp': 'volume_profile', 'TL': 'trendline', 'RANGE': 'range'}
     out = {}
     for label in zone.labels:
         tf, kind, *_ = label.split(':')
@@ -59,7 +60,10 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         if aux.get('timeframe', mtf['entry_tf']) != mtf['entry_tf']:
             raise ValueError('bars must use mtf.entry_tf')
         ms = tf_to_ms(mtf['entry_tf'])
-        tfs = set(mtf['level_tfs']) | {mtf['direction_tf'], '1d'} | set(mtf['arbitration_tfs'])
+        rc = cfg.get('ranges', {})
+        range_tfs = set(rc.get('tfs', [])) if rc.get('enabled', False) else set()
+        core_layers = list(dict.fromkeys(co['core_layers'] + (['range'] if rc.get('enabled', False) else [])))
+        tfs = range_tfs | set(mtf['level_tfs']) | {mtf['direction_tf'], '1d'} | set(mtf['arbitration_tfs'])
         higher = {tf: closed_bars(bars, tf, ms) for tf in tfs}
         tunnels = {tf: vegas(h.close, **vegas_params(ind)) for tf, h in higher.items()}
         h = higher[mtf['direction_tf']]
@@ -86,31 +90,36 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         # Only aligned integer IDs are mapped; no object reindexing or forming values.
         band_sets, positions = {}, {}
         enabled_layers = set(mtf['level_layers_per_tf'])
-        for tf in dict.fromkeys(mtf['level_tfs']):
+        for tf in dict.fromkeys(list(mtf['level_tfs']) + sorted(range_tfs)):
             h = higher[tf]
-            events = swing_points(h.high, h.low, mtf['swing_n'][tf])
+            tf_layers = enabled_layers if tf in mtf['level_tfs'] else set()
+            events = (pivot_events(h, tf, cfg) if tf_layers & {'swing_pivot', 'fibonacci', 'trendline'}
+                      else swing_points(h.high.iloc[:0], h.low.iloc[:0], 1))
+            range_tracker = RangeTracker(h, atr(h.high, h.low, h.close, **ind['atr']), rc, tf) if tf in range_tfs else None
             swing = SwingPivotBands(events, ind['swing_pivot'])
             fib = FibonacciBands(events, ind['fibonacci']['levels'])
             vc = ind['volume_profile']
-            vp = RollingVolumeProfile(mtf['vp_lookback_bars'][tf], vc['bin_pct'], vc['value_area_top_pct'])
+            vp = RollingVolumeProfile(mtf['vp_lookback_bars'].get(tf, vc['lookback_bars']), vc['bin_pct'], vc['value_area_top_pct'])
             tl_cfg = cfg.get('trendline', {})
             tl = (TrendlineTracker(events, h, atr(h.high, h.low, h.close, **ind['atr']), dict(tl_cfg, tf=tf))
-                  if tl_cfg.get('enabled', False) and tf in tl_cfg.get('tfs', []) and 'trendline' in enabled_layers else None)
+                  if tl_cfg.get('enabled', False) and tf in tl_cfg.get('tfs', []) and 'trendline' in tf_layers else None)
             sets = []
             vrows = tunnels[tf].to_dict('records')
             for j, row in enumerate(h.to_dict('records')):
                 bands = []
-                if 'swing_pivot' in enabled_layers and 'A' in co['pivot_config']:
+                if 'swing_pivot' in tf_layers and 'A' in co['pivot_config']:
                     bands += swing.bands(j)
-                if 'fibonacci' in enabled_layers:
+                if 'fibonacci' in tf_layers:
                     bands += fib.bands(j)
-                if 'vegas' in enabled_layers:
+                if 'vegas' in tf_layers:
                     bands += vegas_bands(vrows[j], co['vegas_zone_bands'])
-                if 'volume_profile' in enabled_layers:
+                if 'volume_profile' in tf_layers:
                     vp.update(row)
                     bands += vp.bands()
                 if tl is not None:
                     bands += tl.bands(j)
+                if range_tracker is not None:
+                    bands += range_tracker.bands(j)
                 sets.append(tag(bands, tf))
             band_sets[tf] = sets
             ids = pd.DataFrame({'pos': np.arange(len(h))}, index=h.index)
@@ -150,7 +159,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 bands = [b for tf, j in zip(source_tfs, signature) if j >= 0 for b in band_sets[tf][j]]
                 if 'B' in co['pivot_config'] and floor_pos >= 0:
                     bands += floor_sets[floor_pos]
-                zones = build_zones(bands, co['zone_tolerance_pct'], core_layers=co['core_layers'],
+                zones = build_zones(bands, co['zone_tolerance_pct'], core_layers=core_layers,
                                     confirm_layers=co['confirm_only_layers'], weights={},
                                     max_zone_width_pct=co['max_zone_width_pct'])
                 zones = [z for z in zones if z.core_hits >= co['min_core_hits']]
@@ -281,7 +290,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         output, rejected, used, episodes, active, last_touch = [], [], set(), {}, {1: set(), -1: set()}, {1: None, -1: None}
         rows = frame.to_dict('records')
         previous = None
-        quality_tracker = ZoneHistoryTracker(cfg.get('level_quality', {}))
+        quality_tracker = ZoneHistoryTracker(dict(cfg.get('level_quality', {}), flip_quality_bonus=cfg.get('ranges', {}).get('flip_quality_bonus', 0.)))
         for i, (t, bar) in enumerate(zip(bars.index, bars.to_dict('records'))):
             r = rows[i]
             quality_tracker.update(bar, r['atr'])
@@ -366,7 +375,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     layers.add('liquidation')
                 weights = co['weights']
                 multipliers = zone_multipliers(z, cfg['mtf']['level_tf_weights'])
-                subscores = {x: weights.get(x, 0.) * multipliers.get(x, 1.) for x in sorted(layers)}
+                subscores = {x: weights.get(x, 1. if x == 'range' else 0.) * multipliers.get(x, 1.) for x in sorted(layers)}
                 subscores['divergence'] = weights['divergence'] if div else 0.
                 strong = r['j'] < ind['kdj']['strong_oversold_j'] if side == 1 else r['j'] > 100-ind['kdj']['strong_oversold_j']
                 subscores['kdj_strong'] = weights['kdj_strong'] if strong else 0.

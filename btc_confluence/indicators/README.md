@@ -26,3 +26,19 @@ KDJ 起始阶段使用已有历史（min_periods=1），高低相等时 RSV=50�
 
 ## 依赖的其他模块
 无。
+
+## 大波段枢轴（逐时点）
+
+`zigzag_points(high, low, close, atr, threshold_type, atr_mult, pct)` 与
+`swing_points` 返回相同六列事件表。默认主方法为 ZigZag：跟踪运行极值，
+在后续柱的反向 high/low 首次达到阈值时发布；ATR 阈值固定取极值柱的 ATR，
+pct 阈值取极值价格绝对值乘 pct。事件高低交替，confirm_pos 为确认柱，
+末尾未确认极值不输出，任意前缀输出均不回写。起始方向由首次有效反转决定；
+同时满足两方向时先确认 high。同柱创新极值时不假定柱内先后顺序，不在该柱确认该极值。
+ATR 尚未有效的极值不能确认。close 提供事件索引，反转判定使用影线。
+
+`pivot_events(bars_tf, tf, cfg)` 按 `pivots.method` 分派（缺省 zigzag）：
+读取 `pivots.zigzag.{threshold_type,atr_mult,pct,atr_n}`，自行计算来源周期 ATR；
+fractal 对照读取 `pivots.fractal_n[tf]`，缺失时回退 `mtf.swing_n[tf]`。
+不支持的 method 明确抛出 ValueError。背离继续使用 indicators.divergence.swing_n，
+入场结构止损继续使用 indicators.swing_pivot.n。

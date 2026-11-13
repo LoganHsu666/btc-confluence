@@ -74,3 +74,24 @@ OOS 只报告，不能用该结果反复选择参数后仍声称为独立验证�
 本环境 110,000 根合成 15m 柱、seed=42、逐根 OI、默认配置：77 个变体总耗时
 108.59 秒（包含一次完整预计算），进程峰值 RSS 861.29 MiB。研究区域采用惰性视图，
 只保留当前区域，避免清算源在每个组合中复制全历史 Zone。此为合成数据测量，非真实行情保证。
+
+## 枢轴方法准确性对比
+
+`level_method_comparison(bars, aux, cfg, start, end, variants=None) -> dict`
+接受带 name 的点分隔覆盖列表，也接受 `{name, overrides: {...}}`；省略时读取
+level_validation_grid.variants。按 name 返回结果，每个支持变体只预计算一次，
+保留 start 前预热，裁掉 end 及之后的数据。为了只研究关键价位，清算被禁用，
+不运行交易信号/回测；不修改 cfg。固定 level_validation.seed 可严格复现。
+
+每个 status=ok 记录有 overall/support/resistance，包含 hold_rate、
+random_baseline_hold_rate、hold_rate_minus_random、ci95、random_ci95、
+difference_ci95、n_touches、n_random、quality_quantiles；总体字段另提升至顶层，
+study 保留原始验证结果。分位数表含真实/随机守住率及数量；difference_ci95
+用两组 Wilson 区间端点相减，作为保守描述，未修正触及的序列相关性。
+当前支持 zigzag/fractal，网格中的 chan_bi/dow 明确返回 status=unsupported，
+不会偷偷替换算法。重复 name 抛错。
+
+`select_level_method(results_is, metric='hold_rate_minus_random')` 返回有触及且
+指标有效的最大值记录，平手按输入顺序；无有效记录返回 None。仅将 IS 结果传入
+选择函数，OOS 由调用方固定已选参数后单独报告，不自动调参。
+翻转质量分量 flip 直接采用 ranges.flip_quality_bonus（0.15 即 +15 分），总分截在 0–100。
