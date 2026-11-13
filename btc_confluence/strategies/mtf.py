@@ -117,6 +117,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         if blogger and rc.get('enabled', False):
             range_tfs |= set(cfg.get('tiers', {}).get('big', {}).get('tfs', mtf['level_tfs']))
         core_layers = co['core_layers'] if blogger else list(dict.fromkeys(co['core_layers'] + (['range'] if rc.get('enabled', False) else [])))
+        range_tfs = {t for t in range_tfs if tf_to_ms(t) >= ms and tf_to_ms(t) % ms == 0}   # range TFs below the entry TF are skipped
         tfs = range_tfs | set(mtf['level_tfs']) | {mtf['direction_tf'], '1d'} | set(mtf['arbitration_tfs'])
         if blogger:
             tfs |= set(cfg.get('tiers', {}).get('big', {}).get('tfs', mtf['level_tfs']))
