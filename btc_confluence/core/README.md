@@ -22,3 +22,7 @@ DataFrame 输出可使用 `frame.reset_index().to_dict('records')`；调用方�
 
 ## 依赖的其他模块
 无内部模块依赖；使用标准库与 pandas。
+
+可选审核协议：`SignalReviewer(Protocol)` 提供 `name: str` 及
+`review(candidate: dict, context: dict) -> dict`，返回 `approve: bool`、`reason: str`。
+context 含 recent_bars 窗口、indicators 字典及可选 chart_image_path；协议本身无 AI 或网络调用。

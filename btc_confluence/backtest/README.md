@@ -1,0 +1,15 @@
+# 回测引擎
+
+用途：与策略无关的单持仓离线模拟，任意基础周期。
+
+公共接口：`run_backtest(bars, signals, risk_cfg, start=None, end=None) -> BacktestResult`；结果包含 trades DataFrame、equity Series、meta 字典，`.to_dict()` 可严格 JSON 序列化。`compute_metrics(trades, equity, initial_capital) -> dict`。
+
+输入 bars 为递增唯一 UTC OHLCV；signals 为 core 的 side/ref_price/stop/take_profit/confidence/layers/detail 契约。start 包含、end 不包含，信号及成交均须在窗口内。下一实际 bar 开盘成交；跳空已穿越止损/止盈则跳过。持仓期间忽略信号；同根止损优先，穿止损按不利开盘价成交。最后一根收盘强平。
+
+输出 trades 列：signal_time、entry_time、entry、exit_time、exit、side、qty、stop、take_profit、pnl、pnl_pct、r_multiple、fees、exit_reason、bars_held、confidence、layers、detail。收益已扣双边费用；R 分母为实际成交价与计划止损的距离乘数量。equity 为逐根收盘盯市，未退出前不预扣退出费用。
+
+配置键：risk.initial_capital、sizing、risk_pct、fee_rate、slippage_rate、max_open_positions（仅 1）。固定 next_open、stop_first、无持仓上限/冷却。full 仓位按 equity/(entry*(1+fee)) 精确预留费用；risk_pct 同样受现金上限约束。short 是合成镜像研究收益，不代表现货融券可执行性。
+
+指标：trades、win_rate、payoff_ratio、profit_factor、total_return、max_drawdown、total_r、avg_r、expectancy（平均净货币盈亏）、monthly_returns（month/return 列表）、pct_positive_months（0–1）、monthly_return_std（总体标准差）。无亏损时比值为 null。月收益以初始资金作为首月基数；最大回撤也包含初始资金。
+
+依赖：numpy/pandas，无策略依赖。

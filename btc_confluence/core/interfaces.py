@@ -46,3 +46,9 @@ class Zone:
 class Strategy(Protocol):
     name: str
     def generate_signals(self, bars: pd.DataFrame, aux: dict) -> pd.DataFrame: ...
+
+@runtime_checkable
+class SignalReviewer(Protocol):
+    """Optional deterministic candidate review; no model or network implementation."""
+    name: str
+    def review(self, candidate: dict, context: dict) -> dict: ...
