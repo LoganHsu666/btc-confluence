@@ -161,8 +161,17 @@ def main():
                            "oos": level_validation_study(bars_f, fin["features"], fin["cfg"], study.is_end, study.end)}
         except Exception as e:  # noqa
             log.exception("level validation study failed: %s", e)
-    robustness = [] if a.skip_robustness else (per_year_robustness_mtf(cfg, fin["overrides"]) if a.design == "mtf" else per_year_robustness(cfg, fin["overrides"]))
-    v1p = resolve(cfg["output"]["reports_dir"]) / "v1_5m_12m" / "study_results.json"
+    ablation = None
+    if a.design == "mtf":
+        try:
+            from btc_confluence.evaluation import ablation_study
+            ab_aux = {"oi": study.oi, "timeframe": tf_f, "cfg": fin["cfg"]}
+            ablation = {"is": ablation_study(bars_f, ab_aux, fin["cfg"], study.start, study.is_end, strat_cls),
+                        "oos": ablation_study(bars_f, ab_aux, fin["cfg"], study.is_end, study.end, strat_cls)}
+        except Exception as e:  # noqa
+            log.exception("ablation study failed: %s", e)
+    robustness = [] if a.skip_robustness else (per_year_robustness_mtf(cfg, res["selected_overrides"]) if a.design == "mtf" else per_year_robustness(cfg, fin["overrides"]))
+    v1p = resolve(cfg["output"]["reports_dir"]) / ("v1_5m_24m" if study.months == 24 else "v1_5m_12m") / "study_results.json"
     v1_ref = None
     if a.design == "mtf" and v1p.exists():
         v1 = json.loads(v1p.read_text())
@@ -178,7 +187,7 @@ def main():
         "generated_utc": pd.Timestamp.now(tz="UTC").isoformat(),
         "window": {"start": study.start.isoformat(), "is_end": study.is_end.isoformat(), "end": study.end.isoformat(),
                    "months": study.months, "bars_loaded": len(study.bars)},
-        "pattern_event_study": pattern_study, "level_validation": level_study,
+        "pattern_event_study": pattern_study, "ablation": ablation, "level_method": res.get("level_step"), "level_validation": level_study,
         "design": a.design, "entry_tf": tf_f, "v1_reference": v1_ref,
         "data": gap, "selected_overrides": res["selected_overrides"], "n_combos": res["n_combos"],
         "all_variants": [{"stage": r["stage"], "overrides": r["overrides"], "is": _strip(r["is"]), "oos": _strip(r["oos"]),

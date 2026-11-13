@@ -7,7 +7,7 @@ from __future__ import annotations
 import time
 from datetime import datetime, timezone
 from ..core.logging_utils import get_logger
-from ..data_ingest.updater import update_klines, update_metrics
+from ..data_ingest.updater import update_klines, update_metrics, update_funding
 from .alerts import alert
 
 
@@ -25,6 +25,11 @@ def run_once(cfg: dict, logger=None, do_daily: bool = False) -> dict:
         except Exception as e:  # noqa
             log.exception("metrics update failed")
             alert(cfg, "error", "update_metrics", str(e))
+        try:
+            out["funding_added"] = update_funding(cfg, log)
+        except Exception as e:  # noqa
+            log.exception("funding update failed")
+            alert(cfg, "error", "update_funding", str(e))
     return out
 
 

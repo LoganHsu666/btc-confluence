@@ -8,6 +8,7 @@ def pattern_occurrences(bars, features, cfg):
     pa = cfg.get('pattern_atr')
     pending, out = {}, []
     records = bars.to_dict('records')
+    atr_values = features.frame['atr'].to_numpy() if pa else None
     for i, bar in enumerate(records):
         for key, state in list(pending.items()):
             kind, side, _ = key
@@ -50,7 +51,7 @@ def pattern_occurrences(bars, features, cfg):
                     continue
                 edge = z.lo if side == 1 else z.hi
                 penetration = -side*(bar['close']-edge)/edge
-                a = features.frame.iloc[i]['atr'] if pa else 1.
+                a = atr_values[i] if pa else 1.
                 depth_atr = -side*(bar['close']-edge)/a if a > 0 else float('nan')
                 spring_ok = pa['penetration_min_atr'] <= depth_atr <= pa['penetration_max_atr'] if pa else spring.get('min_penetration_pct', .001) < penetration <= spring.get('max_penetration_pct', .02)
                 if spring.get('enabled', True) and side*(prev-edge) >= 0 and spring_ok:

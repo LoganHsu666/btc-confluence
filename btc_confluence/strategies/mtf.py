@@ -8,7 +8,7 @@ import pandas as pd
 from btc_confluence.core import SIGNAL_COLUMNS, resample_closed, align_htf_to_base, tf_to_ms, tf_to_rule
 from btc_confluence.indicators import vegas, macd, kdj, atr, swing_points, macd_divergence, bars_since
 from btc_confluence.levels import (SwingPivotBands, FibonacciBands, RollingVolumeProfile,
-                                  LiquidationEstimator, floor_pivot_bands, vegas_bands)
+                                  LiquidationEstimator, floor_pivot_bands, vegas_bands, TrendlineTracker)
 from btc_confluence.confluence import build_zones, ZoneHistoryTracker
 from .patterns import pattern_occurrences, kdj_cross
 from . import Features, ConfluenceStrategy, features_key as single_features_key
@@ -20,7 +20,7 @@ def mtf_features_key(cfg):
     for key in ('level_tf_weights', 'divergence_validity_bars', 'direction_rule',
                 'arbitration_tfs', 'kdj_window_bars', 'warmup_days'):
         mtf.pop(key, None)
-    payload = {'base': single_features_key(cfg), 'mtf': mtf}
+    payload = {'base': single_features_key(cfg), 'mtf': mtf, 'trendline': cfg.get('trendline', {})}
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
@@ -35,12 +35,12 @@ def closed_bars(bars, tf, ms):
 
 
 def tag(bands, tf):
-    return [replace(b, tf=tf, label=tf+':'+b.label) for b in bands]
+    return [b if b.tf == tf else replace(b, tf=tf, label=tf+':'+b.label) for b in bands]
 
 
 def zone_multipliers(zone, tf_weights):
     aliases = {'A': 'swing_pivot', 'B': 'floor_pivot', 'fib': 'fibonacci',
-               'vegas': 'vegas', 'vp': 'volume_profile'}
+               'vegas': 'vegas', 'vp': 'volume_profile', 'TL': 'trendline'}
     out = {}
     for label in zone.labels:
         tf, kind, *_ = label.split(':')
@@ -79,7 +79,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         for kind in ('low', 'high'):
             values = pd.Series(np.nan, index=bars.index)
             ev = events[events.kind == kind]
-            values.iloc[ev.confirm_pos.to_numpy(int)] = ev.price.to_numpy()
+            values.iloc[ev.confirm_pos.to_numpy(int)] = ev.price.to_numpy(float)
             frame['last_'+kind] = values.ffill()
 
         # Each set is built once per source bar, including decay in SOURCE bar units.
@@ -93,6 +93,9 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
             fib = FibonacciBands(events, ind['fibonacci']['levels'])
             vc = ind['volume_profile']
             vp = RollingVolumeProfile(mtf['vp_lookback_bars'][tf], vc['bin_pct'], vc['value_area_top_pct'])
+            tl_cfg = cfg.get('trendline', {})
+            tl = (TrendlineTracker(events, h, atr(h.high, h.low, h.close, **ind['atr']), dict(tl_cfg, tf=tf))
+                  if tl_cfg.get('enabled', False) and tf in tl_cfg.get('tfs', []) and 'trendline' in enabled_layers else None)
             sets = []
             vrows = tunnels[tf].to_dict('records')
             for j, row in enumerate(h.to_dict('records')):
@@ -106,6 +109,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 if 'volume_profile' in enabled_layers:
                     vp.update(row)
                     bands += vp.bands()
+                if tl is not None:
+                    bands += tl.bands(j)
                 sets.append(tag(bands, tf))
             band_sets[tf] = sets
             ids = pd.DataFrame({'pos': np.arange(len(h))}, index=h.index)
@@ -125,6 +130,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         daily_pos = align_htf_to_base(daily_ids, bars.index, '1d', ms)['pos'].fillna(-1).to_numpy(int)
         liq = LiquidationEstimator(cfg['liquidation'], aux.get('oi'), ms) if cfg['liquidation']['enabled'] else None
         all_zones, longs, shorts, liquidations = [], [], [], []
+        raw_bands = []
+        bands = []
         previous_signature, zones = None, []
         tt = co.get('touch_tolerance_pct', co['zone_tolerance_pct'])
         source_tfs = list(band_sets)
@@ -148,12 +155,13 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                                     max_zone_width_pct=co['max_zone_width_pct'])
                 zones = [z for z in zones if z.core_hits >= co['min_core_hits']]
                 previous_signature = signature
+            raw_bands.append(bands)
             all_zones.append(zones)
             longs.append([z for z in zones if z.center <= row['close']*(1+tt) and
                           row['low'] <= z.hi*(1+tt) and row['close'] >= z.lo*(1-tt)])
             shorts.append([z for z in zones if z.center >= row['close']*(1-tt) and
                            row['high'] >= z.lo*(1-tt) and row['close'] <= z.hi*(1+tt)])
-        return Features(frame, all_zones, longs, shorts, liquidations, mtf_features_key(cfg))
+        return Features(frame, all_zones, longs, shorts, liquidations, mtf_features_key(cfg), raw_bands)
 
     def _timing_frame(self, bars, f):
         cfg, ind = self.cfg, self.cfg['indicators']
@@ -168,7 +176,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         return frame
 
     def _events(self, bars, f, frame):
-        events = pattern_occurrences(bars, f, self.cfg)
+        events = [e for e in pattern_occurrences(bars, f, self.cfg)
+                  if e['type'] not in self.cfg.get('_ablation_drop_timing', [])]
         rows = frame.to_dict('records')
         last = {1: {}, -1: {}}
         active, episodes = {1: set(), -1: set()}, {}
@@ -184,7 +193,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     last[side][identity] = (i, z, episodes[identity])
                 active[side] = current
                 last[side] = {key: value for key, value in last[side].items() if i-value[0] <= self.cfg['mtf']['kdj_window_bars']}
-                if kdj_cross(rows[i-1] if i else None, r, side, self.cfg):
+                if 'kdj' not in self.cfg.get('_ablation_drop_timing', []) and kdj_cross(rows[i-1] if i else None, r, side, self.cfg):
                     for touch in last[side].values():
                         events.append(dict(pos=i, type='kdj_cross_in_zone', side=side, zone=touch[1], start=touch[2]))
         return sorted((e for e in events if not self.cfg['confluence']['require_volume_profile_confirm'] or 'volume_profile' in e['zone'].layers), key=lambda e: e['pos'])
@@ -230,8 +239,21 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         mode = cfg.get('timing', {}).get('mode', 'kdj')
         if mode not in ('kdj', 'spring', 'retest', 'kdj_or_patterns', 'kdj_and_pattern'):
             raise ValueError('unknown timing.mode')
+        dropped = set(cfg.get('_ablation_drop_timing', []))
+        if dropped:
+            patterns = [kind for kind in ('spring', 'retest')
+                        if kind not in dropped and cfg.get('timing', {}).get(kind, {}).get('enabled', True)]
+            if mode in ('kdj', 'spring', 'retest') and mode in dropped:
+                mode = 'touch'
+            elif mode == 'kdj_and_pattern':
+                if 'kdj' in dropped:
+                    mode = 'kdj_or_patterns' if patterns else 'touch'
+                elif not patterns:
+                    mode = 'kdj'
+            elif mode == 'kdj_or_patterns' and 'kdj' in dropped and not patterns:
+                mode = 'touch'
         choices = {}
-        if mode != 'kdj':
+        if mode not in ('kdj', 'touch'):
             history = {1: [], -1: []}
             paired = set()
             window = cfg.get('timing', {}).get('kdj_and_pattern_window_bars', 4)
@@ -276,12 +298,14 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 active[side] = current
                 if emitted or not cfg['signals'].get('enable_long' if side == 1 else 'enable_short', side == 1):
                     continue
-                event = choices.get((i, side)) if mode != 'kdj' else None
+                event = choices.get((i, side)) if mode not in ('kdj', 'touch') else None
                 touch = last_touch[side]
-                if mode != 'kdj':
+                if mode not in ('kdj', 'touch'):
                     if event is None:
                         continue
                     touch = (event['start'], event['zone'], ('timing', side, event['type'], event['start'], event['zone'].labels))
+                if mode == 'touch' and not touches:
+                    continue
                 if touch is None or (mode == 'kdj' and i-touch[0] > cfg['mtf']['kdj_window_bars']) or touch[2] in used or previous is None:
                     continue
                 z = touch[1]
@@ -296,6 +320,16 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     direction = div or side*r['dif'] > 0
                 elif rule != 'div_only':
                     raise ValueError('unknown direction_rule')
+                disabled = set(cfg.get('_ablation_drop_direction', []))
+                if disabled:
+                    components = []
+                    if 'macd_divergence' not in disabled:
+                        components.append(bool(div))
+                    if 'ema_trend' not in disabled and rule == 'div_or_vegas':
+                        components.append(bool(r['direction_close'] > r['tunnel_hi'] if side == 1 else r['direction_close'] < r['tunnel_lo']))
+                    elif rule == 'div_or_dif_pos':
+                        components.append(bool(side*r['dif'] > 0))
+                    direction = any(components) if components else True
                 tfs = cfg['mtf']['arbitration_tfs']
                 blocked = any(r['ltf_'+tf] == ('bear' if side == 1 else 'bull') for tf in tfs)
                 cross = previous['k'] <= previous['d'] and r['k'] > r['d'] and min(previous['k'], r['k']) < ind['kdj']['oversold_k'] if side == 1 else (
@@ -304,7 +338,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     continue
                 ref = bar['close']
                 stop = (z.lo-risk['stop_atr_mult']*r['atr']) if side == 1 else (z.hi+risk['stop_atr_mult']*r['atr'])
-                pattern_type = event['type'] if event is not None else 'kdj'
+                pattern_type = event['type'] if event is not None else mode
                 if event is not None and pattern_type != 'kdj_cross_in_zone' and cfg.get('timing', {}).get('stop_for_patterns', 'pattern_low') == 'pattern_low':
                     extreme = bars.iloc[event['start']:event.get('end', i)+1]['low' if side == 1 else 'high']
                     stop = (extreme.min()-risk['stop_atr_mult']*r['atr']) if side == 1 else (extreme.max()+risk['stop_atr_mult']*r['atr'])

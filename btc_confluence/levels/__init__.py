@@ -256,3 +256,6 @@ class LiquidationEstimator:
             if v>=threshold and ((side=='long_liq' and hi<price) or (side=='short_liq' and lo>price)):
                 out.append(LevelBand(p,lo,hi,'liquidation','liq:'+side,v,side))
         return out
+
+from .trendline import TrendlineTracker
+__all__ += ['TrendlineTracker']

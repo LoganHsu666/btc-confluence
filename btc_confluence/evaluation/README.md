@@ -13,7 +13,7 @@
 
 配置键：传入 strategy_factory 的 base_cfg/grid；risk_cfg；per_year 使用 cfg.risk。不读取路径。除显式返回的 DataFrame 外均可 JSON 序列化。特征缓存命中时策略需支持 features 参数；普通 Strategy 不要求实现预计算。
 
-依赖：backtest 公共接口、numpy/pandas；策略通过对象/工厂注入，不导入 strategies。
+依赖：backtest 公共接口、numpy/pandas；网格策略通过对象/工厂注入。消融研究复用 strategies.Features 与形态检测 helper。
 
 ### 形态事件研究
 
@@ -37,3 +37,40 @@
 从触及后的下一根开始：有利 high/low 相对触及 close ≥ reaction_atr×ATR 为 hold；close 低于 lo−break_atr×ATR（支撑）或高于 hi+break_atr×ATR（阻力）为 break；max_bars 内都没有则 none。同根冲突优先 break。触及和后续结果均限于 end 之前；尾部未完整观察标记 censored。hold_rate = hold / 全部触及，含 none。CI 使用 Wilson 二项 95% 区间；episode 可能相关，区间未修正序列相关性。
 
 按真实质量分位数分箱（重复边界允许空箱，最外边界扩展至 0/100，随机组共用边界），各分量按 0–1 等宽五箱；每箱报告数量、hold_rate、CI、真实减随机差值，并计数 TF 来源及层。多来源同时计数。随机基线保留宽度、方向及来源，在同根 close±3 ATR 内均匀抽取不与任何真实区域重叠的中心；无可行区间则记录 baseline_skipped。固定 seed，每个触及抽取 random_levels_per_touch 个；历史分量按虚拟区域重新评分。虚拟区域无需实际触及，是同时间的安慰剂比较，非触及条件化基线。质量仅使用该时点已经成熟的历史，未来结果仅用于离线标签，不用于质量。
+
+### 消融与组合研究
+
+`ablation_study(bars, aux, cfg, start, end, strategy_cls) -> dict`，通常传入
+`MTFConfluenceStrategy`。输入保留 start 前预热，研究窗口为 `[start,end)`；
+end 之后的柱不参与特征或结果。不会修改配置，不读写报告文件。
+一次预计算全部来源的指标与带，按层筛选后重建区域；未来结果矩阵仅计算一次。
+返回 rows 可按 name/group/n/p_win/ci95/diff_vs_random/z 排序；
+mean_fwd_returns_pct 以周期字符串为键，单位为百分比，缺失值为 null，支持严格 JSON。
+
+研究单源区域只由该来源构建；VP/清算带本身也可定义研究区域。
+研究触碰为 K 线 `[low,high]` 与区域相交，无方向过滤、无收盘守住要求。
+单 KDJ 在任意位置触发；spring/retest 在任意来源区域触发，沿用 ATR 形态定义。
+方向触发分别为 MACD 底背离仍有效、方向周期收盘高于 Vegas 通道；none 为全部柱。
+两两组合包含同区域双来源、单来源形态/KDJ、时机与方向。
+完整模型及逐项剔除使用生产信号规则（包含仲裁、触及 episode、质量门槛），
+只禁用指定来源或触发/方向分量；删除 VP 时也删除必需 VP 确认。
+未启用的生产分量被剔除时结果可不变。删除唯一时机条件后改为当柱触及即触发；
+AND 模式删除 KDJ 后只要求形态，删除最后一种形态后只要求 KDJ；OR 模式仅移除对应分支。研究单分量统一多头，完整模型沿用
+生产启用方向，按信号方向评价；随机基线统一多头（默认生产仅做多）。
+
+下一开盘入场，1R = r_mult × 触发柱收盘已知的入场周期 ATR；同柱双触视作失败。
+完整 max_bars 内未先到 +1R 记失败；尾部不足且未解决的事件计 censored 并排除概率分母。
+收益取入场后第 h 根收盘，相应未来不足时不计该周期均值。
+随机基线从同窗口有效触发柱按 seed 无放回均匀抽样，最多 random_baseline_samples 根。
+报告 Wilson 95% CI、相对基线概率差、合并比例两样本 z；无方差时 z 为 null。
+重叠事件、共同基线使 z 仅具探索意义，不能当作独立样本的严格显著性证据。
+
+按完整模型→单项→逐项剔除→两两组合的确定性顺序截断到 max_combos，
+返回 n_variants_tested、multiple_testing_note、bonferroni_alpha 与双侧
+bonferroni_z_threshold（家族 alpha=0.05）。ablation.enabled=false 或上限为 0 时不计算。
+OOS 只报告，不能用该结果反复选择参数后仍声称为独立验证。
+
+性能复现：`PYTHONPATH=. .venv/bin/python tests/strategies/profile_ablation.py`。
+本环境 110,000 根合成 15m 柱、seed=42、逐根 OI、默认配置：77 个变体总耗时
+108.59 秒（包含一次完整预计算），进程峰值 RSS 861.29 MiB。研究区域采用惰性视图，
+只保留当前区域，避免清算源在每个组合中复制全历史 Zone。此为合成数据测量，非真实行情保证。

@@ -11,12 +11,12 @@
 | 2 | `data_store` | 统一清洗/对齐/去重、parquet 存储、1m→5m/15m/1h/4h/1d 重采样与无未来函数对齐 | GrokBot | core |
 | 3 | `data_quality` | 缺口/停机、插针、收益异常、量能异常检查，报告+逐根标记 | GrokBot | core |
 | 4 | `indicators` | MACD、Vegas EMA、KDJ、ATR、摆动点、MACD 背离（纯函数） | Codex | — |
-| 5 | `levels` | 口径 A 摆动极值带、口径 B 经典 Floor Pivot、斐波那契、Volume Profile、估算清算区 → 统一 `LevelBand` | Codex | core |
-| 6 | `confluence` | 价位带聚类成共振区并打分（确认层不能单独成区） | Codex | core |
-| 7 | `strategies` | 统一策略接口；`ConfluenceStrategy`（方向层→位置层→时机层）；可插拔复核层 | Codex | core, indicators, levels, confluence |
+| 5 | `levels` | 波段切分（ZigZag/缠论笔/道氏/分形）、口径 A 摆动极值带、口径 B Floor Pivot、斐波那契、Volume Profile、趋势线、盘整区间与极性翻转、估算清算区 → 统一 `LevelBand`（带来源周期 tf） | Codex | core |
+| 6 | `confluence` | 价位带聚类成共振区并打分（确认层不能单独成区；高周期权重更高）、关键价位质量分 | Codex | core |
+| 7 | `strategies` | 统一策略接口；`MTFConfluenceStrategy`（两级结构，主设计）与 `ConfluenceStrategy`（旧 5m 对比版）；时机形态；可插拔复核层 | Codex | core, indicators, levels, confluence |
 | 8 | `backtest` | 与策略无关的回测引擎：成交、手续费、滑点、仓位、止损止盈、指标；任意周期与时间区间 | Codex | core |
 | 9 | `risk` | 最大连亏、最差单日、最长回撤时长、持仓暴露等 | Codex | core |
-| 10 | `evaluation` | 样本内/外切分、小网格、逐年稳健性、未来函数检查、蒙特卡洛 | Codex | core, backtest, risk |
+| 10 | `evaluation` | 样本内/外切分、小网格、逐年稳健性、未来函数检查、蒙特卡洛、形态事件研究、关键价位准确度验证、消融/组合研究 | Codex | core, backtest, risk（研究函数可调用 strategies） |
 | 11 | `experiments` | 实验登记：config + git commit + 指标 + 产物 | GrokBot | — |
 | 12 | 前端（交互报告页） | `reports/` 导出 JSON → Grok Bot Page（WriteCanvas） | GrokBot | 读取文件 |
 | 13 | `ops` | 数据更新调度、运行日志、错误告警、信号推送占位 | GrokBot | core, data_ingest |
@@ -40,6 +40,15 @@ WS kline_1m ──────────────┘          ▲ ops 调�
                              │                               ▼
                              └──────────────> experiments 登记  ─> reports/*.json/csv/png ─> 交互报告页
 ```
+
+## 策略设计：两级结构（MTF 主设计）
+| 层级 | 周期 | 作用 | 来源 |
+|---|---|---|---|
+| **大级别（big tier）** | 1d、4h（`tiers.big.tfs` = `mtf.level_tfs`） | 决定**在哪交易**（共振区）、**止损**（区外）、**止盈**（下一个大级别区） | 大周期“波段”起止点：ZigZag（ATR 倍数反转，默认主方法）/ 缠论笔 / 道氏结构 / 分形（对比）；口径 B 日线 Floor Pivot；斐波那契；Vegas；Volume Profile（确认层）；趋势线；盘整区间及极性翻转；估算清算区（确认层） |
+| **方向层** | 4h 主、1d 仲裁（1h 次要） | 大趋势方向；长周期与短周期冲突以长周期为准 | MACD 背离 + Vegas/EMA；可选道氏趋势 |
+| **小级别（small tier）** | 交易周期 15m / 1h（`mtf.entry_tf`） | **只决定入场时机**，且必须发生在大级别区内；小级别位**永不单独决定交易** | KDJ 超卖金叉、小级别位收回、突破小级别阻力、结构转换（LL→HL→HH）、假跌破收回（spring）、突破回踩再突破 |
+
+旧版 5m 单周期策略（`strategies.ConfluenceStrategy`）保留为对比变体。关键价位准确度（`evaluation.level_validation_study` / `level_method_comparison`）在样本内比较各波段切分方法，选最准的方法再进入策略网格；样本外只报告。
 
 ## 关键约束
 - 所有计算只用已收线 K 线；高周期值只在其最后一根低周期 K 线收线后可见；摆动点在 i+N 根收线后才确认；Floor Pivot 用前一个完整 UTC 自然日；OI 快照滞后 1 根才可用。

@@ -80,3 +80,22 @@ DataFrame attrs 保留全期 ATR 和支撑触碰位置，供事件研究抽样�
 存在 pattern_atr 时优先于 timing.spring/retest 的百分比和期限；保留 enabled、mode、retest_depth 等开关。多头 spring 在 b 收盘满足 `penetration_min_atr ≤ (lo-close_b)/ATR_b ≤ penetration_max_atr`，之后 reclaim_within_bars 内收盘严格高于 lo。retest 在 b 收盘满足同样范围的 `(close_b-hi)/ATR_b`，随后 K 线区间进入 zone（below_zone 模式要求 close<lo），再于 b 后 rebreak_within_bars 内的后续 K 线收盘严格高于 hi。首次穿越还要求上一根收盘在边界另一侧；ATR 冻结在 b，影线不作为初始突破。空头镜像。不存在 pattern_atr 时保持百分比兼容。
 
 MTF 策略逐根更新 ZoneHistoryTracker，信号 detail JSON 增加 quality、quality_components，清算确认层纳入 layers 分量。`level_quality.enabled` 启用时，quality < min_quality_for_signal 拒绝信号；0 不过滤。不增加信号列，也不改变几何预计算缓存键。质量只在候选信号评分，预计算无需逐区重复扫描历史。
+
+### 趋势线核心层与研究缓存
+
+MTF 在 `trendline.enabled` 且周期属于 `trendline.tfs ∩ mtf.level_tfs`、
+`mtf.level_layers_per_tf` 含 trendline 时计算趋势线。使用各自 HTF 已确认枢轴与 ATR，
+每根已收 HTF 柱重新投影，再重建区域；形成中的 HTF 不可见。
+trendline 属于 confluence.core_layers，参与聚类、min_core_hits 和 score；
+信号分数使用 confluence.weights.trendline × 该层最高命中周期权重。
+`trendline.weight` 不覆盖共振层权重。标签如 `1d:TL:down`；空/多线都是客观价位来源，
+方向过滤仍由生产方向层负责。趋势线配置纳入 MTF features_key。
+
+`Features.bands` 为可选附加字段，MTF 保存每个入场柱当时可用的未聚类来源带，
+相邻 HTF 更新之间共享同一列表；单周期策略保持默认 None。清算带仍在 liquidation 字段。
+消融研究只做一次全部来源预计算，再按 layer 筛选重建区域，不能对已有混合区域
+简单删除层名（会留下被删除来源的价格边界）。研究私有分量剔除控制只由 evaluation 使用。
+
+本次趋势线版本实测：110,000 根合成 15m 柱、seed=42、默认配置、逐根 OI，
+MTF precompute 19.85 秒，复用特征 generate_signals 2.93 秒。
+复现及全部 77 变体研究基准：`PYTHONPATH=. .venv/bin/python tests/strategies/profile_ablation.py`。

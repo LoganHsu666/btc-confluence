@@ -108,3 +108,6 @@ __all__ += ['pattern_event_study']
 
 from .levels import level_validation_study
 __all__ += ['level_validation_study']
+
+from .ablation import ablation_study
+__all__ += ['ablation_study']

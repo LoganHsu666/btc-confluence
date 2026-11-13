@@ -26,6 +26,7 @@ data:
     - wss://stream.binance.com:9443/ws
     - wss://data-stream.binance.vision/ws
   archive_base_url: https://data.binance.vision
+  funding_path: data/futures/funding.parquet   # 资金费率（每 8h 结算；点时：结算时刻后可用）
   rest_limit: 1000
   request_sleep_s: 0.25
   raw_1m_path: data/raw/BTCUSDT_1m.parquet       # 全历史 1m（权威原始数据）
@@ -124,6 +125,18 @@ risk:
   risk_pct: 0.01
   max_open_positions: 1
   entry: next_open               # 信号K线收盘后，下一根开盘价入场（固定）
+  partial_tp:                    # 分批止盈（颜驰Bit：到目标先走大部分，留一小部分博趋势）
+    enabled: false
+    tp1_fraction: 0.75           # TP1 平掉 75%
+    runner_target: trail_breakeven   # 剩余 25%：止损移到保本后持有至 runner_r 倍 R 或被保本止损
+    runner_r: 4.0
+  breakeven:                     # 有浮盈后把止损移到保本（+手续费）
+    enabled: false
+    trigger_r: 1.0               # 浮盈达到 1R（按收盘价）后移动止损
+    offset_r: 0.05               # 保本位 = 入场价 + 0.05R（覆盖成本）
+  stop_mode: zone                # zone（共振区外 0.5ATR 与结构低点取更远）| fib_retracement（预设用）
+  fib_stop_level: 0.786
+  fib_tp_levels: [1.272, 1.618]
   stop_atr_mult: 0.5             # 止损 = min(共振区下沿 - 0.5ATR, 最近结构低点 - buffer)，取更远者
   stop_structure_buffer_pct: 0.0005
   take_profit: r_multiple        # r_multiple | next_zone
@@ -177,12 +190,12 @@ strategy:
   name: mtf_confluence           # mtf_confluence（新主设计）| confluence（旧 5m 单周期版）
 mtf:
   entry_tf: 15m                  # 入场/时机周期：15m（默认）| 1h | 5m（仅对比）
-  level_tfs: [1d, 4h, 1h]        # 关键价位来源周期；对比 [1d, 4h]
-  level_tf_weights: {1d: 2.0, 4h: 1.5, 1h: 1.0}   # 共振打分中：每层得分 = 层权重 × 该层命中价位中最高周期的权重
+  level_tfs: [1d, 4h]            # 大周期关键价位（决定在哪交易 + 止损 + 止盈）；对比 [1d, 4h, 1h]
+  level_tf_weights: {1M: 3.0, 1w: 2.5, 1d: 2.0, 4h: 1.5, 1h: 1.0}   # 共振打分中：每层得分 = 层权重 × 该层命中价位中最高周期的权重
   level_layers_per_tf: [swing_pivot, fibonacci, vegas, volume_profile, trendline]   # 每个高周期计算这些价位层
   floor_pivot_tf: 1d             # 口径 B 仍按前一 UTC 日
-  swing_n: {1d: 3, 4h: 3, 1h: 3} # 各周期摆动点左右 N 根
-  vp_lookback_bars: {1d: 60, 4h: 120, 1h: 200}  # 各周期 Volume Profile 回看根数（约 60 天 / 20 天 / 8 天）
+  swing_n: {1M: 3, 1w: 3, 1d: 3, 4h: 3, 1h: 3} # 各周期摆动点左右 N 根（旧键；pivots.fractal_n 优先）
+  vp_lookback_bars: {1M: 24, 1w: 52, 1d: 60, 4h: 120, 1h: 200}  # 各周期 Volume Profile 回看根数
   direction_tf: 4h               # 方向层主周期（MACD 背离 + Vegas/EMA）
   direction_rule: div_or_vegas   # div_or_vegas（4h 底背离有效期内 或 4h 收盘在 4h EMA144/169 通道上方）| div_or_dif_pos | div_only
   divergence_validity_bars: 6    # 方向周期根数（4h×6=24 小时）；对比 3/6/12
@@ -190,25 +203,41 @@ mtf:
   kdj_window_bars: 2             # 入场周期根数：触及共振区后 X 根内出现 KDJ 超卖金叉；对比 0/2/4
   stop_swing_tf: entry           # 结构止损用的摆动低点周期：entry（入场周期）
   warmup_days: 400               # 1d EMA169 需约 169 天，再留余量
+  warmup_days_by_tf: {5m: 400, 15m: 400, 1h: 400, 4h: 1200, 1d: 2200}   # 4h/1d 交易周期需要周线/月线指标预热（月线 EMA144 仍不可得，该层自动缺失）
+tf_hierarchy:                    # 交易周期 → 大级别价位周期 / 方向周期 / 仲裁周期（周线=周一 00:00 UTC，月线=自然月，均由基础数据重采样）
+  15m: {level_tfs: [1d, 4h], direction_tf: 4h, arbitration_tfs: [1d]}
+  1h:  {level_tfs: [1d, 4h], direction_tf: 4h, arbitration_tfs: [1d]}
+  4h:  {level_tfs: [1w, 1d], direction_tf: 1d, arbitration_tfs: [1w]}
+  1d:  {level_tfs: [1M, 1w], direction_tf: 1w, arbitration_tfs: [1M]}
+  5m:  {level_tfs: [1d, 4h], direction_tf: 4h, arbitration_tfs: [1d]}   # 仅对比
+tiers:                           # 两级结构（用户确认）
+  big:                           # 大周期：定位（在哪交易）+ 止损（位外）+ 止盈（下一个大周期位）
+    tfs: [1d, 4h]                # = mtf.level_tfs
+  small:                         # 交易周期（mtf.entry_tf，15m/1h）：同样做波段切分得到小级别位/结构，只用于大周期区内的入场时机
+    enabled: true
+    triggers: [kdj, small_reclaim, small_break, structure_shift]   # 入场触发：KDJ、收回小级别位、突破小级别阻力、结构转换(LL→HL+HH)
+    pivot_method: zigzag         # 小级别波段方法（同 pivots.method 选项）
+    zigzag_atr_mult: 2.0         # 小级别 zigzag 阈值（交易周期 ATR 倍数）
+    must_be_inside_big_zone: true   # 小级别信号必须发生在大周期共振区内/刚触及后（kdj_window_bars 内）；小级别位永不单独决定交易
 experiments_mtf:
   selection_metric: avg_r        # 预先声明：样本内每笔平均净 R（v1 发现 total_r 在全负时偏向“交易最少”的配置）
   min_is_trades: 20
-  entry_tfs: [15m, 1h]
-  level_tf_sets: [[1d, 4h, 1h], [1d, 4h]]
+  entry_tfs: [15m, 1h, 4h, 1d]   # 交易周期全部对比；大级别周期按 tf_hierarchy 自动对应
+  level_tf_sets: [[1d, 4h], [1d, 4h, 1h]]
   pivot_configs: [A, B, A+B]
   divergence_validity_bars: [3, 6, 12]
   kdj_window_bars: [0, 2, 4]
   min_core_hits: [2, 3]
   direction_rule: [div_or_vegas, div_or_dif_pos, div_only]
   arbitration_tfs: [[1d], [1d, 4h], [1d, 4h, 1h]]
-  timing_modes: [kdj, spring, retest, kdj_or_patterns, kdj_and_pattern]
+  timing_modes: [kdj, spring, retest, kdj_or_patterns, kdj_and_pattern, small_structure, kdj_or_small]
   take_profit: [{take_profit: r_multiple, tp_r: 2.0}, {take_profit: r_multiple, tp_r: 1.5}, {take_profit: next_zone}]
   sizing: [risk_pct, full]
 
 # ======================= 时机层入场形态（用户假设；可开关） =======================
 # 所有形态仍必须同时满足方向层 + 位置层（共振区）；只替换/补充“时机层”。只用已收线 K 线判断。
 timing:
-  mode: kdj                      # kdj | spring | retest | kdj_or_patterns | kdj_and_pattern
+  mode: kdj                      # kdj | spring | retest | kdj_or_patterns | kdj_and_pattern | blogger（颜驰Bit 预设）
   kdj_and_pattern_window_bars: 4 # kdj_and_pattern：KDJ 金叉与任一形态在 N 根入场K线内先后出现即可
   spring:                        # (1) 假跌破 / 收回（spring）：收盘跌破支撑区下沿，X 根内收盘重新站上区下沿
     enabled: true
@@ -233,7 +262,7 @@ event_study:                     # 形态基础概率统计（直接检验用户
 # ======================= 关键价位质量分 & 价位验证（用户核心关注：关键价位准确度） =======================
 level_quality:
   enabled: true
-  tf_weights: {1d: 1.0, 4h: 0.7, 1h: 0.45, 15m: 0.25, 5m: 0.15}   # 来源周期分（取区内最高周期）
+  tf_weights: {1M: 1.0, 1w: 1.0, 1d: 1.0, 4h: 0.7, 1h: 0.45, 15m: 0.25, 5m: 0.15}   # 来源周期分（取区内最高周期）
   touch_lookback_bars: 960       # 统计历史触及/反应的回看根数（入场周期；15m×960≈10 天）
   reaction_atr: 1.0              # 一次“有效反应”：触及后反向运动 ≥1 ATR，且在此之前未收盘穿越区 ≥1 ATR
   break_atr: 1.0
@@ -285,3 +314,96 @@ ablation:
   pairwise: true                 # 两两组合（价位源×价位源、价位源×触发、触发×方向）
   leave_one_out: true            # 完整共振模型逐个去掉一层
   max_combos: 120                # 组合上限（控制多重检验）
+
+# ======================= 摆动点方法 / 区间识别（用户反馈：N=3 太小，关键线应是跨数天的大级别摆动） =======================
+pivots:
+  method: zigzag                 # zigzag | chan_bi | dow | fractal ；默认主方法：zigzag（自极值反向 ≥ k×ATR 才确认，随波动率自适应）| fractal（左右 N 根分形，仅对比）
+  fractal_n: {1M: 2, 1w: 3, 1d: 3, 4h: 5, 1h: 8, 15m: 48, 5m: 96}   # 各周期分形 N；IS 对比 {3,5,8}（高周期）/ 15m {24,48,96}
+  zigzag:
+    threshold_type: atr          # atr | pct
+    atr_mult: 3.0                # 自极值反向 ≥3×ATR（本周期）才确认该极值为拐点；IS 对比 {2,3,5}
+    pct: 0.04                    # pct 模式：反向 ≥4%；IS 对比 {2%,4%,8%}
+    atr_n: 14
+  chan:                          # 缠论笔：K 线包含处理 → 顶/底分型 → 笔（顶底分型之间至少 min_bars_between 根独立K线）
+    min_bars_between: 4          # 新笔标准：顶底分型之间（包含处理后）至少 4 根K线（含分型K线 5 根）
+    use_xianduan: false          # 可选：用笔再构造线段（特征序列法），作为更大级别摆动
+  dow:                           # 道氏结构：HH/HL 为上升，出现第一个 LL 转为下降；HL/LH 由基础摆动（zigzag 小阈值）确定
+    base_atr_mult: 1.5           # 基础摆动的 ATR 阈值（小于 zigzag 主阈值），再按道氏规则筛出结构高低点
+segment_tfs: [1d, 4h]            # “波段”在大周期上识别；关键位 = 波段起止点
+ranges:                          # 盘整区间识别 & 极性翻转
+  enabled: true
+  tfs: [4h, 1h]
+  min_bars: 12                   # 至少 12 根（本周期）
+  max_width_atr: 4.0             # 区间高低差 < 4×ATR 视为盘整
+  breakout_close_atr: 0.5        # 收盘突破区间边界 ≥0.5 ATR 视为确认突破（收盘价判定）
+  flip_quality_bonus: 0.15       # 发生极性翻转（阻力→支撑 / 支撑→阻力）的价位，质量分额外 +15（0–1 尺度上 0.15）
+  max_age_bars: 500              # 区间边界最多保留 500 根（本周期）
+level_validation_grid:           # 关键价位准确度：在 IS 上比较各摆动方法/参数，选最准的，再报告 OOS
+  variants:
+    - {name: fractal_small, pivots.method: fractal, pivots.fractal_n: {1M: 3, 1w: 3, 1d: 3, 4h: 3, 1h: 3, 15m: 3, 5m: 3}, ranges.enabled: false}
+    - {name: fractal_mid, pivots.method: fractal, pivots.fractal_n: {1M: 3, 1w: 5, 1d: 5, 4h: 5, 1h: 5, 15m: 24, 5m: 48}, ranges.enabled: false}
+    - {name: fractal_large, pivots.method: fractal, pivots.fractal_n: {1M: 4, 1w: 8, 1d: 8, 4h: 8, 1h: 8, 15m: 96, 5m: 192}, ranges.enabled: false}
+    - {name: zigzag_atr2, pivots.method: zigzag, pivots.zigzag.threshold_type: atr, pivots.zigzag.atr_mult: 2.0, ranges.enabled: false}
+    - {name: zigzag_atr3, pivots.method: zigzag, pivots.zigzag.threshold_type: atr, pivots.zigzag.atr_mult: 3.0, ranges.enabled: false}
+    - {name: zigzag_atr5, pivots.method: zigzag, pivots.zigzag.threshold_type: atr, pivots.zigzag.atr_mult: 5.0, ranges.enabled: false}
+    - {name: zigzag_pct2, pivots.method: zigzag, pivots.zigzag.threshold_type: pct, pivots.zigzag.pct: 0.02, ranges.enabled: false}
+    - {name: zigzag_pct4, pivots.method: zigzag, pivots.zigzag.threshold_type: pct, pivots.zigzag.pct: 0.04, ranges.enabled: false}
+    - {name: zigzag_pct8, pivots.method: zigzag, pivots.zigzag.threshold_type: pct, pivots.zigzag.pct: 0.08, ranges.enabled: false}
+    - {name: fractal_mid+ranges, pivots.method: fractal, pivots.fractal_n: {1M: 3, 1w: 5, 1d: 5, 4h: 5, 1h: 5, 15m: 24, 5m: 48}, ranges.enabled: true}
+    - {name: chan_bi, pivots.method: chan_bi, ranges.enabled: false}
+    - {name: chan_bi+ranges, pivots.method: chan_bi, ranges.enabled: true}
+    - {name: dow, pivots.method: dow, ranges.enabled: false}
+    - {name: zigzag_atr3+ranges, pivots.method: zigzag, pivots.zigzag.threshold_type: atr, pivots.zigzag.atr_mult: 3.0, ranges.enabled: true}
+  selection_metric: hold_rate_minus_random   # IS 上“守住率 − 随机价位守住率”最高者
+
+# ======================= 策略预设（同一引擎，不同参数组合） =======================
+presets:
+  spec_confluence: {}            # 规格版（用户定稿规格 + 本次样本内选择）
+  blogger_dow_vegas_fib:         # 博主版：道氏方向 + Vegas/大周期波段定位 + 筹码/清算确认 + 斐波那契出场
+    mtf.direction_rule: dow      # 方向：方向周期道氏结构（HH/HL 多，LH/LL 空）
+    confluence.core_layers: [swing_pivot, vegas]           # 定位：Vegas 通道 + 大周期波段位（斐波那契不参与定位）
+    confluence.min_core_hits: 1
+    confluence.require_volume_profile_confirm: true        # 确认：筹码（VP）
+    liquidation.enabled: true                               # 确认：估算清算区（加分）
+    risk.stop_mode: fib_retracement                         # 止损：最近大周期波段的下一个回撤位之外（如 0.786）或波段低点之外，取更远
+    risk.fib_stop_level: 0.786
+    risk.take_profit: fib_extension                         # 止盈：最近大周期波段的扩展位
+    risk.fib_tp_levels: [1.272, 1.618]                      # 第一个 ≥1R 的扩展位作为止盈
+  yanchibit_rules:               # 颜驰Bit 真实规则（据其音频转写整理；他本人基本不用 Vegas/斐波那契/筹码/清算——那些是我们的加法）
+    mtf.direction_rule: macd_zero_trendline   # 趋势：方向周期 MACD 零轴上方（多）+ 未跌破上升趋势线；跌破趋势线 → 趋势失效
+    confluence.core_layers: [swing_pivot, range, flip]   # 位置：大周期波段位 + 震荡区间上下沿 + 极性互换位（破阻变撑）
+    confluence.min_core_hits: 1
+    liquidation.enabled: false
+    confluence.require_volume_profile_confirm: false
+    blogger.enabled: true
+    timing.mode: blogger           # 区间下沿右侧确认 OR 区间突破回踩 OR 假跌破收回(spring) OR 突破回踩(retest)
+    risk.take_profit: next_zone
+    risk.partial_tp.enabled: true
+    risk.breakeven.enabled: true
+    blogger.no_reentry_after_target: true
+risk_fib_defaults:               # （说明）risk.stop_mode: zone（默认）| fib_retracement；risk.take_profit 新增 fib_extension
+  note: see presets.blogger_dow_vegas_fib
+
+# ======================= 颜驰Bit 规则组件（默认关闭，由 presets.yanchibit_rules 打开；每项可单独开关） =======================
+blogger:
+  enabled: false
+  range_trading:                 # 区间交易：区间下沿附近做多（上沿附近做空，需开空）；收盘突破后顺突破方向交易
+    enabled: true
+    edge_frac: 0.2               # 距下沿 ≤ 区间宽度的 20% 视为"下沿附近"
+    right_side_confirm: true     # 右侧：需在入场周期出现收盘确认（KDJ 金叉/收复/小级别结构转强）才入场
+    left_side_only_preset_levels: true   # 左侧挂单只允许在预先存在的大周期位（不追）
+    breakout_close_atr: 0.2      # 收盘越过区间上沿 ≥ 0.2ATR 视为有效突破 → 回踩上沿（变支撑）做多
+  failed_breakout_veto:          # 上破前高后收盘回到区间内 = 强烈看空：只做多时禁止做多一段时间（开空时作为做空候选）
+    enabled: true
+    poke_min_atr: 0.1            # 最高价越过前高/区间上沿 ≥ 0.1ATR
+    close_back_within_bars: 3    # N 根（大周期级别）内收盘回到区间内
+    veto_bars_entry_tf: 96       # 禁多时长（入场周期 K 线数；15m×96 = 1 天）
+  funding_filter:                # 资金费率过滤（点时：仅用已结算的费率）
+    enabled: true
+    high_threshold: 0.0001       # 每 8h ≥ 0.01% 视为多头拥挤 → 不开多（偏空）
+    mode: block                  # block = 高费率禁止开多；score = 只降分
+    falling_lookback: 3          # 最近 3 期费率持续下降 → 偏多（加分）
+    falling_bonus: 0.5
+  no_reentry_after_target: true  # 止盈命中后，同一区间/同一方向不追单，直到价格回到新的有效位（下一个触发需来自新区）
+risk_partial_breakeven_defaults: # 见 risk.partial_tp / risk.breakeven（引擎级，所有策略可用）
+  note: engine-level

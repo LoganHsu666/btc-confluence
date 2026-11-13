@@ -162,14 +162,29 @@ class MTFStudy(Study):
 
     def bars_for(self, tf):
         if tf not in self._bars:
-            self._bars[tf] = load_bars(self.cfg, tf, self.start - self.warm, self.end)
+            wd = self.cfg["mtf"].get("warmup_days_by_tf", {}).get(tf, self.cfg["mtf"]["warmup_days"])
+            self._bars[tf] = load_bars(self.cfg, tf, self.start - pd.Timedelta(days=wd), self.end)
         return self._bars[tf]
+
+    def with_hierarchy(self, overrides: dict) -> dict:
+        """Entry TF implies big-tier/direction/arbitration TFs via config tf_hierarchy (explicit overrides win)."""
+        tf = overrides.get("mtf.entry_tf")
+        h = self.cfg.get("tf_hierarchy", {}).get(tf) if tf else None
+        if not h:
+            return overrides
+        out = {"mtf.level_tfs": h["level_tfs"], "mtf.direction_tf": h["direction_tf"], "mtf.arbitration_tfs": h["arbitration_tfs"],
+               "tiers.big.tfs": h["level_tfs"]}
+        if tf in ("4h", "1d"):  # arbitration variants are defined for 15m/1h; higher entry TFs keep their mapping
+            overrides = {k: v for k, v in overrides.items() if k not in ("mtf.level_tfs", "mtf.arbitration_tfs")}
+        out.update(overrides)
+        return out
 
     @property
     def bars(self):
         return self.bars_for(self.cfg["mtf"]["entry_tf"])
 
     def evaluate(self, overrides: dict, stage: str, keep=False):
+        overrides = self.with_hierarchy(overrides)
         cfg = override(self.cfg, overrides)
         tf = cfg["mtf"]["entry_tf"]
         bars = self.bars_for(tf)
@@ -201,10 +216,45 @@ class MTFStudy(Study):
         m = ex["selection_metric"]
         return max(ok, key=lambda r: (r["is"][m] if r["is"][m] is not None else -1e9))
 
+    def level_method_step(self) -> dict | None:
+        """Step 0: key-level accuracy on IS picks the pivot method/params (OOS only reported)."""
+        try:
+            from ..evaluation import level_method_comparison, select_level_method
+        except ImportError:
+            return None
+        g = self.cfg.get("level_validation_grid")
+        if not g:
+            return None
+        tf = self.cfg["mtf"]["entry_tf"]
+        bars = self.bars_for(tf)
+        aux = {"oi": self.oi, "timeframe": tf, "cfg": self.cfg}
+        variants = g["variants"]
+        t = time.time()
+        res_is = level_method_comparison(bars, aux, self.cfg, self.start, self.is_end, variants)
+        res_oos = level_method_comparison(bars, aux, self.cfg, self.is_end, self.end, variants)
+        best = select_level_method(res_is, metric=g.get("selection_metric", "hold_rate_minus_random"))
+        name = best.get("name") if isinstance(best, dict) else best
+        chosen = next(v for v in variants if v["name"] == name)
+        self.level_overrides = {k: v for k, v in chosen.items() if k != "name"}
+        log.info("level method step %.0fs -> %s", time.time() - t, name)
+        return {"is": res_is, "oos": res_oos, "selected": name, "overrides": self.level_overrides, "n_variants": len(variants)}
+
     def run(self) -> dict:
         ex = self.cfg["experiments_mtf"]
-        s1 = [self.evaluate({"mtf.entry_tf": tf, "mtf.level_tfs": lt, "confluence.pivot_config": p}, "1_tf_levels_pivot")
-              for tf in ex["entry_tfs"] for lt in ex["level_tf_sets"] for p in ex["pivot_configs"]]
+        self.level_overrides = {}
+        try:
+            self.level_step = self.level_method_step()
+        except Exception as e:  # noqa
+            log.exception("level method step failed: %s", e)
+            self.level_step = None
+        if self.level_overrides:
+            self.cfg = override(self.cfg, self.level_overrides)   # chosen on IS; applied to every later variant
+        s1 = []
+        for tf in ex["entry_tfs"]:
+            sets = ex["level_tf_sets"] if tf in ("15m", "1h") else [self.cfg["tf_hierarchy"][tf]["level_tfs"]]
+            for lt in sets:
+                for p in ex["pivot_configs"]:
+                    s1.append(self.evaluate({"mtf.entry_tf": tf, "mtf.level_tfs": lt, "confluence.pivot_config": p}, "1_tf_levels_pivot"))
         best = dict(self._best_mtf(s1)["overrides"])
         s2 = [self.evaluate({**best, "mtf.divergence_validity_bars": v, "mtf.kdj_window_bars": k, "confluence.min_core_hits": h},
                             "2_signal_grid")
@@ -227,11 +277,28 @@ class MTFStudy(Study):
                 self.evaluate({**best, "liquidation.enabled": not self.cfg["liquidation"]["enabled"]}, "R_liq_toggle"),
                 self.evaluate({**best, "risk.take_profit": "next_zone", "liquidation.enabled": True}, "R_liq_nextzone_on"),
                 self.evaluate({**best, "risk.take_profit": "next_zone", "liquidation.enabled": False}, "R_liq_nextzone_off")]
+        # preset comparison (same engine): blogger preset on each trading TF; spec preset = the IS-selected config
+        for name, pov in (self.cfg.get("presets") or {}).items():
+            if not pov:
+                continue
+            for tf in self.cfg["experiments_mtf"]["entry_tfs"]:
+                o = {**best, "mtf.entry_tf": tf}
+                for k in ("mtf.level_tfs", "mtf.direction_tf", "mtf.arbitration_tfs", "tiers.big.tfs"):
+                    o.pop(k, None)
+                comp.append(self.evaluate({**o, **pov}, f"P_{name}_{tf}"))
+        for tf in self.cfg["experiments_mtf"]["entry_tfs"]:
+            o = {k: v for k, v in best.items() if k not in ("mtf.level_tfs", "mtf.direction_tf", "mtf.arbitration_tfs", "tiers.big.tfs")}
+            comp.append(self.evaluate({**o, "mtf.entry_tf": tf}, f"P_spec_confluence_{tf}"))
+            # 只换出场（颜驰Bit 分批止盈+保本），隔离出场规则本身的贡献
+            comp.append(self.evaluate({**o, "mtf.entry_tf": tf, "risk.partial_tp.enabled": True, "risk.breakeven.enabled": True},
+                                      f"P_spec_plus_blogger_exits_{tf}"))
         final_row, cfg, st, f, sig, r_is, r_oos = self.evaluate(best, "final", keep=True)
         self.final = dict(cfg=cfg, strategy=st, features=f, signals=sig, is_=r_is, oos=r_oos, overrides=best,
                           bars=self.bars_for(cfg["mtf"]["entry_tf"]))
+        self.final["cfg_overrides_full"] = {**self.level_overrides, **best}
         return {"stage1": s1, "stage2": s2, "oat": oat, "sizing": srows, "compare": comp, "final": final_row,
-                "selected_overrides": best, "n_combos": self.n_combos}
+                "selected_overrides": {**self.level_overrides, **best}, "n_combos": self.n_combos,
+                "level_step": self.level_step}
 
 
 def per_year_robustness_mtf(cfg: dict, overrides: dict) -> list[dict]:
@@ -241,7 +308,8 @@ def per_year_robustness_mtf(cfg: dict, overrides: dict) -> list[dict]:
     first = pd.Timestamp(cfg["data"]["history_start_utc"]).year + 1   # need ~400d warmup after listing (2017-08)
     last = pd.Timestamp(cfg["data"]["end_utc"]).year
     oi_all = load_oi_metrics(cfg)
-    warm = pd.Timedelta(days=c["mtf"]["warmup_days"])
+    warm = pd.Timedelta(days=c["mtf"].get("warmup_days_by_tf", {}).get(tf, c["mtf"]["warmup_days"]))
+    first = max(first, (pd.Timestamp(cfg["data"]["history_start_utc"]) + warm).year)
     out = []
     for y in range(first, last + 1):
         ys = pd.Timestamp(year=y, month=1, day=1, tz="UTC")

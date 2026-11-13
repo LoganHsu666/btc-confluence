@@ -50,3 +50,20 @@ Floor pivots 使用前一 UTC 自然日的已收线 H/L/C，不使用当日形�
 
 ### 价位准确性与历史区域
 质量统计使用当前 `[lo, hi]` 与历史 K 线区间相交，而非历史 zone ID。连续触及只记一次；区间重算后仍按当前价格区域重新匹配。来源周期通过 band 标签的周期前缀保留，floor 属于独立层，清算层仅作确认，不改变区域边界。
+
+### 客观趋势线
+
+`TrendlineTracker(events, bars_tf, atr_tf, cfg_tl).bands(t_pos)` 返回 `LevelBand`，
+只接受不递减查询。输入事件位置与本周期 bars 一致；ATR 由调用方计算。
+每方向使用相邻已确认同类摆动点：低点抬高形成 up，高点降低形成 down。
+第二点确认后才发布；锚点间距不超过 max_anchor_gap_bars，绝对斜率除以第二锚点
+ATR 后须位于 slope_min_atr_per_bar 至 slope_max_atr_per_bar（含边界），水平线不算。
+min_anchors 当前仅支持 2。确认延迟期间也检查后续柱，已破坏的线不会在确认时复活。
+
+后续 low/high 距离线不超过 touch_tol_atr × 当柱 ATR 即增加触及数；
+close 穿越超过 invalidate_close_atr × 当柱 ATR 永久删除该候选。
+每方向选取 keep_per_tf 条最新第二锚点的有效线，同锚点优先触及更多者。
+未入选的有效候选保留，较新线失效时允许选择较旧有效线。
+投影带为 line(t) ± band_half_width_atr × ATR_t，层为 trendline。
+MTF 显式传入 cfg_tl.tf，输出 `4h:TL:up` 等标签和 tf；独立调用也可传 tf，
+或由 bars_tf.attrs.timeframe / 固定频率 DatetimeIndex 推断；无周期元数据时 tf 为空。

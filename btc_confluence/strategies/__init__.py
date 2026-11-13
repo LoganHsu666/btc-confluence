@@ -42,6 +42,7 @@ class Features:
     touches_short: list
     liquidation: list
     key: str
+    bands: list | None = None
 
 
 class ConfluenceStrategy:

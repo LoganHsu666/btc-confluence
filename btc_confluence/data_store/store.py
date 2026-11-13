@@ -25,7 +25,8 @@ def write(df: pd.DataFrame, path):
 
 
 def _tf_ms(tf: str) -> int:
-    return int(pd.Timedelta(tf.replace("m", "min") if tf.endswith("m") else tf).total_seconds() * 1000)
+    from ..core.bars import tf_to_ms
+    return tf_to_ms(tf)
 
 
 def load_bars(cfg: dict, timeframe: str = "5m", start=None, end=None) -> pd.DataFrame:
@@ -48,8 +49,7 @@ def load_bars(cfg: dict, timeframe: str = "5m", start=None, end=None) -> pd.Data
         df = df.drop(columns="n_base")
     if tf_ms == src_ms:
         return df
-    pd_rule = timeframe.replace("m", "min") if timeframe.endswith("m") else timeframe
-    return resample_closed(df, pd_rule, src_ms)
+    return resample_closed(df, timeframe, src_ms)
 
 
 def load_oi_metrics(cfg: dict) -> pd.DataFrame:

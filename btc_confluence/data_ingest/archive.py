@@ -112,3 +112,31 @@ def clean_metrics(df: pd.DataFrame, interval_ms: int = 300_000) -> pd.DataFrame:
     d = d.drop_duplicates("ts", keep="last").sort_values("ts").set_index("ts")
     d.index.name = "snapshot_time"
     return d.drop(columns=[c for c in ("create_time", "symbol") if c in d.columns])
+
+
+def futures_funding_months(base, symbol, start: date, end: date, workers: int = 8) -> pd.DataFrame:
+    """USD-M 资金费率月度归档（futures/um/monthly/fundingRate）。
+    输出索引 = 结算时间 calc_time（UTC），列 funding_rate（每期费率，如 0.0001 = 0.01%）、interval_hours。
+    结算时刻之后该费率才已知（点时可用）。"""
+    months, y, m = [], start.year, start.month
+    while (y, m) <= (end.year, end.month):
+        months.append((y, m)); y, m = (y + (m == 12), m % 12 + 1)
+    def one(ym):
+        y, m = ym
+        return _fetch_zip_csv(f"{base}/data/futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{y}-{m:02d}.zip")
+    with ThreadPoolExecutor(workers) as ex:
+        txts = list(ex.map(one, months))
+    rows = []
+    for t in txts:
+        if not t:
+            continue
+        for line in t.strip().splitlines():
+            if line and line[0].isdigit():
+                p = line.split(",")
+                rows.append((int(p[0]), float(p[1]), float(p[2])))
+    df = pd.DataFrame(rows, columns=["calc_time", "interval_hours", "funding_rate"])
+    if df.empty:
+        return df
+    df["calc_time"] = (df["calc_time"] // 1000) * 1000
+    df.index = pd.to_datetime(df.pop("calc_time"), unit="ms", utc=True)
+    return df[~df.index.duplicated(keep="last")].sort_index()
