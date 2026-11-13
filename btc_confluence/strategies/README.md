@@ -75,3 +75,8 @@ kdj_cross_in_zone，含 time、side、zone_lo/hi、direction_ok、ltf_blocked、
 DataFrame attrs 保留全期 ATR 和支撑触碰位置，供事件研究抽样；导出再读入时应保留
 这些元数据，或改传 Features。形态检测共享 helper 位于 strategies/patterns.py，
 单周期 ConfluenceStrategy 尚保持原有 KDJ 行为。
+
+### ATR 形态与质量过滤
+存在 pattern_atr 时优先于 timing.spring/retest 的百分比和期限；保留 enabled、mode、retest_depth 等开关。多头 spring 在 b 收盘满足 `penetration_min_atr ≤ (lo-close_b)/ATR_b ≤ penetration_max_atr`，之后 reclaim_within_bars 内收盘严格高于 lo。retest 在 b 收盘满足同样范围的 `(close_b-hi)/ATR_b`，随后 K 线区间进入 zone（below_zone 模式要求 close<lo），再于 b 后 rebreak_within_bars 内的后续 K 线收盘严格高于 hi。首次穿越还要求上一根收盘在边界另一侧；ATR 冻结在 b，影线不作为初始突破。空头镜像。不存在 pattern_atr 时保持百分比兼容。
+
+MTF 策略逐根更新 ZoneHistoryTracker，信号 detail JSON 增加 quality、quality_components，清算确认层纳入 layers 分量。`level_quality.enabled` 启用时，quality < min_quality_for_signal 拒绝信号；0 不过滤。不增加信号列，也不改变几何预计算缓存键。质量只在候选信号评分，预计算无需逐区重复扫描历史。

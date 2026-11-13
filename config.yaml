@@ -105,10 +105,10 @@ confluence:
   max_zone_width_pct: 0.006      # 单个共振区最大宽度（防止单链聚类把一串价位连成一大片）
   vegas_zone_bands: [ema_fast, ema_slow]   # 参与共振的 Vegas 价位（通道上下沿两条线；整个通道区间不作为价位带）
   min_core_hits: 2               # 核心定位层(A/B/Vegas/Fib)最少命中数；对比 2/3
-  core_layers: [swing_pivot, floor_pivot, vegas, fibonacci]
+  core_layers: [swing_pivot, floor_pivot, vegas, fibonacci, trendline]
   confirm_only_layers: [volume_profile, liquidation]   # 只能加分，不能单独定点/触发
   require_volume_profile_confirm: true   # 规格第 6 节：做多需筹码密集区确认
-  weights: {swing_pivot: 1.0, floor_pivot: 1.0, vegas: 1.0, fibonacci: 1.0, volume_profile: 0.5, liquidation: 0.5, divergence: 1.0, kdj_strong: 0.5}
+  weights: {swing_pivot: 1.0, floor_pivot: 1.0, vegas: 1.0, fibonacci: 1.0, trendline: 1.0, volume_profile: 0.5, liquidation: 0.5, divergence: 1.0, kdj_strong: 0.5}
 
 # ---------------------------- 信号 ----------------------------
 signals:
@@ -179,7 +179,7 @@ mtf:
   entry_tf: 15m                  # 入场/时机周期：15m（默认）| 1h | 5m（仅对比）
   level_tfs: [1d, 4h, 1h]        # 关键价位来源周期；对比 [1d, 4h]
   level_tf_weights: {1d: 2.0, 4h: 1.5, 1h: 1.0}   # 共振打分中：每层得分 = 层权重 × 该层命中价位中最高周期的权重
-  level_layers_per_tf: [swing_pivot, fibonacci, vegas, volume_profile]   # 每个高周期计算这些价位层
+  level_layers_per_tf: [swing_pivot, fibonacci, vegas, volume_profile, trendline]   # 每个高周期计算这些价位层
   floor_pivot_tf: 1d             # 口径 B 仍按前一 UTC 日
   swing_n: {1d: 3, 4h: 3, 1h: 3} # 各周期摆动点左右 N 根
   vp_lookback_bars: {1d: 60, 4h: 120, 1h: 200}  # 各周期 Volume Profile 回看根数（约 60 天 / 20 天 / 8 天）
@@ -260,3 +260,28 @@ level_validation:                # 价位验证研究（evaluation 模块）：I
   quantiles: 5                   # 按质量分五分位分组
   random_levels_per_touch: 3     # 随机价位基线：在同一时刻价格附近随机放置同宽度的“假价位”
   seed: 42
+
+# ======================= 客观趋势线（新价位来源，可开关） =======================
+trendline:
+  enabled: true
+  tfs: [1d, 4h, 1h]              # 在这些周期上，用已确认的摆动点连线
+  min_anchors: 2                 # 至少 2 个锚点（相邻已确认摆动低点连上升线 / 摆动高点连下降线）
+  max_anchor_gap_bars: 120       # 两锚点最大间隔（本周期根数）
+  slope_min_atr_per_bar: 0.0     # 上升线斜率下限（ATR/根，>0 表示必须上倾）；下降线镜像
+  slope_max_atr_per_bar: 0.5     # 斜率上限，过陡的线不要
+  touch_tol_atr: 0.25            # 后续K线最低价在线 ±0.25 ATR 内 = 一次触及确认
+  invalidate_close_atr: 0.5      # 收盘跌破（上升线）/ 突破（下降线）线超过 0.5 ATR → 失效
+  band_half_width_atr: 0.15      # 投影到当前K线时的价位带半宽
+  keep_per_tf: 1                 # 每周期每方向保留最近 1 条有效线（确定性规则：锚点最新者优先，平局取触及更多者）
+  weight: 1.0                    # 共振层权重（core layer）
+
+# ======================= 消融 / 组合研究（仅研究用；生产策略仍需共振） =======================
+ablation:
+  enabled: true
+  level_sources: [swing_pivot, floor_pivot, fibonacci, vegas, volume_profile, liquidation, trendline]
+  timing_triggers: [kdj, spring, retest]
+  direction_filters: [none, macd_divergence, ema_trend]
+  test: event_study              # 标准化测试：触发后 +1R 先于 −1R 的概率 & 前瞻收益 vs 随机基线
+  pairwise: true                 # 两两组合（价位源×价位源、价位源×触发、触发×方向）
+  leave_one_out: true            # 完整共振模型逐个去掉一层
+  max_combos: 120                # 组合上限（控制多重检验）

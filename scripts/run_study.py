@@ -56,6 +56,17 @@ def trade_windows(bars, trades, features, n=12, before=48, after=36):
     return out
 
 
+def windowed_event_study(bars, events, cfg, a, b):
+    from btc_confluence.evaluation import pattern_event_study
+    m = np.asarray((bars.index >= a) & (bars.index < b))
+    off = int(np.argmax(m))
+    bw = bars[m]
+    ev = events[(events["time"] >= a) & (events["time"] < b)].copy()
+    ev.attrs = {"atr": list(np.asarray(events.attrs["atr"])[m]),
+                "zone_touch_positions": [i - off for i in events.attrs["zone_touch_positions"] if m[i]]}
+    return pattern_event_study(bw, ev, cfg)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--months", type=int, default=None)
@@ -135,6 +146,21 @@ def main():
         curves[label] = {"is": equity_daily(ri.equity), "oos": equity_daily(ro.equity), "chained": equity_daily(full),
                          "dd": drawdown(full)}
 
+    pattern_study, level_study = None, None
+    if a.design == "mtf":
+        try:
+            ev = fin["strategy"].pattern_events(bars_f, {"oi": study.oi, "timeframe": tf_f, "cfg": fin["cfg"]}, fin["features"])
+            pattern_study = {"is": windowed_event_study(bars_f, ev, fin["cfg"], study.start, study.is_end),
+                             "oos": windowed_event_study(bars_f, ev, fin["cfg"], study.is_end, study.end),
+                             "n_events_by_type": ev[(ev["time"] >= study.start) & (ev["time"] < study.end)]["type"].value_counts().to_dict()}
+        except Exception as e:  # noqa
+            log.exception("pattern event study failed: %s", e)
+        try:
+            from btc_confluence.evaluation import level_validation_study
+            level_study = {"is": level_validation_study(bars_f, fin["features"], fin["cfg"], study.start, study.is_end),
+                           "oos": level_validation_study(bars_f, fin["features"], fin["cfg"], study.is_end, study.end)}
+        except Exception as e:  # noqa
+            log.exception("level validation study failed: %s", e)
     robustness = [] if a.skip_robustness else (per_year_robustness_mtf(cfg, fin["overrides"]) if a.design == "mtf" else per_year_robustness(cfg, fin["overrides"]))
     v1p = resolve(cfg["output"]["reports_dir"]) / "v1_5m_12m" / "study_results.json"
     v1_ref = None
@@ -152,6 +178,7 @@ def main():
         "generated_utc": pd.Timestamp.now(tz="UTC").isoformat(),
         "window": {"start": study.start.isoformat(), "is_end": study.is_end.isoformat(), "end": study.end.isoformat(),
                    "months": study.months, "bars_loaded": len(study.bars)},
+        "pattern_event_study": pattern_study, "level_validation": level_study,
         "design": a.design, "entry_tf": tf_f, "v1_reference": v1_ref,
         "data": gap, "selected_overrides": res["selected_overrides"], "n_combos": res["n_combos"],
         "all_variants": [{"stage": r["stage"], "overrides": r["overrides"], "is": _strip(r["is"]), "oos": _strip(r["oos"]),

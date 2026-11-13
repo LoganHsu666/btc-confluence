@@ -105,3 +105,6 @@ def monte_carlo(trades, initial_capital, n=1000, seed=None):
 
 from .patterns import pattern_event_study
 __all__ += ['pattern_event_study']
+
+from .levels import level_validation_study
+__all__ += ['level_validation_study']

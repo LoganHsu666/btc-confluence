@@ -30,3 +30,10 @@
 均按多头收益统计。返回 Wilson 95% 概率区间、与两组基线比较的二项比例 z-score
 及概率差 95% 区间；样本重叠/重复使显著性仅适合探索性分析。
 传事件表但缺少区域元数据时区域基线为空并显式标记，不伪造触碰位置。
+
+### 价位验证研究
+`level_validation_study(bars, features, cfg, start, end)` 返回可 JSON 序列化 dict：records、baseline_records，以及 overall/support/resistance 的 real/baseline 汇总。使用 features.frame.atr 和 features.zones 的已收盘入场周期区域；按触及前收盘相对区域中心划分支撑/阻力，冻结触及几何和 ATR；连续触及同标签区间只记一次。
+
+从触及后的下一根开始：有利 high/low 相对触及 close ≥ reaction_atr×ATR 为 hold；close 低于 lo−break_atr×ATR（支撑）或高于 hi+break_atr×ATR（阻力）为 break；max_bars 内都没有则 none。同根冲突优先 break。触及和后续结果均限于 end 之前；尾部未完整观察标记 censored。hold_rate = hold / 全部触及，含 none。CI 使用 Wilson 二项 95% 区间；episode 可能相关，区间未修正序列相关性。
+
+按真实质量分位数分箱（重复边界允许空箱，最外边界扩展至 0/100，随机组共用边界），各分量按 0–1 等宽五箱；每箱报告数量、hold_rate、CI、真实减随机差值，并计数 TF 来源及层。多来源同时计数。随机基线保留宽度、方向及来源，在同根 close±3 ATR 内均匀抽取不与任何真实区域重叠的中心；无可行区间则记录 baseline_skipped。固定 seed，每个触及抽取 random_levels_per_touch 个；历史分量按虚拟区域重新评分。虚拟区域无需实际触及，是同时间的安慰剂比较，非触及条件化基线。质量仅使用该时点已经成熟的历史，未来结果仅用于离线标签，不用于质量。

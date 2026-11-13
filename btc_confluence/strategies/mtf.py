@@ -9,7 +9,7 @@ from btc_confluence.core import SIGNAL_COLUMNS, resample_closed, align_htf_to_ba
 from btc_confluence.indicators import vegas, macd, kdj, atr, swing_points, macd_divergence, bars_since
 from btc_confluence.levels import (SwingPivotBands, FibonacciBands, RollingVolumeProfile,
                                   LiquidationEstimator, floor_pivot_bands, vegas_bands)
-from btc_confluence.confluence import build_zones
+from btc_confluence.confluence import build_zones, ZoneHistoryTracker
 from .patterns import pattern_occurrences, kdj_cross
 from . import Features, ConfluenceStrategy, features_key as single_features_key
 
@@ -259,8 +259,10 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         output, rejected, used, episodes, active, last_touch = [], [], set(), {}, {1: set(), -1: set()}, {1: None, -1: None}
         rows = frame.to_dict('records')
         previous = None
+        quality_tracker = ZoneHistoryTracker(cfg.get('level_quality', {}))
         for i, (t, bar) in enumerate(zip(bars.index, bars.to_dict('records'))):
             r = rows[i]
+            quality_tracker.update(bar, r['atr'])
             emitted = False
             for side, touches in ((1, f.touches_long[i]), (-1, f.touches_short[i])):
                 current = set()
@@ -334,11 +336,16 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 subscores['divergence'] = weights['divergence'] if div else 0.
                 strong = r['j'] < ind['kdj']['strong_oversold_j'] if side == 1 else r['j'] > 100-ind['kdj']['strong_oversold_j']
                 subscores['kdj_strong'] = weights['kdj_strong'] if strong else 0.
+                quality = quality_tracker.quality(replace(z, layers=tuple(sorted(layers))), side=side)
+                if cfg.get('level_quality', {}).get('enabled', True) and quality['score'] < cfg.get('level_quality', {}).get('min_quality_for_signal', 0):
+                    continue
                 candidate = dict(side=side, ref_price=float(ref), stop=float(stop), take_profit=float(tp),
                                  confidence=float(sum(subscores.values())), layers='|'.join(sorted(layers)),
                                  detail=json.dumps({'zone_lo': z.lo, 'zone_hi': z.hi, 'labels': labels, 'sub_scores': subscores, 'tfs': sorted({label.split(':', 1)[0] for label in labels})}, sort_keys=True))
                 candidate['layers'] += '|timing:'+pattern_type
                 detail = json.loads(candidate['detail'])
+                detail['quality'] = quality['score']
+                detail['quality_components'] = quality['components']
                 detail['timing'] = pattern_type
                 candidate['detail'] = json.dumps(detail, sort_keys=True)
                 used.add(touch[2])

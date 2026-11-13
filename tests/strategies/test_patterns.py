@@ -12,6 +12,7 @@ def sequence(closes=None):
     cfg['timing'].update(mode='kdj_or_patterns')
     cfg['timing']['spring'].update(min_penetration_pct=.001, max_penetration_pct=.02, reclaim_within_bars=2)
     cfg['timing']['retest']['rebreak_within_bars'] = 3
+    cfg['pattern_atr'].update(reclaim_within_bars=2, rebreak_within_bars=3)
     closes = closes or [100, 98, 100, 101, 103, 101, 103, 104]
     bars['close'] = closes
     bars['open'] = closes
@@ -107,3 +108,35 @@ def test_kdj_precedes_pattern_and_signal_prefix():
         prefix = Features(f.frame.iloc[:n], f.zones[:n], f.touches_long[:n], f.touches_short[:n], f.liquidation[:n], f.key)
         got = strategy.generate_signals(bars.iloc[:n], {}, prefix)
         pd.testing.assert_frame_equal(got, full.loc[full.index <= bars.index[n-1]], check_dtype=False, check_freq=False)
+
+
+def test_atr_supersedes_percent_and_close_not_wick():
+    cfg, bars, f = sequence([100, 98.9, 100, 101, 103.1, 101, 103, 104])
+    assert MTFConfluenceStrategy(cfg).pattern_events(bars, {}, f).empty
+    cfg, bars, f = sequence()
+    cfg['timing']['spring'].update(min_penetration_pct=.5, max_penetration_pct=.6)
+    cfg['timing']['retest']['min_breakout_pct'] = .5
+    assert list(MTFConfluenceStrategy(cfg).pattern_events(bars, {}, f).type) == ['spring', 'retest']
+    bars['close'] = bars['close'].astype(float)
+    bars.loc[bars.index[1], 'close'] = 99.1
+    bars.loc[bars.index[1], 'low'] = 95.
+    assert 'spring' not in list(MTFConfluenceStrategy(cfg).pattern_events(bars, {}, f).type)
+
+
+def test_quality_detail_and_filter():
+    cfg, bars, f = sequence()
+    strategy = MTFConfluenceStrategy(cfg)
+    out = strategy.generate_signals(bars, {}, f)
+    detail = json.loads(out.iloc[0].detail)
+    assert 0 <= detail['quality'] <= 100
+    assert len(detail['quality_components']) == 6
+    cfg['level_quality']['min_quality_for_signal'] = 100
+    assert MTFConfluenceStrategy(cfg).generate_signals(bars, {}, f).empty
+
+
+def test_atr_scale_and_legacy_fallback():
+    cfg, bars, f = sequence()
+    f.frame['atr'] = 10.
+    assert MTFConfluenceStrategy(cfg).pattern_events(bars, {}, f).empty
+    cfg.pop('pattern_atr')
+    assert list(MTFConfluenceStrategy(cfg).pattern_events(bars, {}, f).type) == ['spring', 'retest']
