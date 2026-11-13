@@ -102,3 +102,6 @@ def monte_carlo(trades, initial_capital, n=1000, seed=None):
                         'drawdown_percentiles': {str(p): float(np.percentile(drawdowns, p)) for p in (5, 50, 95)},
                         'prob_loss': float(np.mean(np.array(final) < 0))}
     return result
+
+from .patterns import pattern_event_study
+__all__ += ['pattern_event_study']

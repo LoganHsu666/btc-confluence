@@ -55,3 +55,23 @@ N 根 HTF 收线。每周期价位缓存只在该周期收线更新，区域几�
 和按层分解的 `sub_scores`。VP 只作确认，清算区只加分或提供 TP，不扩展区域。
 
 离线性能测量：`PYTHONPATH=. .venv/bin/python tests/strategies/profile_mtf.py 110000`。
+
+### 可配置形态时机
+
+`timing.mode` 支持 `kdj`（缺省）、`spring`、`retest`、`kdj_or_patterns`、
+`kdj_and_pattern`。全部保留方向、关键区域和 VP 确认要求。后两者仅使用 enabled
+的形态；AND 要求同方向、区域重叠且间隔不超过配置窗口，在较晚柱收盘发信号。
+形态从上一收盘仍处于支撑/阻力正确一侧开始，冻结起始柱区域；同标签同方向的
+未完成形态只保留最早一次，首次收回/再突破后即消耗。超过最大穿透直接取消；
+回踩和再突破必须是不同柱。空头镜像需要 enable_short。
+
+`stop_for_patterns=pattern_low` 使用起始至形态完成的最低价减 ATR 缓冲，
+再与结构止损取更远值；空头使用最高价加缓冲。`zone` 沿用 KDJ 止损。
+TP 规则不变，layers/detail 记录 timing 类型。所有 timing 参数均不进入特征键。
+
+`strategy.pattern_events(bars, aux, features=None)` 返回每次 spring/retest/
+kdj_cross_in_zone，含 time、side、zone_lo/hi、direction_ok、ltf_blocked、atr；
+方向或仲裁失败仍保留事件。time 是完成柱的索引（柱开盘标签，决策在收盘）。
+DataFrame attrs 保留全期 ATR 和支撑触碰位置，供事件研究抽样；导出再读入时应保留
+这些元数据，或改传 Features。形态检测共享 helper 位于 strategies/patterns.py，
+单周期 ConfluenceStrategy 尚保持原有 KDJ 行为。

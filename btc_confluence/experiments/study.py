@@ -212,7 +212,8 @@ class MTFStudy(Study):
         best = dict(self._best_mtf(s2)["overrides"])
         oat = {}
         for name, key, values in [("direction_rule", "mtf.direction_rule", ex["direction_rule"]),
-                                  ("arbitration_tfs", "mtf.arbitration_tfs", ex["arbitration_tfs"])]:
+                                  ("arbitration_tfs", "mtf.arbitration_tfs", ex["arbitration_tfs"]),
+                                  ("timing_mode", "timing.mode", ex.get("timing_modes", ["kdj"]))]:
             rows = [self.evaluate({**best, key: v}, f"3_{name}") for v in values]
             oat[name] = rows
             best = dict(self._best_mtf(rows)["overrides"])

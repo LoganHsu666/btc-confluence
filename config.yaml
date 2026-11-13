@@ -229,3 +229,34 @@ event_study:                     # 形态基础概率统计（直接检验用户
   max_bars: 96                   # 最长观察 96 根
   random_baseline_samples: 5000  # 随机基线：随机抽取入场K线（同一时期、同样的方向/位置条件可选）
   seed: 42
+
+# ======================= 关键价位质量分 & 价位验证（用户核心关注：关键价位准确度） =======================
+level_quality:
+  enabled: true
+  tf_weights: {1d: 1.0, 4h: 0.7, 1h: 0.45, 15m: 0.25, 5m: 0.15}   # 来源周期分（取区内最高周期）
+  touch_lookback_bars: 960       # 统计历史触及/反应的回看根数（入场周期；15m×960≈10 天）
+  reaction_atr: 1.0              # 一次“有效反应”：触及后反向运动 ≥1 ATR，且在此之前未收盘穿越区 ≥1 ATR
+  break_atr: 1.0
+  reaction_max_bars: 48
+  volume_spike_mult: 2.0         # 触及K线成交量 ≥2× 近 96 根中位数 → 量能确认
+  recency_half_life_bars: 480    # 近期反应权重半衰期
+  component_weights:             # 质量分 = Σ 权重 × 归一化分量（0–1），最终 0–100
+    tf: 0.25
+    prior_reactions: 0.20        # 过去有效反应次数（饱和于 3 次）
+    reaction_strength: 0.15      # 过去反应平均幅度（ATR，饱和于 3 ATR）
+    volume: 0.10                 # 过去触及时量能放大比例
+    recency: 0.10                # 最近一次有效反应的时间衰减
+    layers: 0.20                 # 重叠层数（swing/fib/vegas/VP/liquidation/floor，饱和于 5）
+  min_quality_for_signal: 0      # 信号过滤门槛（0=不过滤；验证研究后再由用户决定）
+pattern_atr:                     # 形态的量化定义（ATR 倍数，按收盘价，不看影线）
+  penetration_min_atr: 0.2       # 跌破/突破幅度：收盘穿越区边界 0.2–1.0 ATR
+  penetration_max_atr: 1.0
+  reclaim_within_bars: 6         # 假跌破：N 根内收盘收回区下沿以上
+  rebreak_within_bars: 12        # 突破回踩：N 根内收盘再次站上区上沿
+level_validation:                # 价位验证研究（evaluation 模块）：IS 用于设计，OOS 只报告
+  reaction_atr: 1.0              # 触及后先反向 ≥1 ATR → “守住/反应”；先收盘穿越 ≥1 ATR → “失效”
+  break_atr: 1.0
+  max_bars: 96
+  quantiles: 5                   # 按质量分五分位分组
+  random_levels_per_touch: 3     # 随机价位基线：在同一时刻价格附近随机放置同宽度的“假价位”
+  seed: 42

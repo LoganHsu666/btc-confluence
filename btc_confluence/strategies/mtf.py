@@ -10,6 +10,7 @@ from btc_confluence.indicators import vegas, macd, kdj, atr, swing_points, macd_
 from btc_confluence.levels import (SwingPivotBands, FibonacciBands, RollingVolumeProfile,
                                   LiquidationEstimator, floor_pivot_bands, vegas_bands)
 from btc_confluence.confluence import build_zones
+from .patterns import pattern_occurrences, kdj_cross
 from . import Features, ConfluenceStrategy, features_key as single_features_key
 
 
@@ -154,13 +155,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                            row['high'] >= z.lo*(1-tt) and row['close'] <= z.hi*(1+tt)])
         return Features(frame, all_zones, longs, shorts, liquidations, mtf_features_key(cfg))
 
-    def generate_signals(self, bars, aux, features=None):
-        if aux.get('timeframe', self.cfg['mtf']['entry_tf']) != self.cfg['mtf']['entry_tf']:
-            raise ValueError('bars must use mtf.entry_tf')
-        f = features if features is not None else self.precompute(bars, aux)
-        if f.key != mtf_features_key(self.cfg) or not f.frame.index.equals(bars.index):
-            raise ValueError('features do not match configuration or bars index')
-        cfg, co, ind, risk = self.cfg, self.cfg['confluence'], self.cfg['indicators'], self.cfg['risk']
+    def _timing_frame(self, bars, f):
+        cfg, ind = self.cfg, self.cfg['indicators']
         frame = f.frame.copy()
         ms = tf_to_ms(cfg['mtf']['entry_tf'])
         for tf in cfg['mtf']['arbitration_tfs']:
@@ -169,6 +165,96 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
             state = pd.DataFrame({'state': np.where(htf.close > v.tunnel_hi, 'bull',
                                   np.where(htf.close < v.tunnel_lo, 'bear', 'neutral'))}, index=htf.index)
             frame['ltf_'+tf] = align_htf_to_base(state, bars.index, tf, ms)['state'].fillna('neutral')
+        return frame
+
+    def _events(self, bars, f, frame):
+        events = pattern_occurrences(bars, f, self.cfg)
+        rows = frame.to_dict('records')
+        last = {1: {}, -1: {}}
+        active, episodes = {1: set(), -1: set()}, {}
+        for i, r in enumerate(rows):
+            for side, touches in ((1, f.touches_long[i]), (-1, f.touches_short[i])):
+                if side == -1 and not self.cfg['signals'].get('enable_short', False):
+                    continue
+                current = {(side, z.labels) for z in touches}
+                for z in touches:
+                    identity = (side, z.labels)
+                    if identity not in active[side]:
+                        episodes[identity] = i
+                    last[side][identity] = (i, z, episodes[identity])
+                active[side] = current
+                last[side] = {key: value for key, value in last[side].items() if i-value[0] <= self.cfg['mtf']['kdj_window_bars']}
+                if kdj_cross(rows[i-1] if i else None, r, side, self.cfg):
+                    for touch in last[side].values():
+                        events.append(dict(pos=i, type='kdj_cross_in_zone', side=side, zone=touch[1], start=touch[2]))
+        return sorted((e for e in events if not self.cfg['confluence']['require_volume_profile_confirm'] or 'volume_profile' in e['zone'].layers), key=lambda e: e['pos'])
+
+    def pattern_events(self, bars, aux, features=None):
+        """Every key-zone occurrence, including direction/arbitration failures."""
+        f = features if features is not None else self.precompute(bars, aux)
+        if aux.get('timeframe', self.cfg['mtf']['entry_tf']) != self.cfg['mtf']['entry_tf']:
+            raise ValueError('bars must use mtf.entry_tf')
+        if f.key != mtf_features_key(self.cfg) or not f.frame.index.equals(bars.index):
+            raise ValueError('features do not match configuration or bars index')
+        frame = self._timing_frame(bars, f)
+        rows, output = frame.to_dict('records'), []
+        for e in self._events(bars, f, frame):
+            r, side = rows[e['pos']], e['side']
+            div = r['bull_age' if side == 1 else 'bear_age'] <= self.cfg['mtf']['divergence_validity_bars']
+            rule = self.cfg['mtf']['direction_rule']
+            direction = div
+            if rule == 'div_or_vegas':
+                direction = div or (r['direction_close'] > r['tunnel_hi'] if side == 1 else r['direction_close'] < r['tunnel_lo'])
+            elif rule == 'div_or_dif_pos':
+                direction = div or side*r['dif'] > 0
+            elif rule != 'div_only':
+                raise ValueError('unknown direction_rule')
+            blocked = any(r['ltf_'+tf] == ('bear' if side == 1 else 'bull') for tf in self.cfg['mtf']['arbitration_tfs'])
+            output.append(dict(time=bars.index[e['pos']], type=e['type'], zone_lo=e['zone'].lo,
+                               zone_hi=e['zone'].hi, side=side, direction_ok=bool(direction),
+                               ltf_blocked=bool(blocked), atr=r['atr']))
+        result = pd.DataFrame(output, columns=['time', 'type', 'zone_lo', 'zone_hi', 'side', 'direction_ok', 'ltf_blocked', 'atr'])
+        result = result.astype({'time': bars.index.dtype, 'type': 'str', 'zone_lo': float, 'zone_hi': float, 'side': int, 'direction_ok': bool, 'ltf_blocked': bool, 'atr': float})
+        result.attrs['zone_touch_positions'] = [i for i, zs in enumerate(f.touches_long) if zs]
+        result.attrs['atr'] = frame['atr'].tolist()
+        return result
+
+    def generate_signals(self, bars, aux, features=None):
+        if aux.get('timeframe', self.cfg['mtf']['entry_tf']) != self.cfg['mtf']['entry_tf']:
+            raise ValueError('bars must use mtf.entry_tf')
+        f = features if features is not None else self.precompute(bars, aux)
+        if f.key != mtf_features_key(self.cfg) or not f.frame.index.equals(bars.index):
+            raise ValueError('features do not match configuration or bars index')
+        cfg, co, ind, risk = self.cfg, self.cfg['confluence'], self.cfg['indicators'], self.cfg['risk']
+        frame = self._timing_frame(bars, f)
+        mode = cfg.get('timing', {}).get('mode', 'kdj')
+        if mode not in ('kdj', 'spring', 'retest', 'kdj_or_patterns', 'kdj_and_pattern'):
+            raise ValueError('unknown timing.mode')
+        choices = {}
+        if mode != 'kdj':
+            history = {1: [], -1: []}
+            paired = set()
+            window = cfg.get('timing', {}).get('kdj_and_pattern_window_bars', 4)
+            for e in self._events(bars, f, frame):
+                kind, side, i = e['type'], e['side'], e['pos']
+                candidate = e
+                if mode == 'kdj_and_pattern':
+                    candidate = None
+                    for old in reversed(history[side]):
+                        if i-old['pos'] > window:
+                            break
+                        if (kind == 'kdj_cross_in_zone') != (old['type'] == 'kdj_cross_in_zone') and max(e['zone'].lo, old['zone'].lo) <= min(e['zone'].hi, old['zone'].hi):
+                            pattern = old if kind == 'kdj_cross_in_zone' else e
+                            identity = (side, pattern['type'], pattern['start'], pattern['zone'].labels)
+                            if identity not in paired:
+                                paired.add(identity)
+                                candidate = dict(pattern, pos=i, end=pattern['pos'])
+                                break
+                    history[side].append(e)
+                elif mode in ('spring', 'retest') and kind != mode:
+                    candidate = None
+                if candidate is not None:
+                    choices.setdefault((i, side), candidate)
         self.debug = frame.copy()
         output, rejected, used, episodes, active, last_touch = [], [], set(), {}, {1: set(), -1: set()}, {1: None, -1: None}
         rows = frame.to_dict('records')
@@ -188,8 +274,13 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 active[side] = current
                 if emitted or not cfg['signals'].get('enable_long' if side == 1 else 'enable_short', side == 1):
                     continue
+                event = choices.get((i, side)) if mode != 'kdj' else None
                 touch = last_touch[side]
-                if touch is None or i-touch[0] > cfg['mtf']['kdj_window_bars'] or touch[2] in used or previous is None:
+                if mode != 'kdj':
+                    if event is None:
+                        continue
+                    touch = (event['start'], event['zone'], ('timing', side, event['type'], event['start'], event['zone'].labels))
+                if touch is None or (mode == 'kdj' and i-touch[0] > cfg['mtf']['kdj_window_bars']) or touch[2] in used or previous is None:
                     continue
                 z = touch[1]
                 if co['require_volume_profile_confirm'] and 'volume_profile' not in z.layers:
@@ -207,10 +298,14 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 blocked = any(r['ltf_'+tf] == ('bear' if side == 1 else 'bull') for tf in tfs)
                 cross = previous['k'] <= previous['d'] and r['k'] > r['d'] and min(previous['k'], r['k']) < ind['kdj']['oversold_k'] if side == 1 else (
                     previous['k'] >= previous['d'] and r['k'] < r['d'] and max(previous['k'], r['k']) > ind['kdj']['overbought_k'])
-                if not direction or blocked or not cross or not np.isfinite(r['atr']):
+                if not direction or blocked or (mode == 'kdj' and not cross) or not np.isfinite(r['atr']):
                     continue
                 ref = bar['close']
                 stop = (z.lo-risk['stop_atr_mult']*r['atr']) if side == 1 else (z.hi+risk['stop_atr_mult']*r['atr'])
+                pattern_type = event['type'] if event is not None else 'kdj'
+                if event is not None and pattern_type != 'kdj_cross_in_zone' and cfg.get('timing', {}).get('stop_for_patterns', 'pattern_low') == 'pattern_low':
+                    extreme = bars.iloc[event['start']:event.get('end', i)+1]['low' if side == 1 else 'high']
+                    stop = (extreme.min()-risk['stop_atr_mult']*r['atr']) if side == 1 else (extreme.max()+risk['stop_atr_mult']*r['atr'])
                 structure = r['last_low' if side == 1 else 'last_high']
                 if np.isfinite(structure):
                     structural = structure*(1-side*risk['stop_structure_buffer_pct'])
@@ -242,6 +337,10 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 candidate = dict(side=side, ref_price=float(ref), stop=float(stop), take_profit=float(tp),
                                  confidence=float(sum(subscores.values())), layers='|'.join(sorted(layers)),
                                  detail=json.dumps({'zone_lo': z.lo, 'zone_hi': z.hi, 'labels': labels, 'sub_scores': subscores, 'tfs': sorted({label.split(':', 1)[0] for label in labels})}, sort_keys=True))
+                candidate['layers'] += '|timing:'+pattern_type
+                detail = json.loads(candidate['detail'])
+                detail['timing'] = pattern_type
+                candidate['detail'] = json.dumps(detail, sort_keys=True)
                 used.add(touch[2])
                 approved = True
                 for reviewer in self.reviewers:
