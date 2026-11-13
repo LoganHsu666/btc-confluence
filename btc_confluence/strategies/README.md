@@ -149,3 +149,24 @@ pivots/ranges 配置纳入 MTF 特征键，避免不同定位方法复用错误�
 `layers` 包含 `timing:small_break` 等标记，detail.timing 保存同名触发类型；
 `pattern_events` 也可返回小结构发生记录（保留方向失败的发生记录）。公共方法签名
 和信号列不变。
+
+### Fibonacci 出场（blogger_dow_vegas_fib 预设）
+
+`risk.stop_mode` 缺省为 `zone`，保留原有区域、形态及结构止损。
+`fib_retracement` 使用大周期定位层同一批 `pivot_events` 的相邻已确认枢轴：
+多头取最近完成的低→高波段，空头取高→低波段；在有该方向完整波段的
+`mtf.level_tfs` 中选择 `level_tf_weights` 最高的周期（同权按配置顺序）。
+各周期波段在 HTF 确认柱收盘后才生效，不使用尚未确认的极值。
+
+多头止损为 `min(low, low+(1-fib_stop_level)*(high-low)) - stop_atr_mult*ATR`，
+即回撤位外与波段低点外取更远值；空头镜像取更高价格再加 ATR 缓冲。
+该模式有波段时替代区域／形态止损，无波段时回退原有 zone 规则。
+`risk.take_profit: fib_extension` 对同一波段计算 `fib_tp_levels` 扩展价格，
+多头为 `low+e*(high-low)`，空头为 `high-e*(high-low)`；选择距参考价最近且
+至少达到 1R 的目标。无波段或无合格扩展位时使用 `next_zone_fallback_r`。
+`detail.stop_method` 和 `detail.tp_method` 记录实际采用的方法及回退。
+止损模式、回撤比例、扩展列表和周期权重均为信号参数，可复用已有 features。
+
+定位遵守 `confluence.core_layers` 覆盖；Fibonacci 未列入 core_layers 或
+confirm_only_layers 时，其价格带完全排除在区域之外，仅可用于出场。
+因此预设的 `[swing_pivot, vegas]` 不会被 Fibonacci 改变区域边界或核心命中数。

@@ -184,3 +184,86 @@ def test_dow_direction_alignment_prefix_and_cache():
     if len(occurrences):
         for row in occurrences.itertuples():
             assert row.direction_ok == (f.frame.loc[row.time, 'dow_trend'] == row.side)
+
+
+@pytest.mark.parametrize('side', [1, -1])
+@pytest.mark.parametrize('level', [.786, 1.2])
+def test_fib_exits_farther_stop_and_one_r(side, level):
+    cfg, bars, f = controlled()
+    cfg['risk'].update(stop_mode='fib_retracement', fib_stop_level=level,
+                       take_profit='fib_extension', fib_tp_levels=[1.1, 2., 3.])
+    cfg['signals']['enable_short'] = side == -1
+    cfg['signals']['enable_long'] = side == 1
+    if side == -1:
+        f.touches_short, f.touches_long = f.touches_long, f.touches_short
+        f.frame['bear_age'] = 0.
+        f.frame['k'] = np.tile([90., 70.], len(bars)//2)
+        f.frame['d'] = 80.
+    tf = max(cfg['mtf']['level_tfs'], key=lambda tf: cfg['mtf']['level_tf_weights'].get(tf, 1.))
+    prefix = 'swing_'+tf+('_up_' if side == 1 else '_down_')
+    f.frame[prefix+'low'], f.frame[prefix+'high'] = 80., 120.
+    out = MTFConfluenceStrategy(cfg).generate_signals(bars, {}, f)
+    assert len(out) == 1
+    row = out.iloc[0]
+    retrace = 80+(1-level)*40 if side == 1 else 120-(1-level)*40
+    expected = (min(80, retrace) if side == 1 else max(120, retrace))-side*cfg['risk']['stop_atr_mult']
+    assert row.stop == pytest.approx(expected)
+    targets = [80+e*40 if side == 1 else 120-e*40 for e in cfg['risk']['fib_tp_levels']]
+    eligible = [x for x in targets if side*(x-row.ref_price) >= side*(row.ref_price-row.stop)]
+    assert row.take_profit == pytest.approx(min(eligible, key=lambda x: side*(x-row.ref_price)))
+    detail = json.loads(row.detail)
+    assert detail['stop_method'] == 'fib_retracement'
+    assert detail['tp_method'] == 'fib_extension'
+    assert MTFConfluenceStrategy.features_key(cfg) == f.key
+
+
+def test_fib_exit_missing_swing_and_no_eligible_extension():
+    cfg, bars, f = controlled()
+    cfg['risk'].update(stop_mode='fib_retracement', take_profit='fib_extension')
+    for col in f.frame.columns:
+        if col.startswith('swing_'):
+            f.frame[col] = np.nan
+    row = MTFConfluenceStrategy(cfg).generate_signals(bars, {}, f).iloc[0]
+    assert json.loads(row.detail)['stop_method'] == 'zone'
+    assert json.loads(row.detail)['tp_method'] == 'next_zone_fallback_r'
+    assert row.take_profit == pytest.approx(row.ref_price+cfg['risk']['next_zone_fallback_r']*(row.ref_price-row.stop))
+    for tf in cfg['mtf']['level_tfs']:
+        f.frame['swing_'+tf+'_up_low'] = 80.
+        f.frame['swing_'+tf+'_up_high'] = 90.
+    cfg['risk']['fib_tp_levels'] = [1.01]
+    row = MTFConfluenceStrategy(cfg).generate_signals(bars, {}, f).iloc[0]
+    assert json.loads(row.detail)['tp_method'] == 'next_zone_fallback_r'
+
+
+def test_fib_preset_end_to_end_prefix_and_excluded_bands():
+    cfg, bars = fixture(4200)
+    for path, value in cfg['presets']['blogger_dow_vegas_fib'].items():
+        section, key = path.split('.')
+        cfg[section][key] = value
+    strategy = MTFConfluenceStrategy(cfg)
+    f = strategy.precompute(bars, {})
+    assert all(b.layer != 'fibonacci' for bands in f.bands for b in bands)
+    out = strategy.generate_signals(bars, {}, f)
+    assert not out.empty
+    assert list(out.columns) == ['side', 'ref_price', 'stop', 'take_profit', 'confidence', 'layers', 'detail']
+    for k in (1600, 3001, 4193):
+        prefix = strategy.precompute(bars.iloc[:k], {})
+        pd.testing.assert_frame_equal(prefix.frame, f.frame.iloc[:k])
+        expected = out.loc[out.index < bars.index[k]]
+        pd.testing.assert_frame_equal(strategy.generate_signals(bars.iloc[:k], {}, prefix), expected,
+                                      check_freq=False, check_dtype=False)
+
+
+def test_completed_swings_only_adjacent_confirmed_pairs():
+    from btc_confluence.strategies.mtf import completed_swings
+    index = pd.date_range('2024-01-01', periods=8, freq='h', tz='UTC')
+    events = pd.DataFrame(dict(kind=['low', 'low', 'high', 'low'],
+                               price=[70., 80., 120., 90.],
+                               pivot_pos=[0, 1, 3, 5], confirm_pos=[1, 2, 4, 7]))
+    swings = completed_swings(events, index)
+    assert swings.iloc[:4].isna().all().all()
+    assert swings.iloc[4].up_low == 80.
+    assert swings.iloc[4].up_high == 120.
+    assert np.isnan(swings.iloc[6].down_low)
+    assert swings.iloc[7].down_low == 90.
+    assert swings.iloc[7].down_high == 120.

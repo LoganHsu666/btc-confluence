@@ -59,6 +59,22 @@ def small_structure_frame(bars, cfg):
     return frame
 
 
+def completed_swings(events, index):
+    """Last completed directional adjacent pair, visible at confirmation close."""
+    frame = pd.DataFrame(np.nan, index=index,
+                         columns=['up_low', 'up_high', 'down_low', 'down_high'])
+    previous = None
+    for e in events.sort_values(['confirm_pos', 'pivot_pos']).itertuples():
+        if previous is not None and e.kind != previous.kind:
+            low, high = sorted((previous.price, e.price))
+            if high > low and ((previous.kind == 'low' and e.price > previous.price) or
+                               (previous.kind == 'high' and e.price < previous.price)):
+                prefix = 'up' if previous.kind == 'low' else 'down'
+                frame.loc[index[int(e.confirm_pos)], [prefix+'_low', prefix+'_high']] = [low, high]
+        previous = e
+    return frame.ffill()
+
+
 def vegas_params(ind):
     return {k: ind['vegas'][k] for k in ('ema_fast', 'ema_slow', 'ema_filter')}
 
@@ -133,8 +149,11 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
         for tf in dict.fromkeys(list(mtf['level_tfs']) + sorted(range_tfs)):
             h = higher[tf]
             tf_layers = enabled_layers if tf in mtf['level_tfs'] else set()
-            events = (pivot_events(h, tf, cfg) if tf_layers & {'swing_pivot', 'fibonacci', 'trendline'}
+            events = (pivot_events(h, tf, cfg) if tf in mtf['level_tfs'] or tf_layers & {'swing_pivot', 'fibonacci', 'trendline'}
                       else swing_points(h.high.iloc[:0], h.low.iloc[:0], 1))
+            if tf in mtf['level_tfs']:
+                swings = align_htf_to_base(completed_swings(events, h.index), bars.index, tf, ms)
+                frame = pd.concat([frame, swings.add_prefix('swing_'+tf+'_')], axis=1)
             range_tracker = RangeTracker(h, atr(h.high, h.low, h.close, **ind['atr']), rc, tf) if tf in range_tfs else None
             swing = SwingPivotBands(events, ind['swing_pivot'])
             fib = FibonacciBands(events, ind['fibonacci']['levels'])
@@ -149,7 +168,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 bands = []
                 if 'swing_pivot' in tf_layers and 'A' in co['pivot_config']:
                     bands += swing.bands(j)
-                if 'fibonacci' in tf_layers:
+                if 'fibonacci' in tf_layers and 'fibonacci' in set(core_layers + co['confirm_only_layers']):
                     bands += fib.bands(j)
                 if 'vegas' in tf_layers:
                     bands += vegas_bands(vrows[j], co['vegas_zone_bands'])
@@ -446,6 +465,7 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                     continue
                 ref = bar['close']
                 stop = (z.lo-risk['stop_atr_mult']*r['atr']) if side == 1 else (z.hi+risk['stop_atr_mult']*r['atr'])
+                stop_method = 'zone'
                 pattern_type = event['type'] if event is not None else mode
                 if event is not None and pattern_type != 'kdj_cross_in_zone' and (pattern_type in ('small_reclaim', 'small_break', 'structure_shift') or cfg.get('timing', {}).get('stop_for_patterns', 'pattern_low') == 'pattern_low'):
                     extreme = bars.iloc[event['start']:event.get('end', i)+1]['low' if side == 1 else 'high']
@@ -461,17 +481,41 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 if np.isfinite(structure):
                     structural = structure*(1-side*risk['stop_structure_buffer_pct'])
                     stop = min(stop, structural) if side == 1 else max(stop, structural)
+                # TF weights are signal parameters; keep all TF swing geometry reusable.
+                available = [tf for tf in cfg['mtf']['level_tfs']
+                             if np.isfinite(r.get('swing_'+tf+('_up_low' if side == 1 else '_down_low'), np.nan))]
+                swing = None
+                if available:
+                    tf = max(available, key=lambda tf: cfg['mtf']['level_tf_weights'].get(tf, 1.))
+                    prefix = 'swing_'+tf+('_up_' if side == 1 else '_down_')
+                    swing = (r[prefix+'low'], r[prefix+'high'])
+                if risk.get('stop_mode', 'zone') == 'fib_retracement' and swing is not None:
+                    low, high = swing
+                    retracement = (low+(1-risk['fib_stop_level'])*(high-low) if side == 1
+                                   else high-(1-risk['fib_stop_level'])*(high-low))
+                    stop = (min(low, retracement) if side == 1 else max(high, retracement))-side*risk['stop_atr_mult']*r['atr']
+                    stop_method = 'fib_retracement'
                 distance = side*(ref-stop)
                 if distance <= 0:
                     continue
                 target_r = risk['tp_r'] if risk['take_profit'] == 'r_multiple' else risk['next_zone_fallback_r']
                 tp = ref+side*target_r*distance
+                tp_method = 'r_multiple' if risk['take_profit'] == 'r_multiple' else 'next_zone_fallback_r'
+                if risk['take_profit'] == 'fib_extension' and swing is not None:
+                    low, high = swing
+                    targets = [(low+e*(high-low) if side == 1 else high-e*(high-low))
+                               for e in risk['fib_tp_levels']]
+                    targets = [x for x in targets if side*(x-ref) >= distance]
+                    if targets:
+                        tp = min(targets, key=lambda x: side*(x-ref))
+                        tp_method = 'fib_extension'
                 if risk['take_profit'] == 'next_zone':
                     targets = [x.center for x in f.zones[i] if side*(x.center-ref) >= distance]
                     if cfg['liquidation']['enabled'] and cfg['liquidation']['use_as_tp_target']:
                         targets += [x.price for x in f.liquidation[i] if x.side == ('short_liq' if side == 1 else 'long_liq') and side*(x.price-ref) >= distance]
                     if targets:
                         tp = min(targets, key=lambda x: side*(x-ref))
+                        tp_method = 'next_zone'
                 layers, labels = set(z.layers), list(z.labels)
                 # Liquidation adds score after geometry; it cannot extend or create a zone.
                 prox = cfg['liquidation']['proximity_pct']
@@ -496,6 +540,8 @@ class MTFConfluenceStrategy(ConfluenceStrategy):
                 detail['quality'] = quality['score']
                 detail['quality_components'] = quality['components']
                 detail['timing'] = pattern_type
+                detail['stop_method'] = stop_method
+                detail['tp_method'] = tp_method
                 candidate['detail'] = json.dumps(detail, sort_keys=True)
                 used.add(touch[2])
                 approved = True
