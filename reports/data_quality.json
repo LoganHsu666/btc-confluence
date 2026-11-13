@@ -1,0 +1,721 @@
+{
+  "5m": {
+    "rows": 970434,
+    "start": "2017-08-17T04:00:00+00:00",
+    "end": "2026-11-13T15:20:00+00:00",
+    "flag_counts": {
+      "gap_before": 33,
+      "spike_wick": 815,
+      "return_outlier": 1763,
+      "zero_volume": 932,
+      "volume_spike": 2825,
+      "partial_bar": 15
+    },
+    "flag_counts_by_year": {
+      "2017": {
+        "gap_before": 3,
+        "spike_wick": 87,
+        "return_outlier": 365,
+        "zero_volume": 874,
+        "volume_spike": 253,
+        "partial_bar": 3
+      },
+      "2018": {
+        "gap_before": 9,
+        "spike_wick": 103,
+        "return_outlier": 221,
+        "zero_volume": 2,
+        "volume_spike": 152,
+        "partial_bar": 6
+      },
+      "2019": {
+        "gap_before": 6,
+        "spike_wick": 155,
+        "return_outlier": 210,
+        "zero_volume": 14,
+        "volume_spike": 377,
+        "partial_bar": 2
+      },
+      "2020": {
+        "gap_before": 8,
+        "spike_wick": 130,
+        "return_outlier": 140,
+        "zero_volume": 10,
+        "volume_spike": 229,
+        "partial_bar": 2
+      },
+      "2021": {
+        "gap_before": 6,
+        "spike_wick": 115,
+        "return_outlier": 84,
+        "zero_volume": 18,
+        "volume_spike": 115,
+        "partial_bar": 2
+      },
+      "2022": {
+        "gap_before": 0,
+        "spike_wick": 82,
+        "return_outlier": 174,
+        "zero_volume": 0,
+        "volume_spike": 205,
+        "partial_bar": 0
+      },
+      "2023": {
+        "gap_before": 1,
+        "spike_wick": 50,
+        "return_outlier": 274,
+        "zero_volume": 14,
+        "volume_spike": 362,
+        "partial_bar": 0
+      },
+      "2024": {
+        "gap_before": 0,
+        "spike_wick": 53,
+        "return_outlier": 76,
+        "zero_volume": 0,
+        "volume_spike": 317,
+        "partial_bar": 0
+      },
+      "2025": {
+        "gap_before": 0,
+        "spike_wick": 31,
+        "return_outlier": 87,
+        "zero_volume": 0,
+        "volume_spike": 446,
+        "partial_bar": 0
+      },
+      "2026": {
+        "gap_before": 0,
+        "spike_wick": 9,
+        "return_outlier": 132,
+        "zero_volume": 0,
+        "volume_spike": 369,
+        "partial_bar": 0
+      }
+    },
+    "downtime_periods": [
+      {
+        "from": "2017-09-06T16:00:00+00:00",
+        "to": "2017-09-06T23:00:00+00:00",
+        "missing_bars": 84,
+        "hours": 7.0
+      },
+      {
+        "from": "2017-12-18T12:30:00+00:00",
+        "to": "2017-12-18T13:30:00+00:00",
+        "missing_bars": 12,
+        "hours": 1.0
+      },
+      {
+        "from": "2018-01-04T03:05:00+00:00",
+        "to": "2018-01-04T05:05:00+00:00",
+        "missing_bars": 24,
+        "hours": 2.0
+      },
+      {
+        "from": "2018-02-08T00:30:00+00:00",
+        "to": "2018-02-09T09:55:00+00:00",
+        "missing_bars": 401,
+        "hours": 33.42
+      },
+      {
+        "from": "2018-02-10T06:00:00+00:00",
+        "to": "2018-02-10T06:15:00+00:00",
+        "missing_bars": 3,
+        "hours": 0.25
+      },
+      {
+        "from": "2018-02-11T04:05:00+00:00",
+        "to": "2018-02-11T04:35:00+00:00",
+        "missing_bars": 6,
+        "hours": 0.5
+      },
+      {
+        "from": "2018-06-26T02:00:00+00:00",
+        "to": "2018-06-26T12:00:00+00:00",
+        "missing_bars": 120,
+        "hours": 10.0
+      },
+      {
+        "from": "2018-06-27T13:00:00+00:00",
+        "to": "2018-06-27T14:45:00+00:00",
+        "missing_bars": 21,
+        "hours": 1.75
+      },
+      {
+        "from": "2018-07-04T00:25:00+00:00",
+        "to": "2018-07-04T08:00:00+00:00",
+        "missing_bars": 91,
+        "hours": 7.58
+      },
+      {
+        "from": "2018-10-19T06:00:00+00:00",
+        "to": "2018-10-19T09:30:00+00:00",
+        "missing_bars": 42,
+        "hours": 3.5
+      },
+      {
+        "from": "2018-11-14T02:00:00+00:00",
+        "to": "2018-11-14T09:00:00+00:00",
+        "missing_bars": 84,
+        "hours": 7.0
+      },
+      {
+        "from": "2019-03-12T02:00:00+00:00",
+        "to": "2019-03-12T08:00:00+00:00",
+        "missing_bars": 72,
+        "hours": 6.0
+      },
+      {
+        "from": "2019-05-15T03:00:00+00:00",
+        "to": "2019-05-15T13:00:00+00:00",
+        "missing_bars": 120,
+        "hours": 10.0
+      },
+      {
+        "from": "2019-06-07T21:15:00+00:00",
+        "to": "2019-06-07T22:15:00+00:00",
+        "missing_bars": 12,
+        "hours": 1.0
+      },
+      {
+        "from": "2019-08-15T02:00:00+00:00",
+        "to": "2019-08-15T10:00:00+00:00",
+        "missing_bars": 96,
+        "hours": 8.0
+      },
+      {
+        "from": "2019-11-13T02:00:00+00:00",
+        "to": "2019-11-13T04:20:00+00:00",
+        "missing_bars": 28,
+        "hours": 2.33
+      },
+      {
+        "from": "2019-11-25T02:00:00+00:00",
+        "to": "2019-11-25T04:00:00+00:00",
+        "missing_bars": 24,
+        "hours": 2.0
+      },
+      {
+        "from": "2020-02-09T02:00:00+00:00",
+        "to": "2020-02-09T03:00:00+00:00",
+        "missing_bars": 12,
+        "hours": 1.0
+      },
+      {
+        "from": "2020-02-19T11:40:00+00:00",
+        "to": "2020-02-19T17:30:00+00:00",
+        "missing_bars": 70,
+        "hours": 5.83
+      },
+      {
+        "from": "2020-03-04T09:25:00+00:00",
+        "to": "2020-03-04T11:30:00+00:00",
+        "missing_bars": 25,
+        "hours": 2.08
+      },
+      {
+        "from": "2020-04-25T02:00:00+00:00",
+        "to": "2020-04-25T04:30:00+00:00",
+        "missing_bars": 30,
+        "hours": 2.5
+      },
+      {
+        "from": "2020-06-28T02:00:00+00:00",
+        "to": "2020-06-28T05:30:00+00:00",
+        "missing_bars": 42,
+        "hours": 3.5
+      },
+      {
+        "from": "2020-11-30T06:00:00+00:00",
+        "to": "2020-11-30T07:00:00+00:00",
+        "missing_bars": 12,
+        "hours": 1.0
+      },
+      {
+        "from": "2020-12-21T14:10:00+00:00",
+        "to": "2020-12-21T18:00:00+00:00",
+        "missing_bars": 46,
+        "hours": 3.83
+      },
+      {
+        "from": "2020-12-25T02:00:00+00:00",
+        "to": "2020-12-25T03:00:00+00:00",
+        "missing_bars": 12,
+        "hours": 1.0
+      },
+      {
+        "from": "2021-02-11T03:45:00+00:00",
+        "to": "2021-02-11T05:00:00+00:00",
+        "missing_bars": 15,
+        "hours": 1.25
+      },
+      {
+        "from": "2021-03-06T02:00:00+00:00",
+        "to": "2021-03-06T03:30:00+00:00",
+        "missing_bars": 18,
+        "hours": 1.5
+      },
+      {
+        "from": "2021-04-20T02:00:00+00:00",
+        "to": "2021-04-20T04:30:00+00:00",
+        "missing_bars": 30,
+        "hours": 2.5
+      },
+      {
+        "from": "2021-04-25T04:05:00+00:00",
+        "to": "2021-04-25T08:45:00+00:00",
+        "missing_bars": 56,
+        "hours": 4.67
+      },
+      {
+        "from": "2021-08-13T02:00:00+00:00",
+        "to": "2021-08-13T06:30:00+00:00",
+        "missing_bars": 54,
+        "hours": 4.5
+      },
+      {
+        "from": "2021-09-29T07:00:00+00:00",
+        "to": "2021-09-29T09:00:00+00:00",
+        "missing_bars": 24,
+        "hours": 2.0
+      },
+      {
+        "from": "2023-03-24T12:40:00+00:00",
+        "to": "2023-03-24T14:00:00+00:00",
+        "missing_bars": 16,
+        "hours": 1.33
+      }
+    ],
+    "largest_wicks": [
+      {
+        "time": "2020-03-12T10:45:00+00:00",
+        "range_pct": 18.253
+      },
+      {
+        "time": "2020-03-13T02:35:00+00:00",
+        "range_pct": 16.733
+      },
+      {
+        "time": "2020-03-13T02:40:00+00:00",
+        "range_pct": 14.274
+      },
+      {
+        "time": "2018-01-16T22:45:00+00:00",
+        "range_pct": 14.072
+      },
+      {
+        "time": "2021-09-07T15:10:00+00:00",
+        "range_pct": 13.242
+      },
+      {
+        "time": "2020-03-12T10:55:00+00:00",
+        "range_pct": 12.76
+      },
+      {
+        "time": "2021-05-19T12:50:00+00:00",
+        "range_pct": 12.656
+      },
+      {
+        "time": "2021-05-19T13:05:00+00:00",
+        "range_pct": 11.96
+      },
+      {
+        "time": "2021-05-19T12:55:00+00:00",
+        "range_pct": 11.668
+      },
+      {
+        "time": "2021-09-07T15:05:00+00:00",
+        "range_pct": 11.448
+      }
+    ],
+    "params": {
+      "window": 288,
+      "wick_k": 8.0,
+      "wick_min_pct": 0.02,
+      "ret_k": 10.0,
+      "vol_k": 15.0,
+      "downtime_min_bars": 3,
+      "report_path": "reports/data_quality.json"
+    }
+  },
+  "1m": {
+    "rows": 4852126,
+    "start": "2017-08-17T04:00:00+00:00",
+    "end": "2026-11-13T15:27:00+00:00",
+    "flag_counts": {
+      "gap_before": 34,
+      "spike_wick": 744,
+      "return_outlier": 55621,
+      "zero_volume": 24002,
+      "volume_spike": 32337,
+      "partial_bar": 0
+    },
+    "flag_counts_by_year": {
+      "2017": {
+        "gap_before": 3,
+        "spike_wick": 225,
+        "return_outlier": 34917,
+        "zero_volume": 23695,
+        "volume_spike": 7576,
+        "partial_bar": 0
+      },
+      "2018": {
+        "gap_before": 9,
+        "spike_wick": 53,
+        "return_outlier": 823,
+        "zero_volume": 20,
+        "volume_spike": 1944,
+        "partial_bar": 0
+      },
+      "2019": {
+        "gap_before": 7,
+        "spike_wick": 76,
+        "return_outlier": 998,
+        "zero_volume": 76,
+        "volume_spike": 3150,
+        "partial_bar": 0
+      },
+      "2020": {
+        "gap_before": 8,
+        "spike_wick": 148,
+        "return_outlier": 772,
+        "zero_volume": 50,
+        "volume_spike": 2034,
+        "partial_bar": 0
+      },
+      "2021": {
+        "gap_before": 6,
+        "spike_wick": 132,
+        "return_outlier": 336,
+        "zero_volume": 89,
+        "volume_spike": 1330,
+        "partial_bar": 0
+      },
+      "2022": {
+        "gap_before": 0,
+        "spike_wick": 40,
+        "return_outlier": 660,
+        "zero_volume": 0,
+        "volume_spike": 1808,
+        "partial_bar": 0
+      },
+      "2023": {
+        "gap_before": 1,
+        "spike_wick": 20,
+        "return_outlier": 7180,
+        "zero_volume": 72,
+        "volume_spike": 2473,
+        "partial_bar": 0
+      },
+      "2024": {
+        "gap_before": 0,
+        "spike_wick": 27,
+        "return_outlier": 1602,
+        "zero_volume": 0,
+        "volume_spike": 2809,
+        "partial_bar": 0
+      },
+      "2025": {
+        "gap_before": 0,
+        "spike_wick": 19,
+        "return_outlier": 3837,
+        "zero_volume": 0,
+        "volume_spike": 3676,
+        "partial_bar": 0
+      },
+      "2026": {
+        "gap_before": 0,
+        "spike_wick": 4,
+        "return_outlier": 4496,
+        "zero_volume": 0,
+        "volume_spike": 5537,
+        "partial_bar": 0
+      }
+    },
+    "downtime_periods": [
+      {
+        "from": "2017-09-06T16:00:00+00:00",
+        "to": "2017-09-06T23:00:00+00:00",
+        "missing_bars": 420,
+        "hours": 7.0
+      },
+      {
+        "from": "2017-12-18T10:01:00+00:00",
+        "to": "2017-12-18T10:14:00+00:00",
+        "missing_bars": 13,
+        "hours": 0.22
+      },
+      {
+        "from": "2017-12-18T12:30:00+00:00",
+        "to": "2017-12-18T13:34:00+00:00",
+        "missing_bars": 64,
+        "hours": 1.07
+      },
+      {
+        "from": "2018-01-04T03:01:00+00:00",
+        "to": "2018-01-04T05:06:00+00:00",
+        "missing_bars": 125,
+        "hours": 2.08
+      },
+      {
+        "from": "2018-02-08T00:29:00+00:00",
+        "to": "2018-02-09T09:59:00+00:00",
+        "missing_bars": 2010,
+        "hours": 33.5
+      },
+      {
+        "from": "2018-02-10T06:00:00+00:00",
+        "to": "2018-02-10T06:15:00+00:00",
+        "missing_bars": 15,
+        "hours": 0.25
+      },
+      {
+        "from": "2018-02-11T04:01:00+00:00",
+        "to": "2018-02-11T04:35:00+00:00",
+        "missing_bars": 34,
+        "hours": 0.57
+      },
+      {
+        "from": "2018-06-26T02:00:00+00:00",
+        "to": "2018-06-26T12:00:00+00:00",
+        "missing_bars": 600,
+        "hours": 10.0
+      },
+      {
+        "from": "2018-06-27T13:00:00+00:00",
+        "to": "2018-06-27T14:45:00+00:00",
+        "missing_bars": 105,
+        "hours": 1.75
+      },
+      {
+        "from": "2018-07-04T00:23:00+00:00",
+        "to": "2018-07-04T08:00:00+00:00",
+        "missing_bars": 457,
+        "hours": 7.62
+      },
+      {
+        "from": "2018-10-19T06:00:00+00:00",
+        "to": "2018-10-19T09:30:00+00:00",
+        "missing_bars": 210,
+        "hours": 3.5
+      },
+      {
+        "from": "2018-11-14T02:00:00+00:00",
+        "to": "2018-11-14T09:00:00+00:00",
+        "missing_bars": 420,
+        "hours": 7.0
+      },
+      {
+        "from": "2019-03-12T02:00:00+00:00",
+        "to": "2019-03-12T08:00:00+00:00",
+        "missing_bars": 360,
+        "hours": 6.0
+      },
+      {
+        "from": "2019-05-15T03:00:00+00:00",
+        "to": "2019-05-15T13:00:00+00:00",
+        "missing_bars": 600,
+        "hours": 10.0
+      },
+      {
+        "from": "2019-06-07T21:14:00+00:00",
+        "to": "2019-06-07T22:15:00+00:00",
+        "missing_bars": 61,
+        "hours": 1.02
+      },
+      {
+        "from": "2019-08-15T02:00:00+00:00",
+        "to": "2019-08-15T10:00:00+00:00",
+        "missing_bars": 480,
+        "hours": 8.0
+      },
+      {
+        "from": "2019-11-13T02:00:00+00:00",
+        "to": "2019-11-13T04:20:00+00:00",
+        "missing_bars": 140,
+        "hours": 2.33
+      },
+      {
+        "from": "2019-11-13T05:30:00+00:00",
+        "to": "2019-11-13T05:33:00+00:00",
+        "missing_bars": 3,
+        "hours": 0.05
+      },
+      {
+        "from": "2019-11-25T02:00:00+00:00",
+        "to": "2019-11-25T04:00:00+00:00",
+        "missing_bars": 120,
+        "hours": 2.0
+      },
+      {
+        "from": "2020-02-09T02:00:00+00:00",
+        "to": "2020-02-09T03:00:00+00:00",
+        "missing_bars": 60,
+        "hours": 1.0
+      },
+      {
+        "from": "2020-02-19T11:36:00+00:00",
+        "to": "2020-02-19T17:30:00+00:00",
+        "missing_bars": 354,
+        "hours": 5.9
+      },
+      {
+        "from": "2020-03-04T09:22:00+00:00",
+        "to": "2020-03-04T11:30:00+00:00",
+        "missing_bars": 128,
+        "hours": 2.13
+      },
+      {
+        "from": "2020-04-25T02:00:00+00:00",
+        "to": "2020-04-25T04:30:00+00:00",
+        "missing_bars": 150,
+        "hours": 2.5
+      },
+      {
+        "from": "2020-06-28T02:00:00+00:00",
+        "to": "2020-06-28T05:30:00+00:00",
+        "missing_bars": 210,
+        "hours": 3.5
+      },
+      {
+        "from": "2020-11-30T06:00:00+00:00",
+        "to": "2020-11-30T07:00:00+00:00",
+        "missing_bars": 60,
+        "hours": 1.0
+      },
+      {
+        "from": "2020-12-21T14:10:00+00:00",
+        "to": "2020-12-21T18:00:00+00:00",
+        "missing_bars": 230,
+        "hours": 3.83
+      },
+      {
+        "from": "2020-12-25T02:00:00+00:00",
+        "to": "2020-12-25T03:00:00+00:00",
+        "missing_bars": 60,
+        "hours": 1.0
+      },
+      {
+        "from": "2021-02-11T03:41:00+00:00",
+        "to": "2021-02-11T05:00:00+00:00",
+        "missing_bars": 79,
+        "hours": 1.32
+      },
+      {
+        "from": "2021-03-06T02:00:00+00:00",
+        "to": "2021-03-06T03:30:00+00:00",
+        "missing_bars": 90,
+        "hours": 1.5
+      },
+      {
+        "from": "2021-04-20T02:00:00+00:00",
+        "to": "2021-04-20T04:30:00+00:00",
+        "missing_bars": 150,
+        "hours": 2.5
+      },
+      {
+        "from": "2021-04-25T04:01:00+00:00",
+        "to": "2021-04-25T08:45:00+00:00",
+        "missing_bars": 284,
+        "hours": 4.73
+      },
+      {
+        "from": "2021-08-13T02:00:00+00:00",
+        "to": "2021-08-13T06:30:00+00:00",
+        "missing_bars": 270,
+        "hours": 4.5
+      },
+      {
+        "from": "2021-09-29T07:00:00+00:00",
+        "to": "2021-09-29T09:00:00+00:00",
+        "missing_bars": 120,
+        "hours": 2.0
+      },
+      {
+        "from": "2023-03-24T12:40:00+00:00",
+        "to": "2023-03-24T14:00:00+00:00",
+        "missing_bars": 80,
+        "hours": 1.33
+      }
+    ],
+    "largest_wicks": [
+      {
+        "time": "2020-03-12T10:49:00+00:00",
+        "range_pct": 11.729
+      },
+      {
+        "time": "2018-01-16T22:46:00+00:00",
+        "range_pct": 11.501
+      },
+      {
+        "time": "2020-03-12T10:48:00+00:00",
+        "range_pct": 10.009
+      },
+      {
+        "time": "2020-03-13T02:43:00+00:00",
+        "range_pct": 9.941
+      },
+      {
+        "time": "2019-10-26T00:40:00+00:00",
+        "range_pct": 9.751
+      },
+      {
+        "time": "2020-03-12T10:47:00+00:00",
+        "range_pct": 8.592
+      },
+      {
+        "time": "2021-09-07T15:12:00+00:00",
+        "range_pct": 8.557
+      },
+      {
+        "time": "2021-12-04T05:28:00+00:00",
+        "range_pct": 8.449
+      },
+      {
+        "time": "2021-05-19T12:56:00+00:00",
+        "range_pct": 8.402
+      },
+      {
+        "time": "2021-01-04T10:19:00+00:00",
+        "range_pct": 8.162
+      }
+    ],
+    "params": {
+      "window": 288,
+      "wick_k": 8.0,
+      "wick_min_pct": 0.02,
+      "ret_k": 10.0,
+      "vol_k": 15.0,
+      "downtime_min_bars": 3,
+      "report_path": "reports/data_quality.json"
+    }
+  },
+  "ingest": {
+    "klines_1m": {
+      "rows": 4852126,
+      "start": "2017-08-17 04:00:00+00:00",
+      "end": "2026-11-13 15:27:00+00:00",
+      "n_gaps": 34,
+      "missing_bars_total": 8562,
+      "source": "data.binance.vision spot monthly+daily 1m archives; REST top-up https://data-api.binance.vision/api/v3/klines (928 bars)"
+    },
+    "klines_5m": {
+      "rows": 970434,
+      "start": "2017-08-17 04:00:00+00:00",
+      "end": "2026-11-13 15:20:00+00:00",
+      "n_gaps": 33,
+      "missing_bars_total": 1703,
+      "source": "resampled from 1m store",
+      "partial_bars": 15
+    },
+    "futures_metrics": {
+      "rows": 651398,
+      "start": "2020-09-01 00:00:00+00:00",
+      "end": "2026-11-12 23:55:00+00:00",
+      "n_gaps": 156,
+      "missing_bars_total": 634,
+      "source": "data.binance.vision futures/um/daily/metrics (sum_open_interest, 5m snapshots)"
+    }
+  }
+}

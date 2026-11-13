@@ -1,0 +1,3 @@
+# Alternative to scripts/run_scheduler.py on machines with cron (all times UTC):
+*/5 * * * * cd /workspace/btc-confluence && .venv/bin/python scripts/update_incremental.py >> logs/cron.out 2>&1
+45 2 * * *  cd /workspace/btc-confluence && .venv/bin/python scripts/data_quality.py >> logs/cron.out 2>&1

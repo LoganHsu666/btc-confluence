@@ -1,0 +1,168 @@
+# =====================================================================
+# BTCUSDT 5m 多重共振策略 —— 全部参数集中管理（研究/回测专用，不下单）
+# 修改参数只改这里；代码中不得硬编码策略参数。
+# =====================================================================
+
+project:
+  mode: research_only            # 永远是研究/回测；本项目不含任何下单代码
+  timezone: UTC
+
+# ---------------------------- 数据（GrokBot 负责） ----------------------------
+data:
+  symbol: BTCUSDT
+  base_interval: 1m              # 本地存储的基础周期（全历史 1m，其他周期全部由此重采样）
+  base_interval_ms: 60000
+  interval: 5m                   # 主研究周期（策略默认运行周期，可用 CLI --timeframe 改为 15m/1h/4h 等）
+  interval_ms: 300000
+  history_start_utc: "2017-08-01T00:00:00Z"   # 币安现货 BTCUSDT 上线（2017-08-17）之前，按全量下载
+  futures_metrics_start_utc: "2020-08-01T00:00:00Z"  # USD-M metrics 归档最早约 2020-09
+  history_months: 12             # 主研究回测深度；交易太少时改为 24
+  end_utc: "2026-11-13T00:00:00Z" # 回测截止（固定，保证可复现）；null = 最近一根已收线 K 线
+  warmup_days: 30                # 回测窗口之前用于指标预热的天数（4h EMA169 约需 28 天）
+  rest_base_urls:                # 按顺序尝试；api.binance.com 在美国返回 451
+    - https://api.binance.com
+    - https://data-api.binance.vision
+  ws_urls:
+    - wss://stream.binance.com:9443/ws
+    - wss://data-stream.binance.vision/ws
+  archive_base_url: https://data.binance.vision
+  rest_limit: 1000
+  request_sleep_s: 0.25
+  raw_1m_path: data/raw/BTCUSDT_1m.parquet       # 全历史 1m（权威原始数据）
+  raw_path: data/raw/BTCUSDT_5m.parquet          # 由 1m 重采样得到的 5m（便于快速加载）
+  archive_workers: 12
+  futures_metrics_path: data/raw/BTCUSDT_um_metrics_5m.parquet
+  gap_report_path: data/processed/gap_report.json
+
+# ---------------------------- 样本切分 ----------------------------
+split:
+  # 主研究：最近 12（或 24）个月，前 2/3 样本内调参，后 1/3 样本外验证。
+  # 稳健性测试：用样本内选出的参数，对全历史逐年回测，只报告、不调参。
+  in_sample_fraction: 0.6667     # 12 个月 → 前 8 个月样本内；24 个月 → 前 16 个月
+  min_is_trades_for_12m: 30      # 12 个月样本内交易数低于此值 → 扩展到 24 个月
+
+# ---------------------------- 长周期（方向仲裁） ----------------------------
+timeframes:
+  long_tf: 1h                    # 选项: 1h | 4h | both（1h 与 4h 同时不看空）
+  long_tf_trend: vegas           # 长周期多空 = 收盘价相对长周期 EMA144/169 通道：上方=多，下方=空，中间=中性
+  block_long_when_long_tf: bear  # 长周期为空时禁止做多（长周期优先于 5m）
+
+# ---------------------------- 指标 ----------------------------
+indicators:
+  macd: {fast: 12, slow: 26, signal: 9}
+  divergence:
+    source: hist                 # hist | dif ：与价格摆动点比较的 MACD 序列
+    swing_n: 3                   # 摆动点确认需要右侧 3 根已收线 K 线
+    max_lookback_bars: 288       # 两个摆动低点之间最大间隔（24h）
+    validity_bars: 48            # 背离确认后有效期（根数）；对比 24/48/96
+  vegas:
+    ema_fast: 144
+    ema_slow: 169
+    ema_filter: 576
+    use_filter: true
+  kdj:
+    n: 9
+    m1: 3
+    m2: 3
+    oversold_k: 20
+    strong_oversold_j: 0
+    overbought_k: 80
+  atr: {n: 14}
+  fibonacci:
+    levels: [0.382, 0.5, 0.618, 0.786]
+  volume_profile:
+    lookback_bars: 200
+    bin_pct: 0.001               # 价格分箱宽度 = 0.1% 价格
+    value_area_top_pct: 0.30     # 成交量前 30% 的价格带视为筹码密集区
+  swing_pivot:                   # 口径 A（主）
+    n: 3
+    cluster_pct: 0.003
+    keep_last_m: 10
+    time_decay_half_life_bars: 576   # 时间加权半衰期（2 天）
+  floor_pivot:                   # 口径 B（辅）：前一 UTC 自然日 H/L/C
+    levels: [P, S1, S2, S3, R1, R2, R3]
+
+# ------------------------ 估算清算区（Coinglass 热力图的免费近似） ------------------------
+liquidation:
+  enabled: true                  # 对比 true/false
+  oi_source: binance_um_metrics  # data.binance.vision futures/um daily metrics, sum_open_interest (BTC)
+  availability_lag_bars: 1       # 指标时间戳为 T 的 OI 只在 T 之后那根 K 线收盘后才可用
+  long_share: 0.5                # 新增 OI 中多头占比（未知，假设 50/50）
+  leverage_tiers: [10, 25, 50, 100]
+  leverage_weights: [0.35, 0.30, 0.20, 0.15]
+  maintenance_margin: 0.004      # 爆仓价 ≈ P*(1-1/L+mmr) / P*(1+1/L-mmr)
+  half_life_bars: 864            # 3 天衰减
+  bin_pct: 0.0025                # 热力图分箱 0.25%
+  cluster_quantile: 0.90         # 当前热力图中强度 ≥ 90 分位数的箱 = 显著清算区
+  proximity_pct: 0.005           # 支撑区下方/附近 0.5% 内有显著多头清算区 → 加分
+  use_as_tp_target: true
+
+# ---------------------------- 共振 ----------------------------
+confluence:
+  pivot_config: A+B              # A | B | A+B
+  zone_tolerance_pct: 0.003      # 价位间距 ≤0.3% 视为同一共振区
+  min_core_hits: 2               # 核心定位层(A/B/Vegas/Fib)最少命中数；对比 2/3
+  core_layers: [swing_pivot, floor_pivot, vegas, fibonacci]
+  confirm_only_layers: [volume_profile, liquidation]   # 只能加分，不能单独定点/触发
+  require_volume_profile_confirm: true   # 规格第 6 节：做多需筹码密集区确认
+  weights: {swing_pivot: 1.0, floor_pivot: 1.0, vegas: 1.0, fibonacci: 1.0, volume_profile: 0.5, liquidation: 0.5, divergence: 1.0, kdj_strong: 0.5}
+
+# ---------------------------- 信号 ----------------------------
+signals:
+  direction_rule: div_or_ema576  # div_or_ema576 | div_or_dif_pos | div_only
+  kdj_window_bars: 6             # 触及共振区后 X 根内出现超卖金叉；对比 0/6/12
+  enable_long: true
+  enable_short: false            # 做空镜像实现，默认关闭
+
+# ---------------------------- 出场与风控 ----------------------------
+risk:
+  initial_capital: 1000.0
+  sizing: risk_pct               # risk_pct | full
+  risk_pct: 0.01
+  max_open_positions: 1
+  entry: next_open               # 信号K线收盘后，下一根开盘价入场（固定）
+  stop_atr_mult: 0.5             # 止损 = min(共振区下沿 - 0.5ATR, 最近结构低点 - buffer)，取更远者
+  stop_structure_buffer_pct: 0.0005
+  take_profit: r_multiple        # r_multiple | next_zone
+  tp_r: 2.0                      # 对比 1.5 / 2.0
+  next_zone_fallback_r: 2.0      # next_zone 找不到上方共振区时退回 2R
+  max_holding_bars: null         # 不限持仓时间
+  cooldown_bars_after_stop: 0    # 止损后不冷却
+  same_bar_sl_tp: stop_first     # 同一根K线同时触及止损和止盈 → 保守按止损
+  fee_rate: 0.001
+  slippage_rate: 0.0005
+
+# ---------------------------- 样本内对比网格（只用样本内选择） ----------------------------
+experiments:
+  selection_metric: total_r      # 样本内净 R 合计（与仓位方式无关）
+  min_is_trades: 15
+  pivot_configs: [A, B, A+B]
+  liquidation: [false, true]
+  divergence_validity_bars: [24, 48, 96]
+  kdj_window_bars: [0, 6, 12]
+  min_core_hits: [2, 3]
+  direction_rule: [div_or_ema576, div_or_dif_pos, div_only]
+  long_tf: [1h, 4h, both]
+  take_profit: [{take_profit: r_multiple, tp_r: 2.0}, {take_profit: r_multiple, tp_r: 1.5}, {take_profit: next_zone}]
+  sizing: [risk_pct, full]
+
+output:
+  reports_dir: reports
+  logs_dir: logs
+
+data_quality:
+  window: 288                    # 滚动基准窗口（只用过去数据）
+  wick_k: 8.0                    # 振幅 > 8 倍滚动中位振幅且 > 2% → 异常插针
+  wick_min_pct: 0.02
+  ret_k: 10.0                    # |收益| > 10 倍 MAD-σ → 收益异常
+  vol_k: 15.0                    # 成交量 > 15 倍滚动中位 → 量能异常
+  downtime_min_bars: 3           # 连续缺失 ≥3 根视为交易所停机/数据缺口
+  report_path: reports/data_quality.json
+
+experiments_registry:
+  root: experiments_registry     # 每次运行自动保存 config / git commit / 指标 / 产物
+
+ops:
+  update_every_minutes: 5        # cron：每 5 分钟 REST 增量更新（1m/5m），每天 02:30 UTC 更新期货 OI 归档
+  alerts_path: logs/alerts.jsonl # 错误告警落盘；以后可接推送（Telegram/邮件等），目前只写文件
+  signal_push: {enabled: false}  # 未来信号推送占位；永远不自动交易
