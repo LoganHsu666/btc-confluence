@@ -15,6 +15,7 @@ class LevelBand:
     label: str
     weight: float = 1.0
     side: str = 'both'
+    tf: str = ''
 
     def __post_init__(self):
         import math

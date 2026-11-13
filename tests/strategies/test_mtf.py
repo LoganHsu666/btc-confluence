@@ -1,0 +1,159 @@
+from copy import deepcopy
+import json
+import numpy as np
+import pandas as pd
+import pytest
+import yaml
+from btc_confluence.strategies import MTFConfluenceStrategy
+from btc_confluence.core import LevelBand, Zone, resample_closed, align_htf_to_base
+from btc_confluence.indicators import swing_points
+from btc_confluence.confluence import build_zones
+from btc_confluence.evaluation import lookahead_check
+
+
+def fixture(n=4200):
+    with open('config.yaml') as file:
+        cfg = yaml.safe_load(file)
+    cfg['indicators']['vegas'].update(ema_fast=3, ema_slow=5, ema_filter=8)
+    cfg['indicators']['macd'].update(fast=3, slow=6, signal=2)
+    cfg['indicators']['divergence']['swing_n'] = 1
+    cfg['mtf']['swing_n'] = {'1h': 1, '4h': 1, '1d': 1}
+    cfg['mtf']['vp_lookback_bars'] = {'1h': 8, '4h': 8, '1d': 8}
+    cfg['confluence'].update(min_core_hits=1, require_volume_profile_confirm=False)
+    cfg['indicators']['kdj']['oversold_k'] = 100
+    cfg['mtf'].update(direction_rule='div_or_dif_pos', kdj_window_bars=12)
+    cfg['liquidation']['enabled'] = False
+    idx = pd.date_range('2024-01-01', periods=n, freq='15min', tz='UTC')
+    x = np.arange(n)
+    close = 100+5*np.sin(x/37)+2*np.sin(x/7)+.0005*x
+    bars = pd.DataFrame({'open': close, 'high': close+.8, 'low': close-.8,
+                         'close': close, 'volume': 10.}, index=idx)
+    return cfg, bars
+
+
+def test_prefix_and_lookahead():
+    cfg, bars = fixture()  # > 43 days
+    strategy = MTFConfluenceStrategy(cfg)
+    aux = {'timeframe': '15m'}
+    assert not strategy.generate_signals(bars, aux).empty
+    assert lookahead_check(strategy, bars, aux, [1600, 3001, 4193]) == []
+    full = strategy.precompute(bars, aux)
+    for k in (1600, 3001, 4193):
+        prefix = strategy.precompute(bars.iloc[:k], aux)
+        pd.testing.assert_frame_equal(prefix.frame, full.frame.iloc[:k])
+        assert prefix.zones == full.zones[:k]
+        assert prefix.touches_long == full.touches_long[:k]
+
+
+def test_htf_pivot_confirmation():
+    cfg, bars = fixture(1600)
+    cfg['mtf'].update(level_tfs=['4h'], level_layers_per_tf=['swing_pivot'], swing_n={'4h': 2})
+    cfg['confluence'].update(pivot_config='A', max_zone_width_pct=.1)
+    htf = resample_closed(bars, '4h', 900000)
+    events = swing_points(htf.high, htf.low, 2)
+    event = events.iloc[0]
+    available = event.confirm_time+pd.Timedelta(hours=4)-pd.Timedelta(minutes=15)
+    f = MTFConfluenceStrategy(cfg).precompute(bars, {'timeframe': '15m'})
+    pos = bars.index.get_loc(available)
+    assert all(not zones for zones in f.zones[:pos])
+    assert f.zones[pos]
+    assert all(label.startswith('4h:A:') for z in f.zones[pos] for label in z.labels)
+
+
+@pytest.mark.parametrize('tf', ['4h', '1d'])
+def test_no_forming_bars(tf):
+    cfg, bars = fixture(550)
+    cfg['mtf'].update(level_tfs=[tf], level_layers_per_tf=['vegas'], direction_tf=tf)
+    cfg['confluence']['pivot_config'] = 'A'
+    s = MTFConfluenceStrategy(cfg)
+    f = s.precompute(bars, {})
+    htf = resample_closed(bars, tf, 900000)
+    expected = align_htf_to_base(pd.DataFrame({'direction_close': htf.close}), bars.index, tf, 900000)
+    pd.testing.assert_series_equal(f.frame.direction_close, expected.direction_close)
+    count = int(pd.Timedelta(tf)/pd.Timedelta(minutes=15))
+    assert all(not z for z in f.zones[:count-1])
+    first = f.zones[count-1]
+    assert first
+    assert f.zones[count] is first  # reuse geometry until the next source close
+    altered = bars.copy()
+    start = (len(bars)//count)*count
+    altered.iloc[start:, altered.columns.get_indexer(['open', 'high', 'low', 'close'])] *= 1.2
+    changed = s.precompute(altered, {})
+    pd.testing.assert_frame_equal(f.frame.drop(columns=['k','d','j','atr','last_low','last_high']),
+                                  changed.frame.drop(columns=['k','d','j','atr','last_low','last_high']))
+    assert f.zones == changed.zones
+
+
+def test_tf_scores_and_distinct_layers():
+    bands = [LevelBand(100, 100, 100, 'vegas', tf+':vegas:ema_fast', tf=tf) for tf in ('1h','4h','1d')]
+    kwargs = dict(core_layers=['vegas'], confirm_layers=[], weights={'vegas': 2.})
+    old = build_zones(bands, **kwargs)[0]
+    new = build_zones(bands, **kwargs, tf_weights={'1h': 1., '4h': 1.5, '1d': 2.})[0]
+    assert old.score == 2 and new.score == 4 and new.core_hits == 1
+    cfg, bars = fixture(800)
+    f = MTFConfluenceStrategy(cfg).precompute(bars, {})
+    assert any(f.zones)
+    assert all(label.split(':')[0] in {'1h', '4h', '1d'} for zs in f.zones for z in zs for label in z.labels)
+
+
+def controlled():
+    cfg, bars = fixture(300)
+    cfg['mtf'].update(direction_rule='div_only', arbitration_tfs=[])
+    s = MTFConfluenceStrategy(cfg)
+    f = s.precompute(bars, {})
+    f.frame['bull_age'] = 0.
+    f.frame['last_low'] = 40.
+    f.frame['k'] = np.tile([10., 30.], len(bars)//2)
+    f.frame['d'], f.frame['j'], f.frame['atr'] = 20., -1., 1.
+    z = Zone(95., 99., 97., ('vegas', 'fibonacci'),
+             ('4h:vegas:ema_fast', '1d:fib:0.618'), 2, 0, 0.)
+    f.touches_long = [[z]]*len(bars)
+    f.touches_short = [[]]*len(bars)
+    return cfg, bars, f
+
+
+def test_episodes_arbitration_weight_reuse_and_review():
+    cfg, bars, f = controlled()
+    out = MTFConfluenceStrategy(cfg).generate_signals(bars, {}, f)
+    assert len(out) == 1 and out.index.is_unique
+    detail = json.loads(out.iloc[0].detail)
+    assert detail['tfs'] == ['1d','4h']
+    assert detail['sub_scores']['vegas'] == 1.5
+    assert detail['sub_scores']['fibonacci'] == 2.
+    # Adding a new arbitration TF reuses features, and a closed bearish day blocks.
+    cfg['mtf']['arbitration_tfs'] = ['1d']
+    bars.loc[:, ['open','high','low','close']] -= np.arange(len(bars))[:, None]*.1
+    # No touches before the second day; it is strictly below the daily tunnel.
+    f.touches_long[:192] = [[] for _ in range(192)]
+    s = MTFConfluenceStrategy(cfg)
+    assert s.generate_signals(bars, {}, f).empty
+    assert (s.debug['ltf_1d'].iloc[192:] == 'bear').all()
+    cfg['mtf']['arbitration_tfs'] = []
+    assert not MTFConfluenceStrategy(cfg).generate_signals(bars, {}, f).empty
+    class Reject:
+        name = 'reject'
+        def review(self, candidate, context):
+            assert context['recent_bars'].index[-1].isoformat() == candidate['time']
+            return {'approve': False, 'reason': 'test'}
+    s = MTFConfluenceStrategy(cfg, [Reject()])
+    assert s.generate_signals(bars, {}, f).empty
+    assert len(s.rejected) == 1
+
+
+def test_feature_keys():
+    cfg, bars = fixture(30)
+    key = MTFConfluenceStrategy.features_key(cfg)
+    other = deepcopy(cfg)
+    other['mtf'].update(divergence_validity_bars=12, direction_rule='div_only',
+                         arbitration_tfs=['1d','4h','1h'], kdj_window_bars=0,
+                         level_tf_weights={'1d': 4.})
+    other['risk']['take_profit'] = 'next_zone'
+    assert MTFConfluenceStrategy.features_key(other) == key
+    for name, value in [('entry_tf', '1h'), ('level_tfs', ['1d']), ('direction_tf', '1d'),
+                        ('swing_n', {'1d': 5}), ('vp_lookback_bars', {'1d': 10}),
+                        ('level_layers_per_tf', ['vegas'])]:
+        other = deepcopy(cfg)
+        other['mtf'][name] = value
+        assert MTFConfluenceStrategy.features_key(other) != key
+    with pytest.raises(ValueError, match='entry_tf'):
+        MTFConfluenceStrategy(cfg).precompute(bars, {'timeframe': '5m'})

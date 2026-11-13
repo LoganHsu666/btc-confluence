@@ -1,0 +1,272 @@
+"""Closed-bar multi-timeframe direction, position and entry timing."""
+from copy import deepcopy
+from dataclasses import replace
+import hashlib
+import json
+import numpy as np
+import pandas as pd
+from btc_confluence.core import SIGNAL_COLUMNS, resample_closed, align_htf_to_base, tf_to_ms, tf_to_rule
+from btc_confluence.indicators import vegas, macd, kdj, atr, swing_points, macd_divergence, bars_since
+from btc_confluence.levels import (SwingPivotBands, FibonacciBands, RollingVolumeProfile,
+                                  LiquidationEstimator, floor_pivot_bands, vegas_bands)
+from btc_confluence.confluence import build_zones
+from . import Features, ConfluenceStrategy, features_key as single_features_key
+
+
+def mtf_features_key(cfg):
+    """Feature geometry fingerprint; cache owners must additionally scope bars and aux."""
+    mtf = deepcopy(cfg['mtf'])
+    for key in ('level_tf_weights', 'divergence_validity_bars', 'direction_rule',
+                'arbitration_tfs', 'kdj_window_bars', 'warmup_days'):
+        mtf.pop(key, None)
+    payload = {'base': single_features_key(cfg), 'mtf': mtf}
+    return hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def vegas_params(ind):
+    return {k: ind['vegas'][k] for k in ('ema_fast', 'ema_slow', 'ema_filter')}
+
+
+def closed_bars(bars, tf, ms):
+    if tf_to_ms(tf) < ms or tf_to_ms(tf) % ms:
+        raise ValueError('MTF source timeframe must be an integer multiple of entry_tf')
+    return resample_closed(bars, tf_to_rule(tf), ms)
+
+
+def tag(bands, tf):
+    return [replace(b, tf=tf, label=tf+':'+b.label) for b in bands]
+
+
+def zone_multipliers(zone, tf_weights):
+    aliases = {'A': 'swing_pivot', 'B': 'floor_pivot', 'fib': 'fibonacci',
+               'vegas': 'vegas', 'vp': 'volume_profile'}
+    out = {}
+    for label in zone.labels:
+        tf, kind, *_ = label.split(':')
+        layer = aliases.get(kind)
+        if layer is not None:
+            out[layer] = max(out.get(layer, -np.inf), tf_weights.get(tf, 1.))
+    return out
+
+
+class MTFConfluenceStrategy(ConfluenceStrategy):
+    name = 'mtf_confluence'
+    features_key = staticmethod(mtf_features_key)
+
+    def precompute(self, bars, aux):
+        cfg, ind, co, mtf = self.cfg, self.cfg['indicators'], self.cfg['confluence'], self.cfg['mtf']
+        if aux.get('timeframe', mtf['entry_tf']) != mtf['entry_tf']:
+            raise ValueError('bars must use mtf.entry_tf')
+        ms = tf_to_ms(mtf['entry_tf'])
+        tfs = set(mtf['level_tfs']) | {mtf['direction_tf'], '1d'} | set(mtf['arbitration_tfs'])
+        higher = {tf: closed_bars(bars, tf, ms) for tf in tfs}
+        tunnels = {tf: vegas(h.close, **vegas_params(ind)) for tf, h in higher.items()}
+        h = higher[mtf['direction_tf']]
+        m = macd(h.close, **ind['macd'])
+        dc = ind['divergence']
+        div = macd_divergence(h.close, h.high, h.low, m[dc['source']],
+                              dc['swing_n'], dc['max_lookback_bars'])
+        direction = pd.concat([tunnels[mtf['direction_tf']], m], axis=1)
+        direction['direction_close'] = h.close
+        direction['bull_age'] = bars_since(div.bull_div)
+        direction['bear_age'] = bars_since(div.bear_div)
+        frame = align_htf_to_base(direction, bars.index, mtf['direction_tf'], ms)
+        timing = kdj(bars.high, bars.low, bars.close, **{k: ind['kdj'][k] for k in ('n', 'm1', 'm2')})
+        frame = pd.concat([frame, timing], axis=1)
+        frame['atr'] = atr(bars.high, bars.low, bars.close, **ind['atr'])
+        events = swing_points(bars.high, bars.low, ind['swing_pivot']['n'])
+        for kind in ('low', 'high'):
+            values = pd.Series(np.nan, index=bars.index)
+            ev = events[events.kind == kind]
+            values.iloc[ev.confirm_pos.to_numpy(int)] = ev.price.to_numpy()
+            frame['last_'+kind] = values.ffill()
+
+        # Each set is built once per source bar, including decay in SOURCE bar units.
+        # Only aligned integer IDs are mapped; no object reindexing or forming values.
+        band_sets, positions = {}, {}
+        enabled_layers = set(mtf['level_layers_per_tf'])
+        for tf in dict.fromkeys(mtf['level_tfs']):
+            h = higher[tf]
+            events = swing_points(h.high, h.low, mtf['swing_n'][tf])
+            swing = SwingPivotBands(events, ind['swing_pivot'])
+            fib = FibonacciBands(events, ind['fibonacci']['levels'])
+            vc = ind['volume_profile']
+            vp = RollingVolumeProfile(mtf['vp_lookback_bars'][tf], vc['bin_pct'], vc['value_area_top_pct'])
+            sets = []
+            vrows = tunnels[tf].to_dict('records')
+            for j, row in enumerate(h.to_dict('records')):
+                bands = []
+                if 'swing_pivot' in enabled_layers and 'A' in co['pivot_config']:
+                    bands += swing.bands(j)
+                if 'fibonacci' in enabled_layers:
+                    bands += fib.bands(j)
+                if 'vegas' in enabled_layers:
+                    bands += vegas_bands(vrows[j], co['vegas_zone_bands'])
+                if 'volume_profile' in enabled_layers:
+                    vp.update(row)
+                    bands += vp.bands()
+                sets.append(tag(bands, tf))
+            band_sets[tf] = sets
+            ids = pd.DataFrame({'pos': np.arange(len(h))}, index=h.index)
+            positions[tf] = align_htf_to_base(ids, bars.index, tf, ms)['pos'].fillna(-1).to_numpy(int)
+
+        # A daily close makes the previous UTC day's pivots available immediately.
+        # Expire them on missing days rather than carrying an older day's pivots.
+        daily = higher['1d']
+        p = (daily.high+daily.low+daily.close)/3
+        floors = pd.DataFrame({'P': p, 'R1': 2*p-daily.low, 'S1': 2*p-daily.high,
+                               'R2': p+daily.high-daily.low, 'S2': p-daily.high+daily.low,
+                               'R3': daily.high+2*(p-daily.low),
+                               'S3': daily.low-2*(daily.high-p)}, index=daily.index)
+        floor_sets = [tag(floor_pivot_bands({k: row[k] for k in ind['floor_pivot']['levels']}), '1d')
+                      for row in floors.to_dict('records')]
+        daily_ids = pd.DataFrame({'pos': np.arange(len(daily))}, index=daily.index)
+        daily_pos = align_htf_to_base(daily_ids, bars.index, '1d', ms)['pos'].fillna(-1).to_numpy(int)
+        liq = LiquidationEstimator(cfg['liquidation'], aux.get('oi'), ms) if cfg['liquidation']['enabled'] else None
+        all_zones, longs, shorts, liquidations = [], [], [], []
+        previous_signature, zones = None, []
+        tt = co.get('touch_tolerance_pct', co['zone_tolerance_pct'])
+        source_tfs = list(band_sets)
+        source_positions = [positions[tf] for tf in source_tfs]
+        for i, row in enumerate(bars.to_dict('records')):
+            lb = tag(liq.step(row, bars.index[i]), mtf['entry_tf']) if liq else []
+            liquidations.append(lb)
+            day_pos = daily_pos[i]
+            floor_pos = day_pos
+            if day_pos >= 0:
+                decision_day = (bars.index[i]+pd.Timedelta(milliseconds=ms)).normalize()
+                if daily.index[day_pos].normalize()+pd.Timedelta(days=1) != decision_day:
+                    floor_pos = -1
+            signature = tuple(pos[i] for pos in source_positions) + (floor_pos,)
+            if signature != previous_signature:
+                bands = [b for tf, j in zip(source_tfs, signature) if j >= 0 for b in band_sets[tf][j]]
+                if 'B' in co['pivot_config'] and floor_pos >= 0:
+                    bands += floor_sets[floor_pos]
+                zones = build_zones(bands, co['zone_tolerance_pct'], core_layers=co['core_layers'],
+                                    confirm_layers=co['confirm_only_layers'], weights={},
+                                    max_zone_width_pct=co['max_zone_width_pct'])
+                zones = [z for z in zones if z.core_hits >= co['min_core_hits']]
+                previous_signature = signature
+            all_zones.append(zones)
+            longs.append([z for z in zones if z.center <= row['close']*(1+tt) and
+                          row['low'] <= z.hi*(1+tt) and row['close'] >= z.lo*(1-tt)])
+            shorts.append([z for z in zones if z.center >= row['close']*(1-tt) and
+                           row['high'] >= z.lo*(1-tt) and row['close'] <= z.hi*(1+tt)])
+        return Features(frame, all_zones, longs, shorts, liquidations, mtf_features_key(cfg))
+
+    def generate_signals(self, bars, aux, features=None):
+        if aux.get('timeframe', self.cfg['mtf']['entry_tf']) != self.cfg['mtf']['entry_tf']:
+            raise ValueError('bars must use mtf.entry_tf')
+        f = features if features is not None else self.precompute(bars, aux)
+        if f.key != mtf_features_key(self.cfg) or not f.frame.index.equals(bars.index):
+            raise ValueError('features do not match configuration or bars index')
+        cfg, co, ind, risk = self.cfg, self.cfg['confluence'], self.cfg['indicators'], self.cfg['risk']
+        frame = f.frame.copy()
+        ms = tf_to_ms(cfg['mtf']['entry_tf'])
+        for tf in cfg['mtf']['arbitration_tfs']:
+            htf = closed_bars(bars, tf, ms)
+            v = vegas(htf.close, **vegas_params(ind))
+            state = pd.DataFrame({'state': np.where(htf.close > v.tunnel_hi, 'bull',
+                                  np.where(htf.close < v.tunnel_lo, 'bear', 'neutral'))}, index=htf.index)
+            frame['ltf_'+tf] = align_htf_to_base(state, bars.index, tf, ms)['state'].fillna('neutral')
+        self.debug = frame.copy()
+        output, rejected, used, episodes, active, last_touch = [], [], set(), {}, {1: set(), -1: set()}, {1: None, -1: None}
+        rows = frame.to_dict('records')
+        previous = None
+        for i, (t, bar) in enumerate(zip(bars.index, bars.to_dict('records'))):
+            r = rows[i]
+            emitted = False
+            for side, touches in ((1, f.touches_long[i]), (-1, f.touches_short[i])):
+                current = set()
+                for z in touches:
+                    # Labels identify a structural zone; bounds move with core EMA lines.
+                    identity = (side, z.labels)
+                    current.add(identity)
+                    if identity not in active[side]:
+                        episodes[identity] = i
+                    last_touch[side] = (i, z, (identity, episodes[identity]))
+                active[side] = current
+                if emitted or not cfg['signals'].get('enable_long' if side == 1 else 'enable_short', side == 1):
+                    continue
+                touch = last_touch[side]
+                if touch is None or i-touch[0] > cfg['mtf']['kdj_window_bars'] or touch[2] in used or previous is None:
+                    continue
+                z = touch[1]
+                if co['require_volume_profile_confirm'] and 'volume_profile' not in z.layers:
+                    continue
+                div = r['bull_age' if side == 1 else 'bear_age'] <= cfg['mtf']['divergence_validity_bars']
+                rule = cfg['mtf']['direction_rule']
+                direction = div
+                if rule == 'div_or_vegas':
+                    direction = div or (r['direction_close'] > r['tunnel_hi'] if side == 1 else r['direction_close'] < r['tunnel_lo'])
+                elif rule == 'div_or_dif_pos':
+                    direction = div or side*r['dif'] > 0
+                elif rule != 'div_only':
+                    raise ValueError('unknown direction_rule')
+                tfs = cfg['mtf']['arbitration_tfs']
+                blocked = any(r['ltf_'+tf] == ('bear' if side == 1 else 'bull') for tf in tfs)
+                cross = previous['k'] <= previous['d'] and r['k'] > r['d'] and min(previous['k'], r['k']) < ind['kdj']['oversold_k'] if side == 1 else (
+                    previous['k'] >= previous['d'] and r['k'] < r['d'] and max(previous['k'], r['k']) > ind['kdj']['overbought_k'])
+                if not direction or blocked or not cross or not np.isfinite(r['atr']):
+                    continue
+                ref = bar['close']
+                stop = (z.lo-risk['stop_atr_mult']*r['atr']) if side == 1 else (z.hi+risk['stop_atr_mult']*r['atr'])
+                structure = r['last_low' if side == 1 else 'last_high']
+                if np.isfinite(structure):
+                    structural = structure*(1-side*risk['stop_structure_buffer_pct'])
+                    stop = min(stop, structural) if side == 1 else max(stop, structural)
+                distance = side*(ref-stop)
+                if distance <= 0:
+                    continue
+                target_r = risk['tp_r'] if risk['take_profit'] == 'r_multiple' else risk['next_zone_fallback_r']
+                tp = ref+side*target_r*distance
+                if risk['take_profit'] == 'next_zone':
+                    targets = [x.center for x in f.zones[i] if side*(x.center-ref) >= distance]
+                    if cfg['liquidation']['enabled'] and cfg['liquidation']['use_as_tp_target']:
+                        targets += [x.price for x in f.liquidation[i] if x.side == ('short_liq' if side == 1 else 'long_liq') and side*(x.price-ref) >= distance]
+                    if targets:
+                        tp = min(targets, key=lambda x: side*(x-ref))
+                layers, labels = set(z.layers), list(z.labels)
+                # Liquidation adds score after geometry; it cannot extend or create a zone.
+                prox = cfg['liquidation']['proximity_pct']
+                if cfg['liquidation']['enabled'] and any(x.side == ('long_liq' if side == 1 else 'short_liq') and
+                    ((z.lo*(1-prox) <= x.price <= z.hi) if side == 1 else
+                     (z.lo <= x.price <= z.hi*(1+prox))) for x in f.liquidation[touch[0]]):
+                    layers.add('liquidation')
+                weights = co['weights']
+                multipliers = zone_multipliers(z, cfg['mtf']['level_tf_weights'])
+                subscores = {x: weights.get(x, 0.) * multipliers.get(x, 1.) for x in sorted(layers)}
+                subscores['divergence'] = weights['divergence'] if div else 0.
+                strong = r['j'] < ind['kdj']['strong_oversold_j'] if side == 1 else r['j'] > 100-ind['kdj']['strong_oversold_j']
+                subscores['kdj_strong'] = weights['kdj_strong'] if strong else 0.
+                candidate = dict(side=side, ref_price=float(ref), stop=float(stop), take_profit=float(tp),
+                                 confidence=float(sum(subscores.values())), layers='|'.join(sorted(layers)),
+                                 detail=json.dumps({'zone_lo': z.lo, 'zone_hi': z.hi, 'labels': labels, 'sub_scores': subscores, 'tfs': sorted({label.split(':', 1)[0] for label in labels})}, sort_keys=True))
+                used.add(touch[2])
+                approved = True
+                for reviewer in self.reviewers:
+                    payload = dict(candidate, time=t.isoformat(), reviewer=reviewer.name)
+                    key = hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+                    response = self.cache.get(key) if self.cache is not None else None
+                    if response is None:
+                        context = {'recent_bars': bars.iloc[max(0, i-cfg.get('reviewer', {}).get('window_bars', 100)+1):i+1].copy(),
+                                   'indicators': dict(r)}
+                        if aux.get('chart_image_path'):
+                            context['chart_image_path'] = aux['chart_image_path']
+                        response = reviewer.review(dict(payload), context)
+                        if not isinstance(response.get('approve'), bool) or not isinstance(response.get('reason'), str):
+                            raise ValueError('review must return approve: bool and reason: str')
+                        if self.cache is not None:
+                            self.cache.put(key, response)
+                    if not response['approve']:
+                        rejected.append(dict(candidate, time=t, reviewer=reviewer.name, reason=response['reason']))
+                        approved = False
+                        break
+                if approved:
+                    output.append(dict(candidate, time=t))
+                    emitted = True
+            previous = r
+        self.rejected = pd.DataFrame(rejected)
+        if not output:
+            return pd.DataFrame(columns=SIGNAL_COLUMNS, index=bars.index[:0])
+        return pd.DataFrame(output).set_index('time').rename_axis(bars.index.name)

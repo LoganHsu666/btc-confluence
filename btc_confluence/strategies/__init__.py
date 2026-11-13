@@ -226,3 +226,7 @@ class ConfluenceStrategy:
         if not output:
             return pd.DataFrame(columns=SIGNAL_COLUMNS, index=bars.index[:0])
         return pd.DataFrame(output).set_index('time').rename_axis(bars.index.name)
+
+# Import after shared contracts and the comparison strategy are defined.
+from .mtf import MTFConfluenceStrategy, mtf_features_key
+__all__ += ['MTFConfluenceStrategy', 'mtf_features_key']

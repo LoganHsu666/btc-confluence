@@ -37,3 +37,13 @@ VP（筹码集中度）仅供确认，不能定义关键价位；confluence 仅�
 
 ## 依赖的其他模块
 仅 `core` 公共导出的 LevelBand；第三方 numpy/pandas。
+
+## MTF 价位
+
+`LevelBand.tf` 默认为空字符串，兼容既有调用。MTF 策略把每条价位标记为来源周期，
+同时将标签加前缀，例如 `4h:A:swing_low`、`1d:fib:0.618`、`1h:vegas:ema_slow`、
+`1d:B:S1`。清算估计仍在入场周期步进，标记入场周期。
+各周期分别计算摆动确认、相邻异类摆动对 Fibonacci、Vegas 和滚动 VP。
+摆动点在其 confirm_pos 所在 HTF 柱收盘时可用；keep_last_m、聚类及半衰期均在
+各自来源周期执行。每个来源周期每次收线只重建一次 bands，避免逐入场柱重复计算。
+Floor pivots 使用前一 UTC 自然日的已收线 H/L/C，不使用当日形成中的日线。

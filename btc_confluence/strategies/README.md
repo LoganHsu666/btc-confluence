@@ -24,3 +24,34 @@
 旧版性能实测（本次聚类修复前，2026-11-13，本运行环境，固定 seed=42 的对数随机游走，逐根 OI，默认配置，清算开启）：115,000 根 precompute 29.486 秒，峰值 RSS 676.08 MiB；970,000 根 252.814 秒，峰值 RSS 4657.05 MiB。均保留全量特征，1h/4h 同时计算，无网络。不同价格振幅、VP 分箱数及清算活跃箱数量会影响耗时和内存；这些不是实盘历史数据测量。
 
 复现：`PYTHONPATH=. .venv/bin/python tests/strategies/profile_precompute.py 115000`（或 970000）；不纳入常规 pytest。缓存几何及增量 VP/清算使吞吐约 3,800–3,900 根/秒，无需裁剪远端 zone，因此 next_zone 目标仍完整。
+
+## 多周期 MTF
+
+`MTFConfluenceStrategy(cfg, reviewers=None, cache=None)` 是独立策略，名称为
+`mtf_confluence`；原 `ConfluenceStrategy` 保留为 5m 对比版本，行为不变。
+输入必须是 `mtf.entry_tf` 的已收线 OHLCV，`aux['timeframe']` 与之相同；
+可传 `aux['oi']`。不包含联网或下单逻辑。
+
+```python
+from btc_confluence.strategies import MTFConfluenceStrategy
+strategy = MTFConfluenceStrategy(cfg, reviewers=reviewers, cache=review_cache)
+features = strategy.precompute(bars, {'timeframe': cfg['mtf']['entry_tf'], 'oi': oi})
+signals = strategy.generate_signals(bars, {'timeframe': cfg['mtf']['entry_tf'], 'oi': oi}, features)
+```
+
+方向使用 `mtf.direction_tf` 的 MACD 背离或 Vegas 通道 / DIF；背离有效期以方向
+周期的根数计。仲裁周期中任意一个看空都禁止做多，空头镜像可由 `signals.enable_short`
+启用。定位来自各 `level_tfs` 上配置的 swing / Fibonacci / Vegas / VP，以及前一 UTC
+日 floor pivots。时机使用入场周期 KDJ，结构止损用入场周期已确认摆动点，ATR 也用入场周期。
+每次连续触及同一区域的事件最多产生一个信号，每根柱最多一个信号。
+
+HTF 只经 `resample_closed` 生成，经 `align_htf_to_base` 在其收盘时生效；摆动点需右侧
+N 根 HTF 收线。每周期价位缓存只在该周期收线更新，区域几何仅在来源更新时重建。
+`features_key(cfg)` 包括影响预计算的参数。方向规则、背离有效期、仲裁周期、KDJ 窗口、
+层权重/周期权重及止盈在信号阶段应用，可复用 features；仲裁在信号阶段按所选周期重采样，
+因此切换仲裁集合无需重算价位。外部特征缓存还须区分 bars 和 aux，不能仅凭参数 key 缓存。
+`debug` 暴露对齐后的方向指标及 `ltf_<tf>` 仲裁状态；审核接口与单周期版本一致。
+信号列契约不变，detail JSON 增加命中周期 `tfs`，并包含区域边界、带周期前缀的 labels
+和按层分解的 `sub_scores`。VP 只作确认，清算区只加分或提供 TP，不扩展区域。
+
+离线性能测量：`PYTHONPATH=. .venv/bin/python tests/strategies/profile_mtf.py 110000`。

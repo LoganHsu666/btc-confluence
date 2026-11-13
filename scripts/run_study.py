@@ -10,7 +10,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from btc_confluence.core import load_config, resolve
 from btc_confluence.core.logging_utils import get_logger
-from btc_confluence.experiments.study import Study, per_year_robustness, _strip
+from btc_confluence.experiments.study import Study, MTFStudy, per_year_robustness, per_year_robustness_mtf, _strip
 from btc_confluence.experiments.registry import _jsonable
 from btc_confluence.risk import risk_report
 from btc_confluence.evaluation import monte_carlo, lookahead_check
@@ -60,13 +60,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--months", type=int, default=None)
     ap.add_argument("--skip-robustness", action="store_true")
+    ap.add_argument("--design", default="mtf", choices=["mtf", "v1"], help="mtf = multi-timeframe (main); v1 = old 5m single-TF")
+    ap.add_argument("--out-subdir", default=None, help="also copy outputs into reports/<subdir>/")
     a = ap.parse_args()
     cfg = load_config()
     t0 = time.time()
-    study = Study(cfg, a.months)
+    study = MTFStudy(cfg, a.months) if a.design == "mtf" else Study(cfg, a.months)
     log.info("study window %s | IS end %s | end %s | bars %d", study.start, study.is_end, study.end, len(study.bars))
     res = study.run()
     fin = study.final
+    bars_f = fin.get("bars", study.bars)
+    strat_cls = type(fin["strategy"])
+    tf_f = fin["cfg"]["mtf"]["entry_tf"] if a.design == "mtf" else cfg["data"]["interval"]
     is_tr = fin["is_"].trades
     if res["final"]["is"]["trades"] < cfg["split"]["min_is_trades_for_12m"] and (a.months or cfg["data"]["history_months"]) == 12:
         log.warning("IS trades %s < %s: rerun with --months 24", res["final"]["is"]["trades"], cfg["split"]["min_is_trades_for_12m"])
@@ -82,8 +87,8 @@ def main():
     # diagnostic: same signals, zero fees/slippage (is there any gross edge before costs?)
     from btc_confluence.backtest import run_backtest
     r0 = dict(fin["cfg"]["risk"], fee_rate=0.0, slippage_rate=0.0)
-    cost_free = {"is": _strip(run_backtest(study.bars, fin["signals"], r0, study.start, study.is_end).meta["metrics"]),
-                 "oos": _strip(run_backtest(study.bars, fin["signals"], r0, study.is_end, study.end).meta["metrics"])}
+    cost_free = {"is": _strip(run_backtest(bars_f, fin["signals"], r0, study.start, study.is_end).meta["metrics"]),
+                 "oos": _strip(run_backtest(bars_f, fin["signals"], r0, study.is_end, study.end).meta["metrics"])}
     st_tr = pd.concat([fin["is_"].trades, fin["oos"].trades])
     stop_pct = ((st_tr["entry"] - st_tr["stop"]).abs() / st_tr["entry"] * 100) if len(st_tr) else pd.Series(dtype=float)
     cost_diag = {"cost_free": cost_free, "stop_distance_pct_p10_p50_p90": [float(x) for x in np.percentile(stop_pct, [10, 50, 90])] if len(stop_pct) else None,
@@ -101,10 +106,11 @@ def main():
                      for mode, d in m.items()}
 
     # lookahead check on real data (prefix vs full) for the final config, on the last 25k bars of the study
-    sl = study.bars.iloc[-25000:]
+    sl = bars_f.iloc[-25000:]
     oi = study.oi[study.oi.index >= sl.index[0] - pd.Timedelta(days=1)]
     cuts = [len(sl) - 9000, len(sl) - 4000, len(sl) - 1]
-    la = lookahead_check(ConfluenceStrategy(fin["cfg"]), sl, {"oi": oi, "timeframe": cfg["data"]["interval"], "cfg": fin["cfg"]}, cuts)
+    cuts = [len(sl) - len(sl) // 3, len(sl) - len(sl) // 6, len(sl) - 1]
+    la = lookahead_check(strat_cls(fin["cfg"]), sl, {"oi": oi, "timeframe": tf_f, "cfg": fin["cfg"]}, cuts)
     log.info("lookahead mismatches: %d", len(la))
 
     # duplicate check
@@ -113,7 +119,14 @@ def main():
 
     # equity curves for key variants (daily)
     curves = {}
-    for label, ov in [("selected", fin["overrides"])] + [(f"{r['overrides']['confluence.pivot_config']}{'+liq' if r['overrides']['liquidation.enabled'] else ''}", r["overrides"]) for r in res["stage1"]]:
+    if a.design == "mtf":
+        sel = fin["overrides"]
+        variants = [("selected", sel)] + [(f"pivot {p}", {**sel, "confluence.pivot_config": p}) for p in ("A", "B", "A+B")] + \
+                   [(f"entry {tf}", {**sel, "mtf.entry_tf": tf}) for tf in ("15m", "1h")] + \
+                   [("levels 1d+4h" if len(lt) == 2 else "levels 1d+4h+1h", {**sel, "mtf.level_tfs": lt}) for lt in cfg["experiments_mtf"]["level_tf_sets"]]
+    else:
+        variants = [("selected", fin["overrides"])] + [(f"{r['overrides']['confluence.pivot_config']}{'+liq' if r['overrides']['liquidation.enabled'] else ''}", r["overrides"]) for r in res["stage1"]]
+    for label, ov in variants:
         if label in curves:
             continue
         row, c, st, f, s, ri, ro = study.evaluate(ov, "curve", keep=True)
@@ -122,7 +135,16 @@ def main():
         curves[label] = {"is": equity_daily(ri.equity), "oos": equity_daily(ro.equity), "chained": equity_daily(full),
                          "dd": drawdown(full)}
 
-    robustness = [] if a.skip_robustness else per_year_robustness(cfg, fin["overrides"])
+    robustness = [] if a.skip_robustness else (per_year_robustness_mtf(cfg, fin["overrides"]) if a.design == "mtf" else per_year_robustness(cfg, fin["overrides"]))
+    v1p = resolve(cfg["output"]["reports_dir"]) / "v1_5m_12m" / "study_results.json"
+    v1_ref = None
+    if a.design == "mtf" and v1p.exists():
+        v1 = json.loads(v1p.read_text())
+        v1_ref = {"window": v1["window"], "selected_overrides": v1["selected_overrides"], "n_combos": v1["n_combos"],
+                  "final": {k: _strip(v) for k, v in v1["final"].items()}, "cost_diagnostic": v1.get("cost_diagnostic"),
+                  "robustness_by_year": [{k: v for k, v in y.items() if k != "monthly_returns"} for y in v1.get("robustness_by_year", [])],
+                  "variants": v1["all_variants"], "curve_selected": v1["curves"]["selected"]["chained"],
+                  "liquidation_effect": v1.get("liquidation_effect")}
     gap = json.loads(resolve(cfg["data"]["gap_report_path"]).read_text())
     for k in ("klines_1m", "klines_5m"):
         gap.get(k, {}).pop("gaps", None)
@@ -130,19 +152,20 @@ def main():
         "generated_utc": pd.Timestamp.now(tz="UTC").isoformat(),
         "window": {"start": study.start.isoformat(), "is_end": study.is_end.isoformat(), "end": study.end.isoformat(),
                    "months": study.months, "bars_loaded": len(study.bars)},
+        "design": a.design, "entry_tf": tf_f, "v1_reference": v1_ref,
         "data": gap, "selected_overrides": res["selected_overrides"], "n_combos": res["n_combos"],
         "all_variants": [{"stage": r["stage"], "overrides": r["overrides"], "is": _strip(r["is"]), "oos": _strip(r["oos"]),
                           "n_signals": r["n_signals_window"]} for r in study.rows],
         "final": {"is": res["final"]["is"], "oos": res["final"]["oos"]},
         "risk": risk, "monte_carlo": mc, "cost_diagnostic": cost_diag, "lookahead_mismatches": la, "duplicates": dup,
         "curves": curves, "robustness_by_year": robustness,
-        "trade_windows": trade_windows(study.bars, trades, fin["features"]),
+        "trade_windows": trade_windows(bars_f, trades, fin["features"]),
         "trades": trades.drop(columns=["detail"]).to_dict("records"),
         "runtime_s": round(time.time() - t0, 1),
     }
     result = _jsonable(result)
     (out_dir / "study_results.json").write_text(json.dumps(result, ensure_ascii=False, indent=1, default=str))
-    run_id = study.registry.save_run("study_" + str(study.months) + "m", fin["cfg"],
+    run_id = study.registry.save_run(f"study_{a.design}_{study.months}m", fin["cfg"],
                                      {"summary": _strip(res["final"]["is"]) | {"oos_" + k: v for k, v in _strip(res["final"]["oos"]).items()},
                                       "selected_overrides": res["selected_overrides"], "n_combos": res["n_combos"]},
                                      overrides=fin["overrides"], tags=["main_study"],
@@ -150,6 +173,12 @@ def main():
     for r in study.rows:
         study.registry.save_run("variant", {}, {"summary": _strip(r["is"]) | {"oos_" + k: v for k, v in _strip(r["oos"]).items()}},
                                 overrides=r["overrides"], tags=["grid", r["stage"], "parent:" + run_id])
+    if a.out_subdir:
+        import shutil
+        d = out_dir / a.out_subdir
+        d.mkdir(exist_ok=True)
+        for fn in ("study_results.json", "signals.csv", "trades.csv"):
+            shutil.copy(out_dir / fn, d / fn)
     log.info("done in %.0fs; run_id=%s", time.time() - t0, run_id)
 
 

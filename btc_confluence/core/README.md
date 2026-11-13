@@ -26,3 +26,12 @@ DataFrame 输出可使用 `frame.reset_index().to_dict('records')`；调用方�
 可选审核协议：`SignalReviewer(Protocol)` 提供 `name: str` 及
 `review(candidate: dict, context: dict) -> dict`，返回 `approve: bool`、`reason: str`。
 context 含 recent_bars 窗口、indicators 字典及可选 chart_image_path；协议本身无 AI 或网络调用。
+
+## 多周期契约
+
+`LevelBand` 新增可选字段 `tf: str = ''`，位于既有字段之后，旧的位置参数调用兼容。
+MTF 信号仍返回 `SIGNAL_COLUMNS`；时间戳仍表示入场柱开盘时间，决策发生在其收盘。
+所有 HTF 使用 `resample_closed`，只返回已经结束的周期；对齐统一通过
+`align_htf_to_base`，某 HTF 值从「入场柱收盘 == HTF 收盘」的柱起可见。
+因此不能直接用 HTF 开盘索引 forward-fill 到入场柱，否则会提前使用未来信息。
+摆动确认位置同样先在 HTF 上确定，再按 HTF 收盘时间映射。缺少历史时不补造 HTF 数据。

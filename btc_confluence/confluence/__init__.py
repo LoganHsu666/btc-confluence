@@ -5,7 +5,7 @@ from btc_confluence.core import Zone
 __all__ = ['build_zones', 'nearest_support', 'next_resistance']
 
 def build_zones(bands, tol_pct=0.003, *, max_zone_width_pct=0.006,
-                core_layers, confirm_layers, weights):
+                core_layers, confirm_layers, weights, tf_weights=None):
     if not math.isfinite(tol_pct) or tol_pct < 0:
         raise ValueError('tolerance must be finite and nonnegative')
     if not math.isfinite(max_zone_width_pct) or max_zone_width_pct < 0:
@@ -42,7 +42,11 @@ def build_zones(bands, tol_pct=0.003, *, max_zone_width_pct=0.006,
                         tuple(sorted({b.label for b in members})),
                         len(set(layers) & core_layers),
                         len(set(layers) & confirm_layers),
-                        float(sum(weights.get(layer, 0.) for layer in layers))))
+                        float(sum(weights.get(layer, 0.) *
+                                  (max((1. if layer == 'liquidation' else tf_weights.get(b.tf, 1.))
+                                       for b in members if b.layer == layer)
+                                   if tf_weights is not None else 1.)
+                                  for layer in layers))))
     return out
 
 def nearest_support(zones, price, min_core_hits):

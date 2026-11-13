@@ -139,3 +139,122 @@ def per_year_robustness(cfg: dict, overrides: dict, years: list[int] | None = No
                     "monthly_returns": m["monthly_returns"]})
         log.info("year %s: trades=%s ret=%.3f dd=%.3f (%.0fs)", y, m["trades"], m["total_return"], m["max_drawdown"], time.time() - t)
     return out
+
+
+# ================================ MTF study ================================
+class MTFStudy(Study):
+    """Same protocol for the multi-timeframe design; bars are loaded per entry TF (15m / 1h / 5m)."""
+
+    def __init__(self, cfg: dict, months: int | None = None):
+        from ..strategies import MTFConfluenceStrategy
+        self.strategy_cls = MTFConfluenceStrategy
+        self.cfg = cfg
+        self.months = months or cfg["data"]["history_months"]
+        self.start, self.is_end, self.end = study_window(cfg, self.months)
+        self.warm = pd.Timedelta(days=cfg["mtf"]["warmup_days"])
+        oi = load_oi_metrics(cfg)
+        self.oi = oi[(oi.index >= self.start - pd.Timedelta(days=cfg["data"]["warmup_days"] + 1)) & (oi.index < self.end)]
+        self._bars: dict = {}
+        self.cache: dict = {}
+        self.rows: list[dict] = []
+        self.registry = ExperimentRegistry(resolve(cfg["experiments_registry"]["root"]), ROOT)
+        self.n_combos = 0
+
+    def bars_for(self, tf):
+        if tf not in self._bars:
+            self._bars[tf] = load_bars(self.cfg, tf, self.start - self.warm, self.end)
+        return self._bars[tf]
+
+    @property
+    def bars(self):
+        return self.bars_for(self.cfg["mtf"]["entry_tf"])
+
+    def evaluate(self, overrides: dict, stage: str, keep=False):
+        cfg = override(self.cfg, overrides)
+        tf = cfg["mtf"]["entry_tf"]
+        bars = self.bars_for(tf)
+        aux = {"oi": self.oi, "timeframe": tf, "cfg": cfg}
+        st = self.strategy_cls(cfg)
+        key = (tf, st.features_key(cfg))
+        if key not in self.cache:
+            t = time.time()
+            self.cache[key] = st.precompute(bars, aux)
+            log.info("precompute %s %.1fs", overrides, time.time() - t)
+        f = self.cache[key]
+        sig = st.generate_signals(bars, aux, features=f)
+        res_is = run_backtest(bars, sig, cfg["risk"], self.start, self.is_end)
+        res_oos = run_backtest(bars, sig, cfg["risk"], self.is_end, self.end)
+        self.n_combos += 1
+        row = {"stage": stage, "overrides": overrides, "is": res_is.meta["metrics"], "oos": res_oos.meta["metrics"],
+               "n_signals_window": int(((sig.index >= self.start) & (sig.index < self.end)).sum())}
+        self.rows.append(row)
+        log.info("[%s] %s IS trades=%s avgR=%.2f totR=%.1f ret=%.3f | OOS trades=%s avgR=%.2f ret=%.3f", stage, overrides,
+                 row["is"]["trades"], row["is"]["avg_r"], row["is"]["total_r"], row["is"]["total_return"],
+                 row["oos"]["trades"], row["oos"]["avg_r"], row["oos"]["total_return"])
+        if keep:
+            return row, cfg, st, f, sig, res_is, res_oos
+        return row
+
+    def _best_mtf(self, rows):
+        ex = self.cfg["experiments_mtf"]
+        ok = [r for r in rows if r["is"]["trades"] >= ex["min_is_trades"]] or rows
+        m = ex["selection_metric"]
+        return max(ok, key=lambda r: (r["is"][m] if r["is"][m] is not None else -1e9))
+
+    def run(self) -> dict:
+        ex = self.cfg["experiments_mtf"]
+        s1 = [self.evaluate({"mtf.entry_tf": tf, "mtf.level_tfs": lt, "confluence.pivot_config": p}, "1_tf_levels_pivot")
+              for tf in ex["entry_tfs"] for lt in ex["level_tf_sets"] for p in ex["pivot_configs"]]
+        best = dict(self._best_mtf(s1)["overrides"])
+        s2 = [self.evaluate({**best, "mtf.divergence_validity_bars": v, "mtf.kdj_window_bars": k, "confluence.min_core_hits": h},
+                            "2_signal_grid")
+              for v in ex["divergence_validity_bars"] for k in ex["kdj_window_bars"] for h in ex["min_core_hits"]]
+        best = dict(self._best_mtf(s2)["overrides"])
+        oat = {}
+        for name, key, values in [("direction_rule", "mtf.direction_rule", ex["direction_rule"]),
+                                  ("arbitration_tfs", "mtf.arbitration_tfs", ex["arbitration_tfs"])]:
+            rows = [self.evaluate({**best, key: v}, f"3_{name}") for v in values]
+            oat[name] = rows
+            best = dict(self._best_mtf(rows)["overrides"])
+        rows = [self.evaluate({**best, **{f"risk.{k}": v for k, v in tp.items()}}, "3_take_profit") for tp in ex["take_profit"]]
+        oat["take_profit"] = rows
+        best = dict(self._best_mtf(rows)["overrides"])
+        srows = [self.evaluate({**best, "risk.sizing": s}, "4_sizing") for s in ex["sizing"]]
+        best = dict(max(srows, key=lambda r: (r["is"]["total_return"] or 0) / max(r["is"]["max_drawdown"] or 1e-9, 1e-9))["overrides"])
+        # reporting-only comparisons (not used for selection)
+        comp = [self.evaluate({**best, "mtf.entry_tf": "5m"}, "R_entry5m_compare"),
+                self.evaluate({**best, "liquidation.enabled": not self.cfg["liquidation"]["enabled"]}, "R_liq_toggle"),
+                self.evaluate({**best, "risk.take_profit": "next_zone", "liquidation.enabled": True}, "R_liq_nextzone_on"),
+                self.evaluate({**best, "risk.take_profit": "next_zone", "liquidation.enabled": False}, "R_liq_nextzone_off")]
+        final_row, cfg, st, f, sig, r_is, r_oos = self.evaluate(best, "final", keep=True)
+        self.final = dict(cfg=cfg, strategy=st, features=f, signals=sig, is_=r_is, oos=r_oos, overrides=best,
+                          bars=self.bars_for(cfg["mtf"]["entry_tf"]))
+        return {"stage1": s1, "stage2": s2, "oat": oat, "sizing": srows, "compare": comp, "final": final_row,
+                "selected_overrides": best, "n_combos": self.n_combos}
+
+
+def per_year_robustness_mtf(cfg: dict, overrides: dict) -> list[dict]:
+    from ..strategies import MTFConfluenceStrategy
+    c = override(cfg, overrides)
+    tf = c["mtf"]["entry_tf"]
+    first = pd.Timestamp(cfg["data"]["history_start_utc"]).year + 1   # need ~400d warmup after listing (2017-08)
+    last = pd.Timestamp(cfg["data"]["end_utc"]).year
+    oi_all = load_oi_metrics(cfg)
+    warm = pd.Timedelta(days=c["mtf"]["warmup_days"])
+    out = []
+    for y in range(first, last + 1):
+        ys = pd.Timestamp(year=y, month=1, day=1, tz="UTC")
+        ye = min(pd.Timestamp(year=y + 1, month=1, day=1, tz="UTC"), pd.Timestamp(cfg["data"]["end_utc"]))
+        bars = load_bars(c, tf, ys - warm, ye)
+        oi = oi_all[(oi_all.index >= ys - pd.Timedelta(days=31)) & (oi_all.index < ye)]
+        st = MTFConfluenceStrategy(c)
+        t = time.time()
+        sig = st.generate_signals(bars, {"oi": oi, "timeframe": tf, "cfg": c})
+        start = max(ys, bars.index[0])
+        res = run_backtest(bars, sig, c["risk"], start, ye)
+        m = res.meta["metrics"]
+        start_px, end_px = float(bars.loc[bars.index >= ys, "close"].iloc[0]), float(bars["close"].iloc[-1])
+        out.append({"year": y, "from": start.isoformat(), "to": ye.isoformat(), "warmup_complete": bool(bars.index[0] <= ys - warm + pd.Timedelta(days=2)),
+                    "oi_available": bool(len(oi)), "btc_buy_hold": end_px / start_px - 1, **_strip(m), "monthly_returns": m["monthly_returns"]})
+        log.info("MTF year %s: trades=%s avgR=%.2f ret=%.3f dd=%.3f (%.0fs)", y, m["trades"], m["avg_r"], m["total_return"], m["max_drawdown"], time.time() - t)
+    return out
