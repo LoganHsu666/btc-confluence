@@ -95,3 +95,20 @@ SwingPivotBands、FibonacciBands、TrendlineTracker、质量分与价位验证�
 （空表或单柱必须指定）。不重采样、不改写 cfg、不输出未确认尾端。
 `confirm_time` 沿用原柱开盘标签，图表须在该柱收盘之后展示为已确认点，不能在 pivot time 提前使用。
 此导出辅助函数会延迟导入 indicators；价位带计算自身仍只消费事件。
+
+## Task19：关键位 v2（可选）
+
+`key_levels_v2.key_level_snapshots(bars, entry_tf, min_tests=2)` 返回每根已收盘
+4h 的 `(available_time, tuple[KeyZone])` 快照，历史快照不会被改写。
+仅1d/4h ATR14、3×ATR zigzag已确认端点；按当前4h ATR的0.5倍容差并入最近区间，
+区间边界取端点最小/最大，不做链式合并。无过期或64数量截断。
+新建区间不回数历史测试；4h high/low进入区间后，后续close向原角色方向离开
+至少进入时1×ATR才算一次守住，连续停留不重复计数，穿越取消未完成测试。
+收盘低于下沿变阻力，高于上沿变支撑，已确认次数保留；合并取消未完成测试。
+`min_tests`只支持2或3。端点在确认柱收盘才发布，该柱不回算触碰。
+
+FBR配置增加 `level_generator: v2`、`min_tests: 2` 即启用，省略则完全沿用旧实现。
+入场仍收盘破位、12根内收回、下一开盘成交；目标用区间中心，至少两个前方目标，
+75% TP1与余仓保本/第二目标沿用Task16。研究固定日线Dow开/关作对照，不选择开关。
+运行 `.venv/bin/python scripts/run_fbr_v2_study.py`，只在IS选择2/3次，输出
+`reports/fbr_v2/results.json`、中文summary及Task19日志；按周期独立保存多/空选中交易。

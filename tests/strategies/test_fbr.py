@@ -65,3 +65,16 @@ def test_entry_timeframe_constraints():
         FalseBreakdownReclaimStrategy(dict(c, entry_tf='5m'))
     with pytest.raises(ValueError, match='shorter'):
         FalseBreakdownReclaimStrategy(dict(c, entry_tf='4h'))
+
+
+@pytest.mark.parametrize('side', [1, -1])
+def test_v2_valid_zone_reclaim_mirror(side):
+    from btc_confluence.levels.key_levels_v2 import KeyZone
+    c, b, f = setup(side)
+    c = dict(c, level_generator='v2')
+    zones = tuple(KeyZone(i, e[1], e[1], side, 2) for i, e in enumerate(f[0]))
+    features = ([(b.index[0], zones)], f[1])
+    signals = FalseBreakdownReclaimStrategy(c).generate_signals(b, features=features)
+    assert list(signals.index) == [b.index[3]]
+    assert signals.iloc[0].take_profit == (110 if side == 1 else 90)
+    assert signals.iloc[0].stop == pytest.approx(96*.9995 if side == 1 else 104*1.0005)

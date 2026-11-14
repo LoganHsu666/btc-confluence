@@ -61,7 +61,10 @@ def build(results, raw, output, before=60, after=30):
     start, split, end = map(pd.Timestamp, (source['price_start'], source['split'], source['price_end']))
     trades, chosen = [], {}
     for tf in TFS[:3]:
-        winner = select([r for r in source['directions']['long_only']['grid'] if r['config']['entry_tf']==tf], source['selection'])
+        if f'long_only_{tf}' in source['directions']:
+            winner = source['directions'][f'long_only_{tf}']['chosen']
+        else:
+            winner = select([r for r in source['directions']['long_only']['grid'] if r['config']['entry_tf']==tf], source['selection'])
         chosen[tf] = winner
         bars = frames[tf]
         strategy = FalseBreakdownReclaimStrategy(winner['config'])
