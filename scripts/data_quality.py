@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""CLI: run data-quality checks on the 1m and 5m stores, write reports/data_quality.json (GrokBot)."""
+"""CLI: run data-quality checks on the authoritative 1m store, write reports/data_quality.json (GrokBot)."""
 import json
 import sys
 from pathlib import Path
@@ -14,7 +14,7 @@ if __name__ == "__main__":
     log = get_logger("data_quality")
     d = cfg["data"]
     out = {}
-    for name, path, ims in [("5m", d["raw_path"], d["interval_ms"]), ("1m", d["raw_1m_path"], d["base_interval_ms"])]:
+    for name, path, ims in [("1m", d["raw_path"], d["base_interval_ms"])]:
         df = pd.read_parquet(resolve(path))
         out[name] = quality_report(df, ims, cfg.get("data_quality"))
         log.info("%s: %s", name, out[name]["flag_counts"])

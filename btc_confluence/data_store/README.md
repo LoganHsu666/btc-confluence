@@ -1,6 +1,6 @@
 # data_store — 清洗、对齐、存储与多周期加载（GrokBot 编写）
 
-**用途**：回测与实时共用的唯一清洗路径；本地 parquet 存储；从 1m/5m 基础数据重采样任意周期。
+**用途**：回测与实时共用的唯一清洗路径；本地 parquet 存储；从 1m 基础数据重采样任意周期。
 
 **清洗口径**（`clean.clean_klines`）
 - 时间统一 UTC，索引 = K 线**开盘时间**，对齐到周期网格。
@@ -18,11 +18,11 @@
 | `clean.clean_klines(df, interval_ms, now_ms=None, logger=None)` | 清洗 |
 | `clean.merge_klines(old, new)` / `clean.gap_report(df, interval_ms) -> dict` | 合并 / 缺口报告 |
 | `store.read(path)` / `store.write(df, path)` | parquet 读写（原子替换） |
-| `store.load_bars(cfg, timeframe='5m', start=None, end=None)` | 任意周期（1m/5m/15m/1h/4h/1d）的已收线 K 线 |
+| `store.load_bars(cfg, timeframe='15m', start=None, end=None)` | 任意周期（1m/15m/1h/4h/1d）的已收线 K 线 |
 | `store.load_oi_metrics(cfg)` | OI 快照 |
 | `store.study_window(cfg, months=None) -> (start, is_end, end)` | 主研究窗口与样本内/外切分点 |
 
-**存储文件**：`data/raw/BTCUSDT_1m.parquet`（权威）、`data/raw/BTCUSDT_5m.parquet`（由 1m 生成）、`data/raw/BTCUSDT_um_metrics_5m.parquet`。
+**存储文件**：`data/raw/BTCUSDT_1m.parquet`（权威）、`data/raw/BTCUSDT_um_metrics_5m.parquet`。
 
 **config 键**：`data.raw_1m_path, raw_path, futures_metrics_path, interval_ms, base_interval_ms, end_utc, history_months`, `split.in_sample_fraction`。
 

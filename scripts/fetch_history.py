@@ -3,7 +3,7 @@
 
 Spot BTCUSDT 1m from listing (2017-08) to the last closed bar:
   data.binance.vision monthly archives -> daily archives (current month) -> REST for today's closed bars.
-Derives the 5m store from 1m. Also downloads USD-M futures metrics (5m open interest) for its full range.
+Stores only 1m klines. Also downloads USD-M futures metrics (5m open interest) for its full range.
 """
 import argparse
 import json
@@ -15,8 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from btc_confluence.core.config import load_config, resolve
 from btc_confluence.data_ingest import binance_rest, archive
 from btc_confluence.data_store import store
-from btc_confluence.data_store.clean import clean_klines, merge_klines, gap_report, resample_closed
-from btc_confluence.core.bars import tf_to_rule
+from btc_confluence.data_store.clean import clean_klines, merge_klines, gap_report
 from btc_confluence.core.logging_utils import get_logger
 
 log = get_logger("fetch_history")
@@ -49,18 +48,13 @@ def main():
                                                    d["rest_base_urls"], d["rest_limit"], d["request_sleep_s"], log)
         top = clean_klines(rest_raw, bims, now_ms=now_ms, logger=log)
         df = merge_klines(df, top)
-        store.write(df, resolve(d["raw_1m_path"]))
+        store.write(df, resolve(d["raw_path"]))
         r1 = gap_report(df, bims)
         r1["source"] = (f"data.binance.vision spot monthly+daily {d['base_interval']} archives; "
                         f"REST top-up {host}/api/v3/klines ({len(top)} bars)")
         log.info("1m stored: %d rows, gaps=%d missing=%d", r1["rows"], r1["n_gaps"], r1["missing_bars_total"])
-        d5 = resample_closed(df, tf_to_rule(d["interval"]), bims)
-        store.write(d5, resolve(d["raw_path"]))
-        r5 = gap_report(d5, d["interval_ms"])
-        r5["source"] = f"resampled from {d['base_interval']} store"
-        r5["partial_bars"] = int((d5["n_base"] < d["interval_ms"] // bims).sum())
-        rep["klines_1m"], rep["klines_5m"] = r1, r5
-        log.info("5m stored: %d rows", len(d5))
+        rep["klines_1m"] = r1
+        rep.pop("klines_5m", None)
 
     if not a.skip_metrics:
         ms = pd.Timestamp(d["futures_metrics_start_utc"]).date()
@@ -69,7 +63,7 @@ def main():
                                             d["archive_workers"], log)
         met = archive.clean_metrics(mraw)
         store.write(met, resolve(d["futures_metrics_path"]))
-        mrep = gap_report(met.rename(columns={"sum_open_interest": "close"}), d["interval_ms"])
+        mrep = gap_report(met.rename(columns={"sum_open_interest": "close"}), 300_000)  # futures metrics retain their independent 5m cadence
         mrep.pop("gaps", None)
         mrep["source"] = "data.binance.vision futures/um/daily/metrics (sum_open_interest, 5m snapshots)"
         rep["futures_metrics"] = mrep

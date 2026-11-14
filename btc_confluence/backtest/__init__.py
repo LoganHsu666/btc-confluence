@@ -36,7 +36,9 @@ TRADE_COLUMNS = ['signal_time', 'entry_time', 'entry', 'exit_time', 'exit', 'sid
                  'bars_held', 'confidence', 'layers', 'detail', 'partial_exits']
 
 
-def run_backtest(bars, signals, risk_cfg, start=None, end=None):
+def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars=None, bar_timeframe=None):
+    if intrabar_bars is not None and bar_timeframe is None:
+        raise ValueError('bar_timeframe is required with intrabar_bars')
     cfg = risk_cfg
     if cfg.get('max_open_positions', 1) != 1:
         raise ValueError('only one position is supported')
@@ -76,6 +78,23 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None):
             side, stop, tp = p['side'], p['stop'], p['take_profit']
             stop_hit = bar.low <= stop if side == 1 else bar.high >= stop
             tp_hit = bar.high >= tp if side == 1 else bar.low <= tp
+            # Resolve competing exits using chronological closed 1m candles. Missing
+            # minutes retain the conservative stop-first fallback.
+            if stop_hit and tp_hit and intrabar_bars is not None:
+                from ..core.bars import period_end
+                close_time = period_end(pd.DatetimeIndex([t]), bar_timeframe)[0]
+                minutes = intrabar_bars.loc[t:close_time - pd.Timedelta(minutes=1)]
+                expected = pd.date_range(t, close_time, freq='min', inclusive='left')
+                if minutes.index.equals(expected):
+                    for minute in minutes.itertuples():
+                        sh = minute.low <= stop if side == 1 else minute.high >= stop
+                        th = minute.high >= tp if side == 1 else minute.low <= tp
+                        if sh or th:
+                            stop_hit, tp_hit = sh, th
+                            if sh:
+                                bar = bar.copy()
+                                bar['open'] = minute.open
+                            break
             price, reason = None, None
             if stop_hit:
                 price = min(bar.open, stop) if side == 1 else max(bar.open, stop)

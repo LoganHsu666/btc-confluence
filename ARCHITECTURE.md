@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 0 | `core` | config 加载、日志、共享契约（`LevelBand`/`Zone`/`Strategy`/`SignalReviewer`）、多周期工具 `bars` | GrokBot + Codex(interfaces) | — |
 | 1 | `data_ingest` | 全历史下载（归档+REST）、WS 增量、增量更新、缺口补齐、更新日志 | GrokBot | core, data_store |
-| 2 | `data_store` | 统一清洗/对齐/去重、parquet 存储、1m→5m/15m/1h/4h/1d 重采样与无未来函数对齐 | GrokBot | core |
+| 2 | `data_store` | 统一清洗/对齐/去重、parquet 存储、1m→15m/1h/4h/1d 重采样与无未来函数对齐 | GrokBot | core |
 | 3 | `data_quality` | 缺口/停机、插针、收益异常、量能异常检查，报告+逐根标记 | GrokBot | core |
 | 4 | `indicators` | MACD、Vegas EMA、KDJ、ATR、摆动点、MACD 背离（纯函数） | Codex | — |
 | 5 | `levels` | 波段切分（ZigZag/缠论笔/道氏/分形）、口径 A 摆动极值带、口径 B Floor Pivot、斐波那契、Volume Profile、趋势线、盘整区间与极性翻转、估算清算区 → 统一 `LevelBand`（带来源周期 tf） | Codex | core |
@@ -27,7 +27,7 @@
 
 ```
 data.binance.vision 归档 ─┐                         ┌─> data_quality ─> reports/data_quality.json
-REST /api/v3/klines ──────┼─> data_ingest ─> data_store (1m parquet → 5m parquet; OI parquet)
+REST /api/v3/klines ──────┼─> data_ingest ─> data_store (1m parquet → 按需重采样 15m/1h/4h/1d; OI parquet)
 WS kline_1m ──────────────┘          ▲ ops 调度(5 分钟)        │ load_bars(cfg, tf, start, end)
                                                                ▼
                 indicators ──┐                       strategies.ConfluenceStrategy

@@ -14,7 +14,7 @@
 | `binance_rest.fetch_klines(symbol, interval, start_ms, end_ms, base_urls, limit, sleep_s, logger)` | → `(DataFrame[open_time_ms, OHLCV...], host_used)`，开盘时间 ∈ [start, end) |
 | `archive.spot_klines_range(base, symbol, interval, start, end, workers, logger)` | → 原始 K 线 DataFrame（月度+日度归档） |
 | `archive.futures_metrics_days(base, symbol, start_date, end_date, workers, logger)` / `archive.clean_metrics(df)` | → OI 快照，索引 `snapshot_time`(UTC) |
-| `updater.update_klines(cfg, logger) -> int` | REST 增量更新 1m 库并重建 5m 尾部，返回新增根数（幂等） |
+| `updater.update_klines(cfg, logger) -> int` | REST 增量更新 唯一的 1m 库，返回新增根数（幂等） |
 | `updater.update_metrics(cfg, logger) -> int` | 追加新发布的 OI 日归档 |
 | `ws_stream.run(cfg, raw_path, backfill_fn, logger, max_messages=None, on_closed_bar=None)` | WebSocket 增量（`on_closed_bar` 预留给未来信号推送） |
 

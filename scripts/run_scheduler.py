@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""CLI: start the data-update scheduler loop (GrokBot).  nohup .venv/bin/python scripts/run_scheduler.py &"""
+"""CLI: start the 1m kline / futures-metrics data-update scheduler loop (GrokBot).  nohup .venv/bin/python scripts/run_scheduler.py &"""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

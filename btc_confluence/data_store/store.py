@@ -2,7 +2,7 @@
 
 Public interface
 - read(path) / write(df, path)                   : parquet IO (atomic write)
-- load_bars(cfg, timeframe, start=None, end=None) : closed OHLCV bars of any TF ('1m','5m','15m','1h','4h','1d'),
+- load_bars(cfg, timeframe, start=None, end=None) : closed OHLCV bars of any TF ('1m','15m','1h','4h','1d'),
                                                    UTC open-time index, resampled from the base store
 - load_oi_metrics(cfg)                            : USD-M OI snapshots (index = snapshot_time UTC)
 - study_window(cfg, months=None)                  : (start, is_end, end) of the main IS/OOS study
@@ -29,16 +29,13 @@ def _tf_ms(tf: str) -> int:
     return tf_to_ms(tf)
 
 
-def load_bars(cfg: dict, timeframe: str = "5m", start=None, end=None) -> pd.DataFrame:
-    """Closed bars for [start, end) at `timeframe`. 5m-multiples load from the 5m store, others from 1m."""
+def load_bars(cfg: dict, timeframe: str = "15m", start=None, end=None) -> pd.DataFrame:
+    """Closed bars for [start, end), always loaded/resampled from the authoritative 1m store."""
     from ..core.config import resolve
     from .clean import resample_closed
     d = cfg["data"]
     tf_ms = _tf_ms(timeframe)
-    if tf_ms % d["interval_ms"] == 0:
-        src, src_ms = resolve(d["raw_path"]), d["interval_ms"]
-    else:
-        src, src_ms = resolve(d["raw_1m_path"]), d["base_interval_ms"]
+    src, src_ms = resolve(d["raw_path"]), d["base_interval_ms"]
     filters = []
     if start is not None:
         filters.append(("open_time", ">=", pd.Timestamp(start)))

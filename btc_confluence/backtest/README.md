@@ -17,3 +17,5 @@
 颜驰Bit 转写规则组件：`risk.breakeven` 以初始止损距离为 R，收盘浮盈达到 trigger_r 后，从下一根 K 线起将止损移到 entry ± offset_r×R；不在触发当根回溯执行。`risk.partial_tp` 在首目标平掉 tp1_fraction，余仓采用保本止损和 runner_r 目标；首目标当根若也触及保本位，保守按余仓保本退出。同根止损优先，跳空止损按开盘不利成交，每一腿分别计滑点和费用。最终仍输出一条交易，partial_exits 记录首次减仓，净 pnl 和 r_multiple 合并各腿，R 始终使用初始风险。信号可用 partial_tp / breakeven 字典覆盖引擎配置。
 
 信号的 no_reentry_zone_id 在目标成交后锁定；同一 ID 后续信号被忽略（包括 runner 随后保本出场的情况）。这些组件源于博主转写的保本、分批止盈和不追同一区间原则；Vegas、斐波那契、筹码和清算不是他的原方法。默认全部关闭时保留原交易计算。
+
+Task15：`run_backtest(..., intrabar_bars=None, bar_timeframe=None)` 可传入同一权威 1m parquet 的 K 线和交易周期。交易 K 线同时命中止损/止盈时，完整的 1m 序列决定先后；同一分钟双命中或缺分钟时仍按止损优先。研究入口与单次回测均传入此数据。分批止盈当根的余仓仍沿用上述保守处理。

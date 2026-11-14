@@ -35,6 +35,7 @@ class Study:
         self.cfg = cfg
         self.months = months or cfg["data"]["history_months"]
         self.start, self.is_end, self.end = study_window(cfg, self.months)
+        self.intrabar_bars = load_bars(cfg, "1m", self.start, self.end)
         warm = pd.Timedelta(days=cfg["data"]["warmup_days"])
         self.bars = load_bars(cfg, cfg["data"]["interval"], self.start - warm, self.end)
         oi = load_oi_metrics(cfg)
@@ -56,8 +57,8 @@ class Study:
             log.info("precompute %s %.1fs", {k: v for k, v in overrides.items()}, time.time() - t)
         f = self.cache[key]
         sig = st.generate_signals(self.bars, self.aux, features=f)
-        res_is = run_backtest(self.bars, sig, cfg["risk"], self.start, self.is_end)
-        res_oos = run_backtest(self.bars, sig, cfg["risk"], self.is_end, self.end)
+        res_is = run_backtest(self.bars, sig, cfg["risk"], self.start, self.is_end, intrabar_bars=self.intrabar_bars, bar_timeframe=cfg["data"]["interval"])
+        res_oos = run_backtest(self.bars, sig, cfg["risk"], self.is_end, self.end, intrabar_bars=self.intrabar_bars, bar_timeframe=cfg["data"]["interval"])
         self.n_combos += 1
         row = {"stage": stage, "overrides": overrides, "is": res_is.meta["metrics"], "oos": res_oos.meta["metrics"],
                "n_signals_window": int(((sig.index >= self.start) & (sig.index < self.end)).sum())}
@@ -131,7 +132,7 @@ def per_year_robustness(cfg: dict, overrides: dict, years: list[int] | None = No
         st = ConfluenceStrategy(c)
         t = time.time()
         sig = st.generate_signals(bars, {"oi": oi, "timeframe": c["data"]["interval"], "cfg": c})
-        res = run_backtest(bars, sig, c["risk"], max(ys, bars.index[0]), ye)
+        res = run_backtest(bars, sig, c["risk"], max(ys, bars.index[0]), ye, intrabar_bars=load_bars(c, "1m", ys, ye), bar_timeframe=c["data"]["interval"])
         m = res.meta["metrics"]
         start_px, end_px = float(bars.loc[bars.index >= ys, "close"].iloc[0]), float(bars["close"].iloc[-1])
         out.append({"year": y, "from": max(ys, bars.index[0]).isoformat(), "to": ye.isoformat(),
@@ -143,7 +144,7 @@ def per_year_robustness(cfg: dict, overrides: dict, years: list[int] | None = No
 
 # ================================ MTF study ================================
 class MTFStudy(Study):
-    """Same protocol for the multi-timeframe design; bars are loaded per entry TF (15m / 1h / 5m)."""
+    """Same protocol for the multi-timeframe design; bars are loaded per entry TF (15m / 1h / 4h / 1d)."""
 
     def __init__(self, cfg: dict, months: int | None = None):
         from ..strategies import MTFConfluenceStrategy
@@ -151,6 +152,7 @@ class MTFStudy(Study):
         self.cfg = cfg
         self.months = months or cfg["data"]["history_months"]
         self.start, self.is_end, self.end = study_window(cfg, self.months)
+        self.intrabar_bars = load_bars(cfg, "1m", self.start, self.end)
         self.warm = pd.Timedelta(days=cfg["mtf"]["warmup_days"])
         oi = load_oi_metrics(cfg)
         self.oi = oi[(oi.index >= self.start - pd.Timedelta(days=cfg["data"]["warmup_days"] + 1)) & (oi.index < self.end)]
@@ -197,8 +199,8 @@ class MTFStudy(Study):
             log.info("precompute %s %.1fs", overrides, time.time() - t)
         f = self.cache[key]
         sig = st.generate_signals(bars, aux, features=f)
-        res_is = run_backtest(bars, sig, cfg["risk"], self.start, self.is_end)
-        res_oos = run_backtest(bars, sig, cfg["risk"], self.is_end, self.end)
+        res_is = run_backtest(bars, sig, cfg["risk"], self.start, self.is_end, intrabar_bars=self.intrabar_bars, bar_timeframe=cfg["mtf"]["entry_tf"])
+        res_oos = run_backtest(bars, sig, cfg["risk"], self.is_end, self.end, intrabar_bars=self.intrabar_bars, bar_timeframe=cfg["mtf"]["entry_tf"])
         self.n_combos += 1
         from ..evaluation.overfit import complexity, daily_returns
         row = {"stage": stage, "overrides": overrides, "is": res_is.meta["metrics"], "oos": res_oos.meta["metrics"],
@@ -331,7 +333,7 @@ def per_year_robustness_mtf(cfg: dict, overrides: dict) -> list[dict]:
         t = time.time()
         sig = st.generate_signals(bars, {"oi": oi, "timeframe": tf, "cfg": c})
         start = max(ys, bars.index[0])
-        res = run_backtest(bars, sig, c["risk"], start, ye)
+        res = run_backtest(bars, sig, c["risk"], start, ye, intrabar_bars=load_bars(c, "1m", ys, ye), bar_timeframe=tf)
         m = res.meta["metrics"]
         start_px, end_px = float(bars.loc[bars.index >= ys, "close"].iloc[0]), float(bars["close"].iloc[-1])
         out.append({"year": y, "from": start.isoformat(), "to": ye.isoformat(), "warmup_complete": bool(bars.index[0] <= ys - warm + pd.Timedelta(days=2)),

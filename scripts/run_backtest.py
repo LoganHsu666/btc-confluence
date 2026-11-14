@@ -24,7 +24,7 @@ STRATEGIES = {"confluence": ConfluenceStrategy}
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--strategy", default="confluence", choices=list(STRATEGIES))
-    ap.add_argument("--timeframe", default=None, help="5m (default from config), 15m, 30m, 1h")
+    ap.add_argument("--timeframe", default=None, help="15m (default from config), 1h, 4h, 1d")
     ap.add_argument("--start", required=True)
     ap.add_argument("--end", required=True)
     ap.add_argument("--set", action="append", default=[], help="dotted.key=value (YAML-parsed)")
@@ -40,7 +40,7 @@ if __name__ == "__main__":
     oi = oi[(oi.index >= start - warm - pd.Timedelta(days=1)) & (oi.index < end)]
     st = STRATEGIES[a.strategy](cfg)
     sig = st.generate_signals(bars, {"oi": oi, "timeframe": tf, "cfg": cfg})
-    res = run_backtest(bars, sig, cfg["risk"], start, end)
+    res = run_backtest(bars, sig, cfg["risk"], start, end, intrabar_bars=load_bars(cfg, "1m", start, end), bar_timeframe=tf)
     m = res.meta["metrics"]
     rr = risk_report(res.trades, res.equity)
     reg = ExperimentRegistry(resolve(cfg["experiments_registry"]["root"]), ROOT)

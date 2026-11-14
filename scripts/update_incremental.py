@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""CLI: incremental update of 1m/5m klines and futures OI metrics (GrokBot). Safe to run from cron."""
+"""CLI: incremental update of 1m klines and futures OI metrics (GrokBot). Safe to run from cron."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

@@ -146,3 +146,17 @@ def test_partial_same_bar_runner_stop_conservative():
     assert t.exit_time == b.index[1]
     assert t.exit_reason == 'stop'
     assert t.r_multiple == 1.5
+
+
+@pytest.mark.parametrize('first,expected', [('tp', 'take_profit'), ('stop', 'stop'), ('both', 'stop'), ('gap', 'stop')])
+def test_minute_order_resolves_competing_exits(first, expected):
+    b, s, c = fixture()
+    b.loc[b.index[1], ['low', 'high']] = [80., 130.]
+    idx = pd.date_range(b.index[1], periods=60, freq='min')
+    minute = pd.DataFrame(dict(open=100., high=101., low=99., close=100.), index=idx)
+    minute.loc[idx[1], ['low', 'high']] = [99. if first in ('tp', 'gap') else 80., 101. if first == 'stop' else 130.]
+    minute.loc[idx[2], ['low', 'high']] = [80., 130.]
+    if first == 'gap':
+        minute = minute.drop(idx[0])
+    trade = run_backtest(b, s, c, intrabar_bars=minute, bar_timeframe='1h').trades.iloc[0]
+    assert trade.exit_reason == expected

@@ -1,4 +1,4 @@
-# BTCUSDT 5m 多重共振策略 —— 研究 / 回测系统
+# BTCUSDT 多周期共振策略 —— 研究 / 回测系统
 
 > **仅用于研究与回测。** 不含任何下单、自动交易代码，不使用交易所 API Key，只读币安公开数据。回测通过前不接实盘。
 
@@ -15,7 +15,7 @@ GrokBot 审查后让 Codex 返工的问题：
 2. “触及共振区”判定复用了 0.3% 的聚类容差，导致约 79% 的 5m K 线都算“在支撑区”。新增 `confluence.touch_tolerance_pct`（默认 0：最低价必须真实进入区内、收盘不跌破区下沿）。
 
 ## 口径说明
-- **标的/周期**：币安现货 BTCUSDT；主周期 5m（由 1m 重采样，已与币安原生 5m 逐根核对一致）；长周期 1h/4h 由 5m 重采样。
+- **标的/周期**：币安现货 BTCUSDT；最短交易周期 15m；15m/1h/4h/1d 均从唯一的 1m parquet 按需重采样。
 - **时间**：全部 UTC，按 K 线开盘时间对齐、去重；只用已收线 K 线。
 - **方向层**：MACD(12,26,9) 背离——价格摆动低点创新低而 MACD 柱（2×(DIF−DEA)）在对应摆动点抬高=底背离，在第二个摆动点被确认（右侧 3 根收线）那根 K 线生效，有效期 `validity_bars`；方向规则三选一（见下）。长周期（1h/4h/两者）以其 EMA144/169 通道判多空：收盘在通道上方=多、下方=空、中间=中性；长周期为空时禁止做多（长周期优先）。
 - **位置层**：核心层 = 口径 A 摆动极值带 / 口径 B Floor Pivot / Vegas EMA144、EMA169 / 斐波那契；确认层 = Volume Profile（最近 200 根，POC + 成交量前 30% 价格带）、估算清算区。价位间距 ≤0.3% 聚成同一共振区（单区宽 ≤0.6%），核心层命中数 ≥ `min_core_hits` 才算共振区；规格第 6 节要求做多必须有筹码密集区（VP）确认。
@@ -41,7 +41,7 @@ GrokBot 审查后让 Codex 返工的问题：
 11. 共振区宽度上限 0.6%、触及容差 0（GrokBot 审查后新增，见上）。
 
 ## 数据
-- 现货 1m：2017-08-17 04:00 UTC 起至今，约 485 万根（`data/raw/BTCUSDT_1m.parquet`）；5m 约 97 万根。来源：`data.binance.vision` 月度/日度归档 + `data-api.binance.vision` REST 补齐（`api.binance.com` 在美国返回 451）。
+- 现货 1m：2017-08-17 04:00 UTC 起至今，约 485 万根（`data/raw/BTCUSDT_1m.parquet`），仅保存 1m K 线。来源：`data.binance.vision` 月度/日度归档 + `data-api.binance.vision` REST 补齐（`api.binance.com` 在美国返回 451）。
 - 合约 OI：`data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/`，2020-09-01 起，约 65 万条 5m 快照。
 - 已知缺口：交易所维护停机共 32 段（最长 2018-02-08 约 33 小时），不填充；详见 `reports/data_quality.json`。
 - 数据只存在 GrokBot 云端电脑上，常驻调度每 5 分钟增量更新。

@@ -15,5 +15,5 @@ if __name__ == "__main__":
     a = ap.parse_args()
     cfg = load_config()
     log = get_logger("ws_stream")
-    # WS writes closed 1m bars; the 5m store is refreshed by update_klines on (re)connect and by cron.
-    ws_stream.run(cfg, resolve(cfg["data"]["raw_1m_path"]), lambda: update_klines(cfg, log), log, a.max_messages)
+    # WS and REST backfill both write only closed 1m bars.
+    ws_stream.run(cfg, resolve(cfg["data"]["raw_path"]), lambda: update_klines(cfg, log), log, a.max_messages)

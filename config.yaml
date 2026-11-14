@@ -1,5 +1,5 @@
 # =====================================================================
-# BTCUSDT 5m 多重共振策略 —— 全部参数集中管理（研究/回测专用，不下单）
+# BTCUSDT 多周期共振策略 —— 全部参数集中管理（研究/回测专用，不下单）
 # 修改参数只改这里；代码中不得硬编码策略参数。
 # =====================================================================
 
@@ -12,8 +12,8 @@ data:
   symbol: BTCUSDT
   base_interval: 1m              # 本地存储的基础周期（全历史 1m，其他周期全部由此重采样）
   base_interval_ms: 60000
-  interval: 5m                   # 主研究周期（策略默认运行周期，可用 CLI --timeframe 改为 15m/1h/4h 等）
-  interval_ms: 300000
+  interval: 15m                  # 主研究周期（策略默认运行周期，可用 CLI --timeframe 改为 15m/1h/4h 等）
+  interval_ms: 900000
   history_start_utc: "2017-08-01T00:00:00Z"   # 币安现货 BTCUSDT 上线（2017-08-17）之前，按全量下载
   futures_metrics_start_utc: "2020-08-01T00:00:00Z"  # USD-M metrics 归档最早约 2020-09
   history_months: 12             # 主研究回测深度；交易太少时改为 24
@@ -30,7 +30,7 @@ data:
   rest_limit: 1000
   request_sleep_s: 0.25
   raw_1m_path: data/raw/BTCUSDT_1m.parquet       # 全历史 1m（权威原始数据）
-  raw_path: data/raw/BTCUSDT_5m.parquet          # 由 1m 重采样得到的 5m（便于快速加载）
+  raw_path: data/raw/BTCUSDT_1m.parquet          # 唯一 K 线存储；所有高周期按需重采样
   archive_workers: 12
   futures_metrics_path: data/raw/BTCUSDT_um_metrics_5m.parquet
   gap_report_path: data/processed/gap_report.json
@@ -179,17 +179,17 @@ experiments_registry:
   root: experiments_registry     # 每次运行自动保存 config / git commit / 指标 / 产物
 
 ops:
-  update_every_minutes: 5        # cron：每 5 分钟 REST 增量更新（1m/5m），每天 02:30 UTC 更新期货 OI 归档
+  update_every_minutes: 5        # cron：每 5 分钟 REST 增量更新（仅 1m），每天 02:30 UTC 更新期货 OI 归档
   alerts_path: logs/alerts.jsonl # 错误告警落盘；以后可接推送（Telegram/邮件等），目前只写文件
   signal_push: {enabled: false}  # 未来信号推送占位；永远不自动交易
 
 # ======================= 多周期（MTF）版本 —— 新的主设计 =======================
 # 关键价位来自高周期（1d/4h/1h，各自只用本周期已收线 K 线；摆动点在本周期右侧 N 根收线后才可用），
-# 方向来自大周期（4h 主、1d 仲裁），入场/时机在 entry_tf（默认 15m）。旧版 5m 单周期保留为对比变体。
+# 方向来自大周期（4h 主、1d 仲裁），入场/时机在 entry_tf（默认 15m）。
 strategy:
-  name: mtf_confluence           # mtf_confluence（新主设计）| confluence（旧 5m 单周期版）
+  name: mtf_confluence           # mtf_confluence（新主设计）| confluence（旧单周期版）
 mtf:
-  entry_tf: 15m                  # 入场/时机周期：15m（默认）| 1h | 5m（仅对比）
+  entry_tf: 15m                  # 入场/时机周期：15m（默认）| 1h | 4h | 1d
   level_tfs: [1d, 4h]            # 大周期关键价位（决定在哪交易 + 止损 + 止盈）；对比 [1d, 4h, 1h]
   level_tf_weights: {1M: 3.0, 1w: 2.5, 1d: 2.0, 4h: 1.5, 1h: 1.0}   # 共振打分中：每层得分 = 层权重 × 该层命中价位中最高周期的权重
   level_layers_per_tf: [swing_pivot, fibonacci, vegas, volume_profile, trendline]   # 每个高周期计算这些价位层
@@ -203,13 +203,12 @@ mtf:
   kdj_window_bars: 2             # 入场周期根数：触及共振区后 X 根内出现 KDJ 超卖金叉；对比 0/2/4
   stop_swing_tf: entry           # 结构止损用的摆动低点周期：entry（入场周期）
   warmup_days: 400               # 1d EMA169 需约 169 天，再留余量
-  warmup_days_by_tf: {5m: 400, 15m: 400, 1h: 400, 4h: 1200, 1d: 2200}   # 4h/1d 交易周期需要周线/月线指标预热（月线 EMA144 仍不可得，该层自动缺失）
+  warmup_days_by_tf: {15m: 400, 1h: 400, 4h: 1200, 1d: 2200}   # 4h/1d 交易周期需要周线/月线指标预热（月线 EMA144 仍不可得，该层自动缺失）
 tf_hierarchy:                    # 交易周期 → 大级别价位周期 / 方向周期 / 仲裁周期（周线=周一 00:00 UTC，月线=自然月，均由基础数据重采样）
   15m: {level_tfs: [1d, 4h], direction_tf: 4h, arbitration_tfs: [1d]}
   1h:  {level_tfs: [1d, 4h], direction_tf: 4h, arbitration_tfs: [1d]}
   4h:  {level_tfs: [1w, 1d], direction_tf: 1d, arbitration_tfs: [1w]}
   1d:  {level_tfs: [1M, 1w], direction_tf: 1w, arbitration_tfs: [1M]}
-  5m:  {level_tfs: [1d, 4h], direction_tf: 4h, arbitration_tfs: [1d]}   # 仅对比
 tiers:                           # 两级结构（用户确认）
   big:                           # 大周期：定位（在哪交易）+ 止损（位外）+ 止盈（下一个大周期位）
     tfs: [1d, 4h]                # = mtf.level_tfs

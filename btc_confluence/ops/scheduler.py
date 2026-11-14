@@ -1,5 +1,5 @@
 """Lightweight scheduler (GrokBot). No cron on the box, so a single long-running loop:
-  - every ops.update_every_minutes: REST incremental kline update (1m store + derived 5m)
+  - every ops.update_every_minutes: REST incremental kline update (1m store only)
   - daily after 02:30 UTC: futures OI metrics archive update + data-quality report
 Failures are logged and written to the alerts file; the loop keeps running. Read-only public data; no trading.
 """
