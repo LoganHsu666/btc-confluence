@@ -6,13 +6,13 @@
 </style>
 <header><h1>假突破收回 · 交易复盘</h1><div id="summary"></div></header>
 <main><aside><div id="filters">
-<select id="side" aria-label="方向"><option value="">方向 · 全部</option><option value="1">多</option><option value="-1">空</option></select>
+<select id="entry_tf" aria-label="入场周期"><option value="">入场周期 · 全部</option><option>15m</option><option>1h</option><option>4h</option></select>
 <select id="sample" aria-label="样本段"><option value="">样本段 · 全部</option><option>IS</option><option>OOS</option></select>
 <select id="outcome" aria-label="结果"><option value="">结果 · 全部</option><option value="win">盈</option><option value="loss">亏</option><option value="flat">平</option></select>
 <select id="reason" aria-label="离场原因"><option value="">离场原因 · 全部</option></select>
-<select id="sort" aria-label="排序"><option value="dateAsc">日期 ↑</option><option value="dateDesc">日期 ↓</option><option value="rDesc">R ↓</option><option value="rAsc">R ↑</option></select></div>
-<table><thead><tr><th>进场日期 UTC</th><th>方向/样本</th><th>R</th><th>盈亏%</th></tr></thead><tbody id="rows"></tbody></table></aside>
-<article><div><button id="prev">← 上一笔</button><button id="next">下一笔 →</button><select id="tf" aria-label="周期"><option value="4h">4小时</option><option value="1d">日线背景</option></select><span id="status"></span></div>
+</div>
+<table><thead><tr><th>进场日期 UTC</th><th>周期/样本</th><th>R</th><th>盈亏%</th></tr></thead><tbody id="rows"></tbody></table></aside>
+<article><div><button id="prev">← 上一笔</button><button id="next">下一笔 →</button><select id="tf" aria-label="周期"><option value="15m">15分钟</option><option value="1h">1小时</option><option value="4h">4小时</option><option value="1d">日线背景</option></select><span id="status"></span></div>
 <div id="chartwrap"><div id="chart"></div><div id="zone"></div></div><div id="info"></div>
 <p>时间均为 UTC；箭头键切换交易。日线标记归入对应日，仅作背景；同根 K 线内先后顺序无法由 OHLC 还原。盈亏% 为结果中的净盈亏 / 进场账户权益。</p>
 <small>图表由 <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a> 5.0.9 提供（Apache 2.0）；全部数据与脚本已内嵌，无需联网。</small></article></main>
@@ -22,9 +22,10 @@
 'use strict';
 const DATA=JSON.parse(document.getElementById('trade-data').textContent);
 const $=id=>document.getElementById(id), L=LightweightCharts;
-const reasons={stop:'止损（含余仓保本止损）',take_profit:'止盈',end_of_data:'数据结束',end:'区间结束',timeout:'超时'};
+const reasons={stop:'止损（含余仓保本止损）',take_profit:'止盈',end_of_data:'数据结束',end:'区间结束',timeout:'超时',end_of_window:'区间结束'};
 const reason=x=>reasons[x]||x||'未记录', num=x=>x==null?'未记录':Number(x).toFixed(2), sec=x=>Date.parse(x)/1000;
 const date=x=>new Date(typeof x==='number'?x*1000:x).toISOString().slice(0,16).replace('T',' ');
+let lastTrade=null;
 let filtered=[],selected=null,lines=[],currentBars=[];
 const chart=L.createChart($('chart'),{autoSize:true,layout:{background:{color:'#0d1421'},textColor:'#b9c9de'},grid:{vertLines:{color:'#1b2638'},horzLines:{color:'#1b2638'}},timeScale:{timeVisible:true},rightPriceScale:{scaleMargins:{top:.19,bottom:.19}}});
 const series=chart.addSeries(L.CandlestickSeries,{upColor:'#42c9a0',downColor:'#ee7784',wickUpColor:'#42c9a0',wickDownColor:'#ee7784',borderVisible:false});
@@ -37,36 +38,34 @@ function updateZone(){
  el.style.display='block';el.style.top=Math.min(a,b)+'px';el.style.height=Math.max(1,Math.abs(a-b))+'px';
 }
 function render(){
- filtered=DATA.trades.filter(t=>(!$('side').value||t.side===Number($('side').value))&&(!$('sample').value||t.sample===$('sample').value)&&(!$('reason').value||t.exit_reason===$('reason').value)&&(!$('outcome').value||($('outcome').value==='win'?t.pnl_pct>0:$('outcome').value==='loss'?t.pnl_pct<0:t.pnl_pct===0)));
- const sort=$('sort').value;filtered.sort((a,b)=>sort==='dateAsc'?sec(a.entry_time)-sec(b.entry_time):sort==='dateDesc'?sec(b.entry_time)-sec(a.entry_time):sort==='rDesc'?b.r_multiple-a.r_multiple:a.r_multiple-b.r_multiple);
+ filtered=DATA.trades.filter(t=>(!$('entry_tf').value||t.entry_tf===$('entry_tf').value)&&(!$('sample').value||t.sample===$('sample').value)&&(!$('reason').value||t.exit_reason===$('reason').value)&&(!$('outcome').value||($('outcome').value==='win'?t.pnl_pct>0:$('outcome').value==='loss'?t.pnl_pct<0:t.pnl_pct===0)));
+ filtered.sort((a,b)=>sec(a.entry_time)-sec(b.entry_time));
  const n=filtered.length,wins=filtered.filter(t=>t.pnl_pct>0).length;
- $('summary').textContent=`当前筛选 ${n} / ${DATA.trades.length} 笔　·　盈利 ${wins} 笔　·　胜率 ${n?(100*wins/n).toFixed(1):'—'}%　·　平均 R ${n?num(filtered.reduce((s,t)=>s+t.r_multiple,0)/n):'—'}`;
- $('rows').replaceChildren();filtered.forEach(t=>{const row=document.createElement('tr');for(const text of [date(t.entry_time),`${t.side===1?'多':'空'} / ${t.sample}`,num(t.r_multiple),(t.pnl_pct*100).toFixed(2)]){const cell=document.createElement('td');cell.textContent=text;row.append(cell)}row.children[2].className=t.pnl_pct>0?'positive':t.pnl_pct<0?'negative':'';row.onclick=()=>show(t);$('rows').append(row)});
+ $('summary').textContent=['15m','1h','4h'].flatMap(tf=>['IS','OOS'].map(sample=>{const ts=DATA.trades.filter(t=>t.entry_tf===tf&&t.sample===sample),n=ts.length,avg=k=>n?num(ts.reduce((s,t)=>s+t[k],0)/n):'—';return `${tf} ${sample}: ${n}笔 胜率${n?num(100*ts.filter(t=>t.pnl_pct>0).length/n):'—'}% 平均R ${avg('r_multiple')} MFE/MAE ${avg('mfe_pct')}%/${avg('mae_pct')}% (${avg('mfe_r')}R/${avg('mae_r')}R)`})).join('　|　');
+ $('rows').replaceChildren();filtered.forEach(t=>{const row=document.createElement('tr');for(const text of [date(t.entry_time),`${t.entry_tf} / ${t.sample}`,num(t.r_multiple),(t.pnl_pct*100).toFixed(2)]){const cell=document.createElement('td');cell.textContent=text;row.append(cell)}row.children[2].className=t.pnl_pct>0?'positive':t.pnl_pct<0?'negative':'';row.onclick=()=>show(t);$('rows').append(row)});
  show(filtered.includes(selected)?selected:filtered[0]);
 }
 function show(t){
+ if(t&&t!==lastTrade){$('tf').value=t.entry_tf;lastTrade=t}
  selected=t;lines.forEach(l=>series.removePriceLine(l));lines=[];markers.setMarkers([]);
  const index=filtered.indexOf(t);$('prev').disabled=index<=0;$('next').disabled=index<0||index===filtered.length-1;
  [...$('rows').children].forEach((r,i)=>r.classList.toggle('active',i===index));
  if(!t){currentBars=[];series.setData([]);$('info').textContent='没有符合筛选条件的交易。';$('status').textContent='0 笔';updateZone();return}
- const daily=$('tf').value==='1d',step=daily?86400:14400;
- currentBars=(daily?DATA.daily:DATA.bars).filter(b=>b.time>=t.window[0]&&b.time<t.window[1]);series.setData(currentBars);
+ const step={'15m':900,'1h':3600,'4h':14400,'1d':86400}[$('tf').value];
+ currentBars=t.candles[$('tf').value].map(b=>({time:b[0],open:b[1],high:b[2],low:b[3],close:b[4]}));series.setData(currentBars);
  const priceLine=(price,title,color)=>{if(Number.isFinite(price))lines.push(series.createPriceLine({price,title,color,lineWidth:1,lineStyle:2,axisLabelVisible:true}))};
- priceLine(t.detail.zone_lo,'关键位下沿','#d6b750');priceLine(t.detail.zone_hi,'关键位上沿','#d6b750');priceLine(t.stop,t.side===1?'跌破低点止损（含缓冲）':'突破高点止损（含缓冲）','#fa7b8b');priceLine(t.take_profit,'TP1','#50cfa7');priceLine(t.entry,'进场','#75baff');
- const events=[];
- function mark(time,text,color,shape,position){const bucket=Math.floor(sec(time)/step)*step;if(currentBars.some(b=>b.time===bucket))events.push({time:bucket,position,color,shape,text})}
- mark(t.signal_time,'收回信号','#edcf66','circle','aboveBar');
- mark(t.entry_time,`进场 ${num(t.entry)}`,'#75baff',t.side===1?'arrowUp':'arrowDown',t.side===1?'belowBar':'aboveBar');
- for(const p of t.partial_exits||[])mark(p.time,`减仓 ${num(p.fraction*100)}% @${num(p.price)}`,'#ca9aff','circle','aboveBar');
- mark(t.exit_time,`离场 ${num(t.exit)} · ${reason(t.exit_reason)}`,'#ff9a86','square','aboveBar');events.sort((a,b)=>a.time-b.time);markers.setMarkers(events);
+ priceLine(t.detail.zone_lo,'关键位下沿','#d6b750');priceLine(t.detail.zone_hi,'关键位上沿','#d6b750');priceLine(t.stop,t.side===1?'跌破低点止损（含缓冲）':'突破高点止损（含缓冲）','#fa7b8b');priceLine(t.take_profit,'TP1','#50cfa7');priceLine(t.entry,'进场','#75baff');priceLine(t.runner_target,'余仓止盈','#50cfa7');
+ const labels={break:'跌破',signal:'收回信号',entry:'进场',partial:'部分止盈',exit:'最终离场 · '+reason(t.exit_reason)};
+ const events=t.markers.map(m=>({time:Math.floor(m.time/step)*step,position:'atPriceMiddle',price:m.price,color:m.kind==='entry'?'#75baff':'#edcf66',shape:m.kind==='entry'?'arrowUp':'circle',text:`${labels[m.kind]} @${num(m.price)}`})).filter(m=>currentBars.some(b=>b.time===m.time)).sort((a,b)=>a.time-b.time);
+ markers.setMarkers(events);
  chart.timeScale().fitContent();$('status').textContent=`第 ${index+1} / ${filtered.length} 笔 · ${currentBars.length} 根 K 线`;
  const long=t.side===1;
- $('info').textContent=`${long?'做多：假跌破后收回支撑':'做空：假突破后跌回阻力'} · ${t.sample}\n关键位：${num(t.detail.zone_lo)} – ${num(t.detail.zone_hi)}；质量 ${num(t.detail.quality)}\n何时${long?'跌破':'突破'}：原始交易未记录准确时间；发生在收回信号之前。\n何时${long?'收回':'跌回'}：信号 K 线开盘 ${date(t.signal_time)} UTC；在该 K 线收盘确认。\n进场：${date(t.entry_time)} UTC，价格 ${num(t.entry)}\n初始止损：${num(t.stop)}；依据：${long?'跌破后的最低点向下':'突破后的最高点向上'}加策略缓冲（原始极值未单独记录）。\n止盈：TP1 ${num(t.take_profit)}\n分批离场：${(t.partial_exits||[]).map(p=>`${date(p.time)} UTC，${num(p.fraction*100)}% @ ${num(p.price)}，${reason(p.reason)}`).join('；')||'无'}\n最终离场：${date(t.exit_time)} UTC，价格 ${num(t.exit)}；原因：${reason(t.exit_reason)} [${t.exit_reason}]\nR：${num(t.r_multiple)}；净盈亏：${num(t.pnl_pct*100)}%${currentBars.length?'':'\n该窗口缺少完整 K 线数据。'}`;
+ $('info').textContent=`${long?'做多：假跌破后收回支撑':'做空：假突破后跌回阻力'} · ${t.sample}\n关键位：${num(t.detail.zone_lo)} – ${num(t.detail.zone_hi)}；来源 ${t.detail.level_tf}；第 ${t.detail.attempt} 次跌破收回\n何时${long?'跌破':'突破'}：${date(t.detail.break_time)} UTC，收盘价 ${num(t.detail.break_price)}。\n何时${long?'收回':'跌回'}：信号 K 线开盘 ${date(t.signal_time)} UTC；在该 K 线收盘确认。\n进场：${date(t.entry_time)} UTC，价格 ${num(t.entry)}\n初始止损：${num(t.stop)}；依据：${long?'跌破后的最低点向下':'突破后的最高点向上'}加策略缓冲，极值 ${num(t.detail.extreme)}。\n止盈：TP1 ${num(t.take_profit)}，余仓目标 ${num(t.runner_target)}\n分批离场：${(t.partial_exits||[]).map(p=>`${date(p.time)} UTC，${num(p.fraction*100)}% @ ${num(p.price)}，${reason(p.reason)}`).join('；')||'无'}\n最终离场：${date(t.exit_time)} UTC，价格 ${num(t.exit)}；原因：${reason(t.exit_reason)} [${t.exit_reason}]\n日线道氏方向（信号收盘已知）：${({1:"上涨","-1":"下跌",0:"震荡"})[t.dow_daily]}\n进场至退出 MFE ${num(t.mfe_pct)}% / ${num(t.mfe_r)}R；MAE ${num(t.mae_pct)}% / ${num(t.mae_r)}R（完整持仓K线含退出K线，非可实现收益，不推断盘中先后）。\nR：${num(t.r_multiple)}；净盈亏：${num(t.pnl_pct*100)}%${currentBars.length?'':'\n该窗口缺少完整 K 线数据。'}`;
  requestAnimationFrame(updateZone);
 }
 function move(delta){const i=filtered.indexOf(selected)+delta;if(i>=0&&i<filtered.length){show(filtered[i]);$('rows').children[i].scrollIntoView({block:'nearest'})}}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('tf').onchange=()=>show(selected);
-for(const id of ['side','sample','outcome','reason','sort'])$(id).onchange=render;
+for(const id of ['entry_tf','sample','outcome','reason'])$(id).onchange=render;
 document.addEventListener('keydown',e=>{if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}});
 // Price-scale drags and responsive resizes also move the zone band.
 function animate(){updateZone();requestAnimationFrame(animate)}render();requestAnimationFrame(animate);

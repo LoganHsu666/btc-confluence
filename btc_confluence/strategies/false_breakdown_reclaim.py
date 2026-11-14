@@ -40,6 +40,7 @@ class FalseBreakdownReclaimStrategy:
         c = self.cfg
         events, trend = features if features is not None else self.precompute(bars, aux)
         pending, active, rows, j = {}, [], [], 0
+        attempts = {}
         ends = period_end(bars.index, c['entry_tf'])
         previous = None
         for i, r in enumerate(bars.itertuples()):
@@ -57,6 +58,7 @@ class FalseBreakdownReclaimStrategy:
                 if not reclaimed:
                     continue
                 del pending[key]  # consume first reclaim, even when filters reject it
+                attempts[key] = attempts.get(key, 0) + 1
                 if emitted or (c['direction_filter'] and trend.iloc[i] != side):
                     continue
                 stop = extreme*(1-side*c['stop_buffer_pct'])
@@ -70,7 +72,12 @@ class FalseBreakdownReclaimStrategy:
                                  partial_tp={'enabled': True, 'tp1_fraction': c['tp1_fraction']},
                                  breakeven={'enabled': False}, confidence=quality/100,
                                  layers=['swing', 'false_breakdown_reclaim'],
-                                 detail=json.dumps({'zone_lo': lo, 'zone_hi': hi, 'quality': quality})))
+                                 detail=json.dumps({'zone_lo': lo, 'zone_hi': hi, 'quality': quality,
+                                     'level_id': key[0], 'level_tf': events[key[0]][2],
+                                     'break_time': bars.index[started].isoformat(),
+                                     'break_price': float(bars.close.iloc[started]),
+                                     'reclaim_price': float(r.close), 'extreme': float(extreme),
+                                     'attempt': attempts[key]})))
                 emitted = True
             if previous is not None:
                 for identity, e in active:
