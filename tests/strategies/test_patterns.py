@@ -8,6 +8,7 @@ from tests.strategies.test_mtf import fixture
 
 def sequence(closes=None):
     cfg, bars = fixture(8)
+    cfg['signals']['enable_short'] = False  # This fixture isolates long patterns.
     cfg['mtf'].update(direction_rule='div_only', arbitration_tfs=[])
     cfg['timing'].update(mode='kdj_or_patterns')
     cfg['timing']['spring'].update(min_penetration_pct=.001, max_penetration_pct=.02, reclaim_within_bars=2)

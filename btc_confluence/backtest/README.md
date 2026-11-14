@@ -19,3 +19,15 @@
 信号的 no_reentry_zone_id 在目标成交后锁定；同一 ID 后续信号被忽略（包括 runner 随后保本出场的情况）。这些组件源于博主转写的保本、分批止盈和不追同一区间原则；Vegas、斐波那契、筹码和清算不是他的原方法。默认全部关闭时保留原交易计算。
 
 Task15：`run_backtest(..., intrabar_bars=None, bar_timeframe=None)` 可传入同一权威 1m parquet 的 K 线和交易周期。交易 K 线同时命中止损/止盈时，完整的 1m 序列决定先后；同一分钟双命中或缺分钟时仍按止损优先。研究入口与单次回测均传入此数据。分批止盈当根的余仓仍沿用上述保守处理。
+
+Task16: `run_backtest(..., funding_rates=series)` settles signed perpetual
+funding on remaining notional using settlement-bar open as mark proxy. Positive
+rates debit longs and credit shorts; negative rates reverse that. Existing
+positions settle before exits/new entries at that open. Settlement timestamps
+inside bars are rejected: provide a finer timeframe instead. Missing funding is
+not extrapolated. Trade `funding` is signed cost, included in PnL and equity.
+`runner_target` overrides the legacy R runner after partial TP. Breakeven means
+entry price, before costs. Intrabar ambiguity retains conservative stop-first
+handling; a new runner target cannot execute on the TP1 bar.
+Settlement during a missing bar is deferred to the next available open, using
+that open as a price proxy; it is not silently dropped.

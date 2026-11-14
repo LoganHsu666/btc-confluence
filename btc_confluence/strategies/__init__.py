@@ -70,6 +70,8 @@ class ConfluenceStrategy:
         frame = pd.concat([v, m, k], axis=1)
         frame['atr'] = atr(bars.high, bars.low, bars.close, **ind['atr'])
         frame['bull_age'], frame['bear_age'] = bars_since(div.bull_div), bars_since(div.bear_div)
+        from btc_confluence.indicators.structure import dow_trend
+        frame['dow_trend'] = dow_trend(bars)
         events = swing_points(bars.high, bars.low, ind['swing_pivot']['n'])
         for kind in ('low', 'high'):
             s = pd.Series(np.nan, index=bars.index)
@@ -159,6 +161,8 @@ class ConfluenceStrategy:
                     direction = div or (ind['vegas']['use_filter'] and side*(bar['close']-r['ema_filter']) > 0)
                 elif rule == 'div_or_dif_pos':
                     direction = div or side*r['dif'] > 0
+                elif rule == 'dow':
+                    direction = r.get('dow_trend', 0) == side
                 elif rule != 'div_only':
                     raise ValueError('unknown direction_rule')
                 tfs = ('1h', '4h') if cfg['timeframes']['long_tf'] == 'both' else (cfg['timeframes']['long_tf'],)
@@ -231,3 +235,6 @@ class ConfluenceStrategy:
 # Import after shared contracts and the comparison strategy are defined.
 from .mtf import MTFConfluenceStrategy, mtf_features_key
 __all__ += ['MTFConfluenceStrategy', 'mtf_features_key']
+
+from .false_breakdown_reclaim import FalseBreakdownReclaimStrategy
+__all__ += ['FalseBreakdownReclaimStrategy']

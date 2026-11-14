@@ -36,7 +36,7 @@ GrokBot 审查后让 Codex 返工的问题：
 6. 选择指标：样本内净 R 合计（扣费后、与仓位无关），且样本内交易数 ≥15。
 7. 本金 1000 USDT；手续费 0.1%/边；滑点 0.05%/边（往返合计约 0.3%）。
 8. 主研究窗口：截至 2026-11-13 00:00 UTC 的最近 12 个月，前 8 个月样本内、后 4 个月样本外；若样本内交易 <30 笔则扩到 24 个月（保持 2/3 : 1/3）。另有逐年稳健性测试（全历史、固定参数、不调参）。
-9. 做空按镜像实现，默认关闭。
+9. 做空按镜像实现，默认启用；永续资金费率按结算事件计入成本/收益。
 10. 长周期多空用其 EMA144/169 通道判定（规格未定义，GrokBot 假设）。
 11. 共振区宽度上限 0.6%、触及容差 0（GrokBot 审查后新增，见上）。
 
@@ -85,3 +85,11 @@ nohup .venv/bin/python scripts/run_scheduler.py &    # 常驻调度（盒子上�
 - **White's Reality Check**（平稳自助法，1000 次，平均块长 10 天）：检验 IS 里“最好的那个变体”是否显著优于持币；p 值大 = 最优者与噪声无法区分。
 - **前推验证（walk-forward）**：2020-09 起，训练 12 个月 → 测试 3 个月，每 3 个月滚动；每折只在训练窗内从**预先声明的候选集合**中选择（不从主研究结果挑，避免泄漏），测试窗首尾相接得到前推权益曲线。
 - **偏好简单**：IS 指标与最优相差 ≤ 0.03R（或 ≤10%）时选复杂度更低的配置（复杂度 = 启用的层/触发/周期/过滤器个数），选择日志写入 `selection_log`。
+
+Task16 adds the independent `false_breakdown_reclaim` strategy. Default shorts
+are enabled and the default direction rule is Dow; Chan remains opt-in and is
+excluded from the default level-method grid. Run
+`.venv/bin/python scripts/run_fbr_study.py` for the small-grid 15m/1h/4h study.
+See [strategy rules](btc_confluence/strategies/README.md),
+[study results](reports/fbr/summary.md) and [Task16 log](logs/task16_result.md).
+Funding coverage limitations are disclosed with the results.

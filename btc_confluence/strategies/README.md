@@ -178,3 +178,33 @@ blogger 时机接受区间下沿、区间突破回踩、spring、retest 任一�
 大周期影线上刺已确认前高或既有区间上沿，随后在期限内收盘跌回，会从确认收盘起禁止指定数量入场周期的做多，diagnostics.vetoes 记录受禁 K 线数。资金费率从 data.funding_path 读取，仅在 calc_time 结算时刻及以后可见，缺文件警告并停用过滤；高费率可阻止做多，连续下降增加分数。diagnostics.funding_blocked 记录被费率拦截的候选。信号 detail 包含触发、费率、veto 状态和区间 ID，no_reentry_zone_id 将目标命中后的追单限制交给回测引擎。
 
 Vegas、斐波那契、筹码（VP）和清算不属于颜驰Bit 本人的方法；它们是本项目独立扩展，不能据此归因于博主。
+
+## False breakdown reclaim (Task16)
+
+`FalseBreakdownReclaimStrategy(cfg)` is independent of required confluence. Pass the
+full config or its `false_breakdown_reclaim` section; `precompute(bars)` and
+`generate_signals(bars, features=...)` consume closed entry-TF OHLCV.
+1d/4h ATR zigzag endpoints (plus 1h for 15m entry) become visible only at their
+confirmation candle close. Both endpoints can act as support/resistance after
+polarity changes. Each endpoint defines a ±0.1% zone. A close must cross below
+the entire zone, then a later close must reclaim above the entire zone within
+12 entry bars. Shorts mirror every inequality. The first reclaim consumes the
+attempt even when a filter rejects it. Levels retain the most recent 64 confirmed
+endpoints; quality is a causal 0–100 prominence/TF proxy (3×ATR = 60 points,
+plus 20 for daily / 10 for 4h), exposed in signal detail, with optional threshold.
+It is not a validated probability or hindsight performance score.
+
+Stops use the breakdown-to-reclaim extreme plus 0.05% buffer. Signals require
+two known target levels in the trade direction; 75% exits at the next level,
+then the runner stop moves to entry and its target is the following level.
+No synthetic R target replaces a missing key level. Signal labels are bar-open
+timestamps, decisions occur at close, execution occurs at the next actual bar
+open. The minimum-stop guard is checked at decision and again after entry
+slippage. Dow is the only optional direction filter; no MACD/KDJ/Vegas/VP or
+funding filter is required. Chan remains available explicitly but is excluded
+from the default study grid.
+
+Run `.venv/bin/python scripts/run_fbr_study.py` for the 18-config grid, independent
+long-only/short-only/both selection, chronological 2/3 IS and 1/3 OOS, and three
+expanding-window walk-forward tests (40–60%, 60–80%, 80–100%). Each mode selects
+its own IS winner. Settings and full configs are saved with the results.

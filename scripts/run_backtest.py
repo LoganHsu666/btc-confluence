@@ -14,12 +14,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from btc_confluence.core import load_config, override, resolve
 from btc_confluence.core.config import ROOT
 from btc_confluence.data_store.store import load_bars, load_oi_metrics
-from btc_confluence.strategies import ConfluenceStrategy
+from btc_confluence.strategies import ConfluenceStrategy, FalseBreakdownReclaimStrategy
 from btc_confluence.backtest import run_backtest
 from btc_confluence.risk import risk_report
 from btc_confluence.experiments import ExperimentRegistry
 
-STRATEGIES = {"confluence": ConfluenceStrategy}
+STRATEGIES = {"confluence": ConfluenceStrategy, "false_breakdown_reclaim": FalseBreakdownReclaimStrategy}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -36,11 +36,20 @@ if __name__ == "__main__":
     start, end = pd.Timestamp(a.start, tz="UTC"), pd.Timestamp(a.end, tz="UTC")
     warm = pd.Timedelta(days=cfg["data"]["warmup_days"]) * (1 if tf in ("1m", "5m") else 4)
     bars = load_bars(cfg, tf, start - warm, end)
+    if a.strategy == 'false_breakdown_reclaim':
+        cfg['false_breakdown_reclaim'].update(entry_tf=tf,
+            level_tfs=['1d', '4h', '1h'] if tf == '15m' else ['1d', '4h'],
+            direction_tf='1d' if tf == '4h' else '4h')
     oi = load_oi_metrics(cfg)
     oi = oi[(oi.index >= start - warm - pd.Timedelta(days=1)) & (oi.index < end)]
     st = STRATEGIES[a.strategy](cfg)
     sig = st.generate_signals(bars, {"oi": oi, "timeframe": tf, "cfg": cfg})
-    res = run_backtest(bars, sig, cfg["risk"], start, end, intrabar_bars=load_bars(cfg, "1m", start, end), bar_timeframe=tf)
+    funding_path = resolve(cfg['data']['funding_path'])
+    funding = pd.read_parquet(funding_path).funding_rate if funding_path.exists() else None
+    if funding is None:
+        print('WARNING: funding data absent; results omit funding', file=sys.stderr)
+    res = run_backtest(bars, sig, cfg["risk"], start, end, intrabar_bars=load_bars(cfg, "1m", start, end),
+                       bar_timeframe=tf, funding_rates=funding)
     m = res.meta["metrics"]
     rr = risk_report(res.trades, res.equity)
     reg = ExperimentRegistry(resolve(cfg["experiments_registry"]["root"]), ROOT)

@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import numpy as np
 import pandas as pd
+from ..core.bars import tf_to_ms
 
 __all__ = ['BacktestResult', 'run_backtest', 'compute_metrics']
 
@@ -33,10 +34,10 @@ class BacktestResult:
 
 TRADE_COLUMNS = ['signal_time', 'entry_time', 'entry', 'exit_time', 'exit', 'side', 'qty',
                  'stop', 'take_profit', 'pnl', 'pnl_pct', 'r_multiple', 'fees', 'exit_reason',
-                 'bars_held', 'confidence', 'layers', 'detail', 'partial_exits']
+                 'bars_held', 'funding', 'confidence', 'layers', 'detail', 'partial_exits']
 
 
-def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars=None, bar_timeframe=None):
+def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars=None, bar_timeframe=None, funding_rates=None):
     if intrabar_bars is not None and bar_timeframe is None:
         raise ValueError('bar_timeframe is required with intrabar_bars')
     cfg = risk_cfg
@@ -51,9 +52,25 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars
     cash, position, records, values = initial, None, [], []
     sigs = signals.to_dict('index')
     consumed_zones = set()
-    for i, (t, bar) in enumerate(window.iterrows()):
+    funding = {} if funding_rates is None else funding_rates.to_dict()
+    step = pd.Timedelta(milliseconds=tf_to_ms(bar_timeframe)) if bar_timeframe else (bars.index.to_series().diff().dropna().min() if len(bars) > 1 else None)
+    if funding and step is not None and any((t-bars.index[0]) % step != pd.Timedelta(0) for t in funding if bars.index[0] <= t <= bars.index[-1]):
+        raise ValueError('funding settlements must align with bar opens; use a finer timeframe')
+    funding_events = sorted((t, rate) for t, rate in funding.items() if len(window) and t >= window.index[0])
+    funding_i = 0
+    first_pos = bars.index.get_loc(window.index[0]) if len(window) else 0
+    for i, bar in enumerate(window.itertuples()):
+        t = bar.Index
+        settled_rate = 0.
+        while funding_i < len(funding_events) and funding_events[funding_i][0] <= t:
+            settled_rate += funding_events[funding_i][1]
+            funding_i += 1
+        if position is not None and settled_rate:
+            cost = position['side']*position['qty']*position['remaining']*float(bar.open)*float(settled_rate)
+            cash -= cost
+            position['funding'] += cost
         # A candidate from the immediately preceding actual bar only.
-        pos = bars.index.get_loc(t)
+        pos = first_pos+i
         previous = bars.index[pos-1] if pos else None
         s = sigs.get(previous) if previous is not None and (start is None or previous >= pd.Timestamp(start)) else None
         if position is None and s is not None and s.get('no_reentry_zone_id') not in consumed_zones:
@@ -61,7 +78,7 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars
             raw = float(bar.open)
             entry = raw * (1 + side*slip)
             stop, tp = float(s['stop']), float(s['take_profit'])
-            if side*(raw-stop) > 0 and side*(tp-raw) > 0 and side*(entry-stop) > 0 and side*(tp-entry) > 0:
+            if cash > 0 and abs(entry-stop)/entry >= float(s.get('min_stop_pct', 0.)) and side*(raw-stop) > 0 and side*(tp-raw) > 0 and side*(entry-stop) > 0 and side*(tp-entry) > 0:
                 qty = cash/(entry*(1+fee))
                 if cfg['sizing'] == 'risk_pct':
                     qty = min(qty, cash*cfg['risk_pct']/abs(entry-stop))
@@ -69,7 +86,7 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars
                     raise ValueError('unknown sizing')
                 position = dict(s, signal_time=previous, entry_time=t, entry=entry, qty=qty,
                                 entry_equity=cash, entry_i=i, entry_fee=qty*entry*fee)
-                position.update(initial_stop=stop, remaining=1., realized=0., exit_fees=0., partial_exits=[],
+                position.update(initial_stop=stop, funding=0., remaining=1., realized=0., exit_fees=0., partial_exits=[],
                                 partial_cfg=s.get('partial_tp', cfg.get('partial_tp', {})),
                                 be_cfg=s.get('breakeven', cfg.get('breakeven', {})))
                 cash -= position['entry_fee']
@@ -92,7 +109,7 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars
                         if sh or th:
                             stop_hit, tp_hit = sh, th
                             if sh:
-                                bar = bar.copy()
+                                bar = pd.Series(bar._asdict())
                                 bar['open'] = minute.open
                             break
             price, reason = None, None
@@ -120,7 +137,7 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars
                     p['partial_exits'].append(dict(time=t, price=exit_price, fraction=fraction, reason=reason))
                     distance = abs(p['entry']-p['initial_stop'])
                     p['stop'] = p['entry']+side*float(bc.get('offset_r', 0.))*distance
-                    p['take_profit'] = p['entry']+side*float(pc.get('runner_r', 4.))*distance
+                    p['take_profit'] = p.get('runner_target', p['entry']+side*float(pc.get('runner_r', 4.))*distance)
                     if p.get('no_reentry_zone_id') is not None:
                         consumed_zones.add(p['no_reentry_zone_id'])
                     # With unknown intrabar ordering, conservatively allow a runner BE
@@ -136,7 +153,7 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars
                         p['remaining'] = 0.
                         exit_price, reason = px, 'stop' if runner_stop else 'end_of_window'
                 if p['remaining'] <= 0:
-                    pnl = p['realized']-p['exit_fees']-p['entry_fee']
+                    pnl = p['realized']-p['exit_fees']-p['entry_fee']-p['funding']
                     record = {k: p.get(k) for k in TRADE_COLUMNS}
                     record.update(stop=p['initial_stop'], exit_time=t, exit=exit_price, pnl=pnl, pnl_pct=pnl/p['entry_equity'],
                                   r_multiple=pnl/(p['qty']*abs(p['entry']-p['initial_stop'])),

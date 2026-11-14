@@ -160,3 +160,62 @@ def test_minute_order_resolves_competing_exits(first, expected):
         minute = minute.drop(idx[0])
     trade = run_backtest(b, s, c, intrabar_bars=minute, bar_timeframe='1h').trades.iloc[0]
     assert trade.exit_reason == expected
+
+
+@pytest.mark.parametrize('side', [1, -1])
+def test_funding_cost_credit_remaining_notional(side):
+    b, s, c = fixture(5)
+    if side == -1:
+        s.loc[:, ['side', 'stop', 'take_profit']] = [-1, 110., 80.]
+    funding = pd.Series([.001, -.0005], index=b.index[[1, 2]])
+    # New position at settlement open does not pay that settlement.
+    t = run_backtest(b, s, c, funding_rates=funding).trades.iloc[0]
+    assert t.funding == pytest.approx(side*t.qty*100*(-.0005))
+    assert t.pnl == pytest.approx(-t.funding)
+    s['partial_tp'] = [{'enabled': True, 'tp1_fraction': .75}]
+    s['runner_target'] = 150. if side == 1 else 50.
+    b.loc[b.index[2], ['open', 'high', 'low', 'close']] = [110, 121, 109, 115] if side == 1 else [90, 91, 79, 85]
+    funding = pd.Series([.001], index=b.index[3:4])
+    t = run_backtest(b, s, c, funding_rates=funding).trades.iloc[0]
+    assert t.funding == pytest.approx(side*t.qty*.25*100*.001)
+
+
+def test_funding_requires_aligned_settlement():
+    b, s, c = fixture()
+    funding = pd.Series([.001], index=[b.index[1]+pd.Timedelta(minutes=1)])
+    with pytest.raises(ValueError, match='align'):
+        run_backtest(b, s, c, funding_rates=funding)
+
+
+@pytest.mark.parametrize('side', [1, -1])
+def test_runner_uses_following_key_level(side):
+    b, s, c = fixture(5)
+    s['partial_tp'] = [{'enabled': True, 'tp1_fraction': .75}]
+    s['runner_target'] = 150.
+    b.loc[b.index[2], ['open', 'high', 'low', 'close']] = [110, 121, 101, 115]
+    b.loc[b.index[3], ['open', 'high', 'low', 'close']] = [130, 151, 125, 140]
+    if side == -1:
+        old = b.copy()
+        b['open'], b['close'] = 200-old.open, 200-old.close
+        b['high'], b['low'] = 200-old.low, 200-old.high
+        s.loc[:, ['side', 'stop', 'take_profit', 'runner_target']] = [-1, 110., 80., 50.]
+    t = run_backtest(b, s, c).trades.iloc[0]
+    assert t.exit == (150 if side == 1 else 50)
+    assert t.pnl == pytest.approx(27.5)
+    assert t.partial_exits[0]['fraction'] == .75
+
+
+def test_missing_bar_funding_is_deferred_once():
+    b, s, c = fixture(6)
+    funding = pd.Series([.001], index=b.index[2:3])
+    b = b.drop(b.index[2])
+    t = run_backtest(b, s, c, funding_rates=funding, bar_timeframe='1h').trades.iloc[0]
+    assert t.funding == pytest.approx(t.qty*100*.001)
+    assert t.pnl == pytest.approx(-t.funding)
+
+
+def test_minimum_stop_guard_rechecked_at_fill():
+    b, s, c = fixture()
+    s['min_stop_pct'] = .05
+    b.loc[b.index[1], 'open'] = 91.
+    assert run_backtest(b, s, c).trades.empty

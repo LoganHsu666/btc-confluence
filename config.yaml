@@ -113,10 +113,10 @@ confluence:
 
 # ---------------------------- 信号 ----------------------------
 signals:
-  direction_rule: div_or_ema576  # div_or_ema576 | div_or_dif_pos | div_only
+  direction_rule: dow            # 默认仅道氏方向；旧指标规则保留可显式配置
   kdj_window_bars: 6             # 触及共振区后 X 根内出现超卖金叉；对比 0/6/12
   enable_long: true
-  enable_short: false            # 做空镜像实现，默认关闭
+  enable_short: true             # 做空镜像默认启用
 
 # ---------------------------- 出场与风控 ----------------------------
 risk:
@@ -157,7 +157,7 @@ experiments:
   divergence_validity_bars: [24, 48, 96]
   kdj_window_bars: [0, 6, 12]
   min_core_hits: [2, 3]
-  direction_rule: [div_or_ema576, div_or_dif_pos, div_only]
+  direction_rule: [dow]
   long_tf: [1h, 4h, both]
   take_profit: [{take_profit: r_multiple, tp_r: 2.0}, {take_profit: r_multiple, tp_r: 1.5}, {take_profit: next_zone}]
   sizing: [risk_pct, full]
@@ -196,8 +196,8 @@ mtf:
   floor_pivot_tf: 1d             # 口径 B 仍按前一 UTC 日
   swing_n: {1M: 3, 1w: 3, 1d: 3, 4h: 3, 1h: 3} # 各周期摆动点左右 N 根（旧键；pivots.fractal_n 优先）
   vp_lookback_bars: {1M: 24, 1w: 52, 1d: 60, 4h: 120, 1h: 200}  # 各周期 Volume Profile 回看根数
-  direction_tf: 4h               # 方向层主周期（MACD 背离 + Vegas/EMA）
-  direction_rule: div_or_vegas   # div_or_vegas（4h 底背离有效期内 或 4h 收盘在 4h EMA144/169 通道上方）| div_or_dif_pos | div_only
+  direction_tf: 4h               # 方向层主周期（默认道氏结构）
+  direction_rule: dow            # 默认仅道氏结构；旧指标规则保留可显式配置
   divergence_validity_bars: 6    # 方向周期根数（4h×6=24 小时）；对比 3/6/12
   arbitration_tfs: [1d]          # 仲裁周期：这些周期 Vegas 通道看空时禁止做多；对比 [1d,4h] / [1d,4h,1h]（1h 为次要）
   kdj_window_bars: 2             # 入场周期根数：触及共振区后 X 根内出现 KDJ 超卖金叉；对比 0/2/4
@@ -229,7 +229,7 @@ experiments_mtf:
   divergence_validity_bars: [6, 12]   # 预算：网格缩小
   kdj_window_bars: [0, 4]
   min_core_hits: [2, 3]
-  direction_rule: [div_or_vegas, div_or_dif_pos]
+  direction_rule: [dow]
   arbitration_tfs: [[1d], [1d, 4h], [1d, 4h, 1h]]
   timing_modes: [kdj, spring, retest, kdj_or_patterns, kdj_or_small]
   take_profit: [{take_profit: r_multiple, tp_r: 2.0}, {take_profit: r_multiple, tp_r: 1.5}, {take_profit: next_zone}]
@@ -351,8 +351,6 @@ level_validation_grid:           # 关键价位准确度：在 IS 上比较各�
     - {name: zigzag_pct4, pivots.method: zigzag, pivots.zigzag.threshold_type: pct, pivots.zigzag.pct: 0.04, ranges.enabled: false}
     - {name: zigzag_pct8, pivots.method: zigzag, pivots.zigzag.threshold_type: pct, pivots.zigzag.pct: 0.08, ranges.enabled: false}
     - {name: fractal_mid+ranges, pivots.method: fractal, pivots.fractal_n: {1M: 3, 1w: 5, 1d: 5, 4h: 5, 1h: 5, 15m: 24, 5m: 48}, ranges.enabled: true}
-    - {name: chan_bi, pivots.method: chan_bi, ranges.enabled: false}
-    - {name: chan_bi+ranges, pivots.method: chan_bi, ranges.enabled: true}
     - {name: dow, pivots.method: dow, ranges.enabled: false}
     - {name: zigzag_atr3+ranges, pivots.method: zigzag, pivots.zigzag.threshold_type: atr, pivots.zigzag.atr_mult: 3.0, ranges.enabled: true}
   selection_metric: hold_rate_minus_random   # IS 上“守住率 − 随机价位守住率”最高者
@@ -429,3 +427,25 @@ overfit:
     include_presets: true
     min_train_trades: 10
   report_flags: true             # 报告中每个数字标注：IS（乐观）/ 选择后 OOS（诚实）/ 前推 OOS（诚实）
+
+# Task16 independent core strategy.
+false_breakdown_reclaim:
+  entry_tf: 15m
+  level_tfs: [1d, 4h, 1h]
+  direction_tf: 4h
+  direction_filter: false
+  atr_n: 14
+  swing_atr_mult: 3.0
+  zone_half_width_pct: 0.001
+  stop_buffer_pct: 0.0005
+  min_stop_pct: 0.0
+  min_quality: 0.0
+  max_levels: 64
+  reclaim_bars: 12
+  tp1_fraction: 0.75
+  study:
+    entry_tfs: [15m, 1h, 4h]
+    direction_filter: [false, true]
+    min_stop_pct: [0.0, 0.005, 0.008]
+    min_is_trades: 30
+    simplicity_tolerance: 0.02
