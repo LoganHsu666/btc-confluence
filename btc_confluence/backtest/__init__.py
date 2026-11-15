@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from ..core.bars import tf_to_ms
+from .execution import fill_price, stop_target
 
 __all__ = ['BacktestResult', 'run_backtest', 'compute_metrics']
 
@@ -76,7 +77,7 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars
         if position is None and s is not None and s.get('no_reentry_zone_id') not in consumed_zones:
             side = int(s['side'])
             raw = float(bar.open)
-            entry = raw * (1 + side*slip)
+            entry = fill_price(raw, side, slip, entering=True)
             stop, tp = float(s['stop']), float(s['take_profit'])
             if cash > 0 and abs(entry-stop)/entry >= float(s.get('min_stop_pct', 0.)) and side*(raw-stop) > 0 and side*(tp-raw) > 0 and side*(entry-stop) > 0 and side*(tp-entry) > 0:
                 qty = cash/(entry*(1+fee))
@@ -114,14 +115,13 @@ def run_backtest(bars, signals, risk_cfg, start=None, end=None, *, intrabar_bars
                             break
             price, reason = None, None
             if stop_hit:
-                price = min(bar.open, stop) if side == 1 else max(bar.open, stop)
-                reason = 'stop'
+                price, reason = stop_target(bar, stop, tp, side)
             elif tp_hit:
                 price, reason = tp, 'take_profit'
             elif i == len(window)-1:
                 price, reason = bar.close, 'end_of_window'
             if price is not None:
-                exit_price = float(price)*(1-side*slip)
+                exit_price = fill_price(price, side, slip)
                 pc, bc = p['partial_cfg'], p['be_cfg']
                 partial = reason == 'take_profit' and pc.get('enabled', False) and not p['partial_exits']
                 fraction = float(pc.get('tp1_fraction', .75)) if partial else p['remaining']
