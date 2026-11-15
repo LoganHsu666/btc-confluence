@@ -23,7 +23,7 @@ Vegas触碰按一根4h与带相交且收回上沿计一次，120根内慢带至�
 1m内原止损优先，跳空穿止损按开盘；TP1后同分钟触及保本先退出剩余，不假定先到TP2。无冲突时同分钟可依次成交多个目标。最后可用分钟标记平仓，最迟2021-10-31 00:00 UTC（末端不含）。资金费使用本地覆盖，不足不补抓；缺分钟期间的结算沿用旧引擎顺延到下一可见开盘价扣除。最大回撤按分钟收盘盯市，未额外计浮仓未来平仓费用。'''
 
 
-def random_baseline(hourly,contexts,minutes,funding,count,seeds=200):
+def random_baseline(hourly,contexts,minutes,funding,count,seeds=200, *, start=START, end=END):
     """Uniform hourly time control, structural exits computed at each sampled time.
 
     No random reclaim exists: explicitly use preceding six closed hourly lows
@@ -34,7 +34,7 @@ def random_baseline(hourly,contexts,minutes,funding,count,seeds=200):
     for i,r in enumerate(hourly.itertuples()):
         t=r.Index+pd.Timedelta(hours=1)
         while j<len(contexts) and contexts[j]['time']<=t:ctx=contexts[j];j+=1
-        if ctx is None or not START<=t<END:continue
+        if ctx is None or not start<=t<end:continue
         targets=target_prices(r.close,ctx);stop=float(lows.iloc[i])*.999
         if targets and stop<r.close:
             pool.append(dict(type='random',signal_time=r.Index,entry_time=t,stop=stop,targets=targets,context=ctx))
@@ -73,7 +73,9 @@ def random_baseline(hourly,contexts,minutes,funding,count,seeds=200):
 
 
 def report(out,path):
-    text=['# MTF LONG v1：2021年9月单月试验','',
+    start=pd.Timestamp(out['window']['start'])
+    method=out['methodology']
+    text=[f'# MTF LONG v1：{start.year}年{start.month}月单月试验','',
           '**一个月只是 pilot，不构成策略有效或可交易的证据；现货价格代理永续，不是永续价格回测。没有调参。**','',
           'R是原成交价至止损承担的风险；毛R不含成本，净R扣双边手续费、滑点及可用资金费。胜率按净盈利。1000 USDT起，单仓，每笔价格风险为当时权益1%。时间均UTC。','',
           '| 运行 | N | 净胜率 | 毛均R | 净均R | 收益% | 最大回撤% |','|---|---:|---:|---:|---:|---:|---:|']
@@ -92,44 +94,65 @@ def report(out,path):
         for key,v in base['stats'].items():
             if v:text.append(f"- {key}：均值 {v['mean']:.5f}；5–95% [{v['p05']:.5f}, {v['p95']:.5f}]（收益/回撤为比例）。")
         text+=['',base['methodology'],'']
-    text+=['## 数据和口径','',out['data_note'],'',METHOD,'','拒绝计数（按依次执行的首个拒绝原因统计，不可当独立贡献）：','',json.dumps(_clean({n:r['rejections'] for n,r in out['runs'].items()}),ensure_ascii=False),'',
+    text+=['## 数据和口径','',out['data_note'],'',method,'','拒绝计数（按依次执行的首个拒绝原因统计，不可当独立贡献）：','',json.dumps(_clean({n:r['rejections'] for n,r in out['runs'].items()}),ensure_ascii=False),'',
            '## 如何看图','', '[离线查看器](trade_viewer/index.html)：默认1h，支持15m/4h/1d；整月可在4h/1h检查趋势线。所有消融交易供检查，主结果始终为all。整月区间与指标按发布时间逐段显示；分笔水平线是信号时已知快照。','',
            '同一月份、很少交易、重复观察历史和多项消融都会放大偶然性。随机5–95%是种子结果分布，不是优势的置信区间。本次不选择赢家，不推断稳定盈利。']
     path.write_text('\n'.join(text)+'\n')
 
 
+def parse_args(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--output','--out',type=Path,default=ROOT/'reports/mtf_long_v1')
+    p.add_argument('--start',default=START,help='Inclusive UTC entry-window start')
+    p.add_argument('--end',default=END,help='Exclusive UTC entry-window end; holding cap is 30 days later')
+    args=p.parse_args(argv)
+    try:
+        args.start=pd.Timestamp(args.start)
+        args.end=pd.Timestamp(args.end)
+        args.start=args.start.tz_localize('UTC') if args.start.tzinfo is None else args.start.tz_convert('UTC')
+        args.end=args.end.tz_localize('UTC') if args.end.tzinfo is None else args.end.tz_convert('UTC')
+        if pd.isna(args.start) or pd.isna(args.end) or args.start>=args.end:
+            raise ValueError('start must precede end')
+    except (ValueError,TypeError) as exc:
+        p.error(str(exc))
+    args.cap=args.end+pd.Timedelta(days=30)
+    return args
+
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'reports/mtf_long_v1');args=p.parse_args()
+    args=parse_args()
+    start,end,cap=args.start,args.end,args.cap
+    method=METHOD.replace('2021-10-31 00:00 UTC',cap.strftime('%Y-%m-%d %H:%M UTC'))
     began=time.monotonic();cfg=load_config()
     raw=pd.read_parquet(resolve(cfg['data']['raw_path']),columns=['open','high','low','close','volume'])
-    raw=raw.loc[raw.index<CAP]
+    raw=raw.loc[raw.index<cap]
     print('loaded history',len(raw),raw.index.min(),raw.index.max(),flush=True)
     hourly,b4,contexts,lines=build_context(raw)
     print('contexts',len(contexts),flush=True)
-    minutes=raw.loc[raw.index>=START]
+    minutes=raw.loc[raw.index>=start]
     funding=pd.read_parquet(resolve(cfg['data']['funding_path'])).funding_rate.sort_index()
-    f=funding.loc[(funding.index>=START)&(funding.index<CAP)]
-    missing=pd.date_range(START,CAP,freq='min',inclusive='left').difference(minutes.index)
-    expected=pd.date_range(START,CAP,freq='8h',inclusive='left')
-    month_context=[c for c in contexts if START<c['time']<=END]
-    out=dict(htf_diagnostics=dict(bars=len(month_context),bullish=sum(c['bullish'] for c in month_context),one_way=sum(c['one_way'] for c in month_context),secondary_test=sum(c['secondary_test'] for c in month_context)),window=dict(start=START,end=END,cap=CAP,seed=20261114),risk=RISK,components=asdict(Components()),
+    f=funding.loc[(funding.index>=start)&(funding.index<cap)]
+    missing=pd.date_range(start,cap,freq='min',inclusive='left').difference(minutes.index)
+    expected=pd.date_range(start,cap,freq='8h',inclusive='left')
+    month_context=[c for c in contexts if start<c['time']<=end]
+    out=dict(htf_diagnostics=dict(bars=len(month_context),bullish=sum(c['bullish'] for c in month_context),one_way=sum(c['one_way'] for c in month_context),secondary_test=sum(c['secondary_test'] for c in month_context)),window=dict(start=start,end=end,cap=cap,seed=20261114),risk=RISK,components=asdict(Components()),
              history_start=raw.index.min(),history_end=raw.index.max()+pd.Timedelta(minutes=1),
              data_note=f'本地现货价格代理永续。窗前历史自{raw.index.min()}全部使用；资金费结算覆盖{len(expected.intersection(f.index))}/{len(expected)}，缺失按0，缺失不表示免费。没有API/下载/订单。窗口至退出封顶共缺{len(missing)}分钟'+(f'（{missing[0]}至{missing[-1]}）' if len(missing) else '')+'；不填充，缺失触价不可知，退出按下一可见分钟处理；高周期不完整则剔除。',
-             methodology=METHOD,runs={},baselines={})
+             methodology=method,runs={},baselines={})
     variants={'all':Components(),'drop_1':replace(Components(),trend=False),'drop_6':replace(Components(),volume=False),
               'drop_7':replace(Components(),skips=False),'drop_10':replace(Components(),rr=False)}
     for name,c in variants.items():
-        candidates,rejections=generate_candidates(hourly,contexts,START,END,c)
+        candidates,rejections=generate_candidates(hourly,contexts,start,end,c)
         result,curve=run_portfolio(minutes,candidates,f,target_factory=target_prices)
         result.update(candidate_count=len(candidates),rejections=rejections,components=asdict(c))
         out['runs'][name]=result
         print(name,'candidates',len(candidates),'trades',len(result['trades']),result['metrics'],flush=True)
     counts={len(r['trades']) for r in out['runs'].values()}
     if not out['runs']['all']['trades']:counts.add(len(out['runs']['drop_10']['trades']))
-    for n in sorted(counts):out['baselines'][f'N={n}']=random_baseline(hourly,contexts,minutes,f,n)
+    for n in sorted(counts):out['baselines'][f'N={n}']=random_baseline(hourly,contexts,minutes,f,n,start=start,end=end)
     args.output.mkdir(parents=True,exist_ok=True)
     frames={'1h':hourly,'4h':b4,**{tf:resample_closed(raw,tf,60000,False) for tf in ('15m','1d')}}
-    out['viewer_bytes']=build_viewer(frames,contexts,lines,out['runs'],args.output/'trade_viewer/index.html',START,END)
+    out['viewer_bytes']=build_viewer(frames,contexts,lines,out['runs'],args.output/'trade_viewer/index.html',start,end)
     out['runtime_seconds']=time.monotonic()-began
     (args.output/'results.json').write_text(json.dumps(_clean(out),ensure_ascii=False,indent=2,allow_nan=False)+'\n')
     report(out,args.output/'summary.md')

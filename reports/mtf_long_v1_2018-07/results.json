@@ -1,0 +1,5122 @@
+{
+  "htf_diagnostics": {
+    "bars": 184,
+    "bullish": 73,
+    "one_way": 0,
+    "secondary_test": 72
+  },
+  "window": {
+    "start": "2018-07-01T00:00:00+00:00",
+    "end": "2018-08-01T00:00:00+00:00",
+    "cap": "2018-08-31T00:00:00+00:00",
+    "seed": 20261114
+  },
+  "risk": {
+    "initial_capital": 1000.0,
+    "risk_pct": 0.01,
+    "fee_rate": 0.001,
+    "slippage_rate": 0.0005
+  },
+  "components": {
+    "trend": true,
+    "levels": true,
+    "vegas": true,
+    "proximity": true,
+    "entry_a": true,
+    "entry_b": true,
+    "volume": true,
+    "skips": true,
+    "stop": true,
+    "targets": true,
+    "rr": true
+  },
+  "history_start": "2017-08-17T04:00:00+00:00",
+  "history_end": "2018-08-31T00:00:00+00:00",
+  "data_note": "本地现货价格代理永续。窗前历史自2017-08-17 04:00:00+00:00全部使用；资金费结算覆盖0/183，缺失按0，缺失不表示免费。没有API/下载/订单。窗口至退出封顶共缺457分钟（2018-07-04 00:23:00+00:00至2018-07-04 07:59:00+00:00）；不填充，缺失触价不可知，退出按下一可见分钟处理；高周期不完整则剔除。",
+  "methodology": "现货1m代理BTCUSDT永续，未下载任何数据。用全部可用窗前历史；完整1m重采样，缺根周期剔除。v2沿用1d/4h 3ATR端点、合并和至少2次守住，无寿命/上限；交易包络为中心±0.3%，以4h收盘穿包络翻转角色；测试计数仍按v2原端点区间。下降线只连最新连续下降高点对，遇非下降高点撤销；收盘上破后须依次确认更高高点及高于突破前低点的回调低点，才开启框架；收盘破最新确认低点关闭。连续三个向下依次破掉的支撑、期间无任何阻力收回，视为单向下跌；任一收回重置。自然反弹定义为低点确认后收盘离开2%，二次测试须在反弹后的后续4h根，且低点±2%内且最低不破原低点、收盘守住；新确认低点重置。快速下跌按6根4h收盘收益，触发本根及后3根禁入。\nVegas触碰按一根4h与带相交且收回上沿计一次，120根内慢带至少两次确认；B两种带均须慢带确认。B突破取最近30根内原阻力收盘翻为支撑的事件，回踩期出现4h收盘低于带下沿即撤销。A允许同根影线跌破并收回；六根含其后第6根，区间冻结于初次跌破，未收回不重复触发。跌破量取首次跌破1h量，历史均量只取此前v2确认守住的支撑访问中最低接触1h量，缺失不补零；作为特征而非筛选。TP按最新确认高→低腿的反弹回撤，低于信号价或不递增的目标替换为下一阻力包络下沿；不足3目标不交易。信号收盘计算计划RR供观察；真正的RR过滤在下一开盘已可见时、按含入场滑点的实际成交价和当时已知4h快照重算目标并执行（不足2不成交），没有提前读取下一开盘。追高过滤使用信号收盘价。A/B同根优先A，单仓，持仓期间信号丢弃。风险为成交价到原止损的1%权益，不含成本，永续不设1倍名义上限，报告隐含杠杆；无清算模型。毛R为同一路径去除费用/资金费/双边滑点的盈亏除以原实际风险；净R全扣。价格保本不等于净收益保本。\n1m内原止损优先，跳空穿止损按开盘；TP1后同分钟触及保本先退出剩余，不假定先到TP2。无冲突时同分钟可依次成交多个目标。最后可用分钟标记平仓，最迟2018-08-31 00:00 UTC（末端不含）。资金费使用本地覆盖，不足不补抓；缺分钟期间的结算沿用旧引擎顺延到下一可见开盘价扣除。最大回撤按分钟收盘盯市，未额外计浮仓未来平仓费用。",
+  "runs": {
+    "all": {
+      "trades": [],
+      "metrics": {
+        "trades": 0,
+        "win_rate": 0.0,
+        "payoff_ratio": null,
+        "profit_factor": null,
+        "total_return": 0.0,
+        "max_drawdown": 0.0,
+        "total_r": 0.0,
+        "avg_r": 0.0,
+        "expectancy": 0.0,
+        "monthly_returns": [
+          {
+            "month": "2018-07",
+            "return": 0.0
+          },
+          {
+            "month": "2018-08",
+            "return": 0.0
+          }
+        ],
+        "pct_positive_months": 0.0,
+        "monthly_return_std": 0.0,
+        "gross_avg_r": 0.0
+      },
+      "candidate_count": 1,
+      "rejections": {
+        "skips": 2,
+        "trend": 14
+      },
+      "components": {
+        "trend": true,
+        "levels": true,
+        "vegas": true,
+        "proximity": true,
+        "entry_a": true,
+        "entry_b": true,
+        "volume": true,
+        "skips": true,
+        "stop": true,
+        "targets": true,
+        "rr": true
+      }
+    },
+    "drop_1": {
+      "trades": [],
+      "metrics": {
+        "trades": 0,
+        "win_rate": 0.0,
+        "payoff_ratio": null,
+        "profit_factor": null,
+        "total_return": 0.0,
+        "max_drawdown": 0.0,
+        "total_r": 0.0,
+        "avg_r": 0.0,
+        "expectancy": 0.0,
+        "monthly_returns": [
+          {
+            "month": "2018-07",
+            "return": 0.0
+          },
+          {
+            "month": "2018-08",
+            "return": 0.0
+          }
+        ],
+        "pct_positive_months": 0.0,
+        "monthly_return_std": 0.0,
+        "gross_avg_r": 0.0
+      },
+      "candidate_count": 4,
+      "rejections": {
+        "skips": 12,
+        "proximity": 1
+      },
+      "components": {
+        "trend": false,
+        "levels": true,
+        "vegas": true,
+        "proximity": true,
+        "entry_a": true,
+        "entry_b": true,
+        "volume": true,
+        "skips": true,
+        "stop": true,
+        "targets": true,
+        "rr": true
+      }
+    },
+    "drop_6": {
+      "trades": [],
+      "metrics": {
+        "trades": 0,
+        "win_rate": 0.0,
+        "payoff_ratio": null,
+        "profit_factor": null,
+        "total_return": 0.0,
+        "max_drawdown": 0.0,
+        "total_r": 0.0,
+        "avg_r": 0.0,
+        "expectancy": 0.0,
+        "monthly_returns": [
+          {
+            "month": "2018-07",
+            "return": 0.0
+          },
+          {
+            "month": "2018-08",
+            "return": 0.0
+          }
+        ],
+        "pct_positive_months": 0.0,
+        "monthly_return_std": 0.0,
+        "gross_avg_r": 0.0
+      },
+      "candidate_count": 1,
+      "rejections": {
+        "skips": 2,
+        "trend": 14
+      },
+      "components": {
+        "trend": true,
+        "levels": true,
+        "vegas": true,
+        "proximity": true,
+        "entry_a": true,
+        "entry_b": true,
+        "volume": false,
+        "skips": true,
+        "stop": true,
+        "targets": true,
+        "rr": true
+      }
+    },
+    "drop_7": {
+      "trades": [
+        {
+          "type": "A",
+          "low": 6632.0,
+          "zone": {
+            "id": 17,
+            "lo": 6635.5335,
+            "hi": 6675.4664999999995,
+            "price": 6655.5,
+            "role": 1,
+            "score": 8,
+            "fib_bonus": false,
+            "visits": [
+              {
+                "confirmed": "2017-11-09T00:00:00+00:00",
+                "touch_time": "2017-11-08T18:00:00+00:00",
+                "volume": 463.870762
+              },
+              {
+                "confirmed": "2018-03-30T12:00:00+00:00",
+                "touch_time": "2018-03-30T04:00:00+00:00",
+                "volume": 3163.44798
+              },
+              {
+                "confirmed": "2018-03-31T12:00:00+00:00",
+                "touch_time": "2018-03-30T16:00:00+00:00",
+                "volume": 4560.944690000001
+              },
+              {
+                "confirmed": "2018-04-11T16:00:00+00:00",
+                "touch_time": "2018-04-10T08:00:00+00:00",
+                "volume": 1040.156479
+              },
+              {
+                "confirmed": "2018-06-12T00:00:00+00:00",
+                "touch_time": "2018-06-11T07:00:00+00:00",
+                "volume": 1871.852058
+              }
+            ],
+            "climax": false
+          },
+          "break_time": "2018-07-04T16:00:00+00:00",
+          "volume_ratio": 0.7573621514390122,
+          "low_volume_break": false,
+          "signal_time": "2018-07-04T19:00:00+00:00",
+          "decision_time": "2018-07-04T20:00:00+00:00",
+          "entry_time": "2018-07-04T20:00:00+00:00",
+          "ref_price": 6683.07,
+          "stop": 6625.368,
+          "targets": [
+            6880.297,
+            7307.013,
+            7532.459625
+          ],
+          "planned_rr": 3.4180271047797683,
+          "context": {
+            "time": "2018-07-04T20:00:00+00:00",
+            "pos": 1906,
+            "zones": [
+              {
+                "id": 2,
+                "lo": 3592.191,
+                "hi": 3613.8089999999997,
+                "price": 3603.0,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-09-23T12:00:00+00:00",
+                    "touch_time": "2017-09-23T04:00:00+00:00",
+                    "volume": 44.712046
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 3,
+                "lo": 4774.22423,
+                "hi": 4802.95577,
+                "price": 4788.59,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-10-10T20:00:00+00:00",
+                    "touch_time": "2017-10-10T12:00:00+00:00",
+                    "volume": 21.105366999999998
+                  },
+                  {
+                    "confirmed": "2017-10-12T08:00:00+00:00",
+                    "touch_time": "2017-10-11T13:00:00+00:00",
+                    "volume": 11.969876
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 4,
+                "lo": 3789.597,
+                "hi": 3812.403,
+                "price": 3801.0,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-09-18T16:00:00+00:00",
+                    "touch_time": "2017-09-18T05:00:00+00:00",
+                    "volume": 49.169807999999996
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 7,
+                "lo": 4104.2502,
+                "hi": 4128.9498,
+                "price": 4116.6,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-09-30T08:00:00+00:00",
+                    "touch_time": "2017-09-29T19:00:00+00:00",
+                    "volume": 30.874703999999998
+                  },
+                  {
+                    "confirmed": "2017-10-05T12:00:00+00:00",
+                    "touch_time": "2017-10-05T06:00:00+00:00",
+                    "volume": 59.675602
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 11,
+                "lo": 4547.94511,
+                "hi": 4575.31489,
+                "price": 4561.63,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-10-09T04:00:00+00:00",
+                    "touch_time": "2017-10-08T18:00:00+00:00",
+                    "volume": 38.47641099999999
+                  },
+                  {
+                    "confirmed": "2017-10-09T16:00:00+00:00",
+                    "touch_time": "2017-10-09T06:00:00+00:00",
+                    "volume": 17.749694
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 12,
+                "lo": 5943.271535000001,
+                "hi": 5979.038465,
+                "price": 5961.155000000001,
+                "role": 1,
+                "score": 5,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-10-30T00:00:00+00:00",
+                    "touch_time": "2017-10-29T16:00:00+00:00",
+                    "volume": 85.343508
+                  },
+                  {
+                    "confirmed": "2017-11-12T12:00:00+00:00",
+                    "touch_time": "2017-11-12T07:00:00+00:00",
+                    "volume": 590.818156
+                  },
+                  {
+                    "confirmed": "2018-06-24T00:00:00+00:00",
+                    "touch_time": "2018-06-22T21:00:00+00:00",
+                    "volume": 4171.934643
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 14,
+                "lo": 6126.40548,
+                "hi": 6163.274519999999,
+                "price": 6144.84,
+                "role": 1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-11-13T16:00:00+00:00",
+                    "touch_time": "2017-11-13T08:00:00+00:00",
+                    "volume": 51.580462
+                  },
+                  {
+                    "confirmed": "2018-06-14T04:00:00+00:00",
+                    "touch_time": "2018-06-13T16:00:00+00:00",
+                    "volume": 6504.926181000001
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 16,
+                "lo": 7307.013,
+                "hi": 7350.986999999999,
+                "price": 7329.0,
+                "role": -1,
+                "score": 9,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-11-05T12:00:00+00:00",
+                    "touch_time": "2017-11-05T00:00:00+00:00",
+                    "volume": 37.052893999999995
+                  },
+                  {
+                    "confirmed": "2018-05-24T16:00:00+00:00",
+                    "touch_time": "2018-05-24T09:00:00+00:00",
+                    "volume": 3917.4193339999997
+                  },
+                  {
+                    "confirmed": "2018-05-26T08:00:00+00:00",
+                    "touch_time": "2018-05-25T11:00:00+00:00",
+                    "volume": 1627.625047
+                  },
+                  {
+                    "confirmed": "2018-05-31T08:00:00+00:00",
+                    "touch_time": "2018-05-30T16:00:00+00:00",
+                    "volume": 1879.5855250000002
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 17,
+                "lo": 6635.5335,
+                "hi": 6675.4664999999995,
+                "price": 6655.5,
+                "role": 1,
+                "score": 8,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-11-09T00:00:00+00:00",
+                    "touch_time": "2017-11-08T18:00:00+00:00",
+                    "volume": 463.870762
+                  },
+                  {
+                    "confirmed": "2018-03-30T12:00:00+00:00",
+                    "touch_time": "2018-03-30T04:00:00+00:00",
+                    "volume": 3163.44798
+                  },
+                  {
+                    "confirmed": "2018-03-31T12:00:00+00:00",
+                    "touch_time": "2018-03-30T16:00:00+00:00",
+                    "volume": 4560.944690000001
+                  },
+                  {
+                    "confirmed": "2018-04-11T16:00:00+00:00",
+                    "touch_time": "2018-04-10T08:00:00+00:00",
+                    "volume": 1040.156479
+                  },
+                  {
+                    "confirmed": "2018-06-12T00:00:00+00:00",
+                    "touch_time": "2018-06-11T07:00:00+00:00",
+                    "volume": 1871.852058
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 18,
+                "lo": 7532.459625,
+                "hi": 7577.790375,
+                "price": 7555.125,
+                "role": -1,
+                "score": 8,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-02-09T16:00:00+00:00",
+                    "touch_time": "2018-02-07T23:00:00+00:00",
+                    "volume": 4304.277752
+                  },
+                  {
+                    "confirmed": "2018-04-13T00:00:00+00:00",
+                    "touch_time": "2018-04-12T16:00:00+00:00",
+                    "volume": 2314.600659
+                  },
+                  {
+                    "confirmed": "2018-06-07T04:00:00+00:00",
+                    "touch_time": "2018-06-06T16:00:00+00:00",
+                    "volume": 2420.8338200000003
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 19,
+                "lo": 6880.297,
+                "hi": 6921.7029999999995,
+                "price": 6901.0,
+                "role": -1,
+                "score": 7,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-11-09T00:00:00+00:00",
+                    "touch_time": "2017-11-08T18:00:00+00:00",
+                    "volume": 463.870762
+                  },
+                  {
+                    "confirmed": "2018-02-07T00:00:00+00:00",
+                    "touch_time": "2018-02-06T17:00:00+00:00",
+                    "volume": 3521.382082000001
+                  },
+                  {
+                    "confirmed": "2018-04-03T04:00:00+00:00",
+                    "touch_time": "2018-04-02T05:00:00+00:00",
+                    "volume": 956.258084
+                  },
+                  {
+                    "confirmed": "2018-04-08T12:00:00+00:00",
+                    "touch_time": "2018-04-08T06:00:00+00:00",
+                    "volume": 698.245543
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 20,
+                "lo": 7752.517464999999,
+                "hi": 7799.172534999999,
+                "price": 7775.844999999999,
+                "role": -1,
+                "score": 8,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-02-11T16:00:00+00:00",
+                    "touch_time": "2018-02-11T08:00:00+00:00",
+                    "volume": 2754.515163
+                  },
+                  {
+                    "confirmed": "2018-03-15T12:00:00+00:00",
+                    "touch_time": "2018-03-15T06:00:00+00:00",
+                    "volume": 3202.850368
+                  },
+                  {
+                    "confirmed": "2018-03-27T16:00:00+00:00",
+                    "touch_time": "2018-03-27T04:00:00+00:00",
+                    "volume": 2133.4709350000003
+                  },
+                  {
+                    "confirmed": "2018-04-13T08:00:00+00:00",
+                    "touch_time": "2018-04-13T01:00:00+00:00",
+                    "volume": 1828.4800390000003
+                  },
+                  {
+                    "confirmed": "2018-04-14T04:00:00+00:00",
+                    "touch_time": "2018-04-13T22:00:00+00:00",
+                    "volume": 3082.77873
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 21,
+                "lo": 11302.989,
+                "hi": 11371.010999999999,
+                "price": 11337.0,
+                "role": -1,
+                "score": 7,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-12-22T20:00:00+00:00",
+                    "touch_time": "2017-12-22T14:00:00+00:00",
+                    "volume": 3638.494611
+                  },
+                  {
+                    "confirmed": "2018-01-28T08:00:00+00:00",
+                    "touch_time": "2018-01-27T16:00:00+00:00",
+                    "volume": 1372.2142029999998
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 22,
+                "lo": 8399.2265,
+                "hi": 8449.7735,
+                "price": 8424.5,
+                "role": -1,
+                "score": 12,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-02-14T12:00:00+00:00",
+                    "touch_time": "2018-02-13T22:00:00+00:00",
+                    "volume": 1327.4834359999998
+                  },
+                  {
+                    "confirmed": "2018-03-10T00:00:00+00:00",
+                    "touch_time": "2018-03-09T06:00:00+00:00",
+                    "volume": 5433.372872
+                  },
+                  {
+                    "confirmed": "2018-03-11T12:00:00+00:00",
+                    "touch_time": "2018-03-11T00:00:00+00:00",
+                    "volume": 3209.9577639999998
+                  },
+                  {
+                    "confirmed": "2018-03-20T20:00:00+00:00",
+                    "touch_time": "2018-03-19T17:00:00+00:00",
+                    "volume": 4347.195859
+                  },
+                  {
+                    "confirmed": "2018-03-24T00:00:00+00:00",
+                    "touch_time": "2018-03-23T13:00:00+00:00",
+                    "volume": 1755.4256090000003
+                  },
+                  {
+                    "confirmed": "2018-05-14T16:00:00+00:00",
+                    "touch_time": "2018-05-14T05:00:00+00:00",
+                    "volume": 1565.475451
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 23,
+                "lo": 10897.7085,
+                "hi": 10963.2915,
+                "price": 10930.5,
+                "role": -1,
+                "score": 12,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-12-04T08:00:00+00:00",
+                    "touch_time": "2017-12-03T22:00:00+00:00",
+                    "volume": 469.62466799999993
+                  },
+                  {
+                    "confirmed": "2017-12-05T00:00:00+00:00",
+                    "touch_time": "2017-12-04T13:00:00+00:00",
+                    "volume": 172.394685
+                  },
+                  {
+                    "confirmed": "2018-01-16T16:00:00+00:00",
+                    "touch_time": "2018-01-16T09:00:00+00:00",
+                    "volume": 4754.971815
+                  },
+                  {
+                    "confirmed": "2018-01-20T08:00:00+00:00",
+                    "touch_time": "2018-01-19T08:00:00+00:00",
+                    "volume": 2312.3417030000005
+                  },
+                  {
+                    "confirmed": "2018-01-25T04:00:00+00:00",
+                    "touch_time": "2018-01-24T17:00:00+00:00",
+                    "volume": 874.7921230000002
+                  },
+                  {
+                    "confirmed": "2018-01-28T04:00:00+00:00",
+                    "touch_time": "2018-01-26T22:00:00+00:00",
+                    "volume": 457.19206700000007
+                  },
+                  {
+                    "confirmed": "2018-02-20T04:00:00+00:00",
+                    "touch_time": "2018-02-19T17:00:00+00:00",
+                    "volume": 2443.0619559999996
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 24,
+                "lo": 8890.991764999999,
+                "hi": 8944.498234999997,
+                "price": 8917.744999999999,
+                "role": -1,
+                "score": 8,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-04-28T16:00:00+00:00",
+                    "touch_time": "2018-04-28T00:00:00+00:00",
+                    "volume": 1754.04032
+                  },
+                  {
+                    "confirmed": "2018-05-03T00:00:00+00:00",
+                    "touch_time": "2018-05-01T12:00:00+00:00",
+                    "volume": 3353.758635
+                  },
+                  {
+                    "confirmed": "2018-05-09T12:00:00+00:00",
+                    "touch_time": "2018-05-09T04:00:00+00:00",
+                    "volume": 1882.022248
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 25,
+                "lo": 17139.043155000003,
+                "hi": 17242.186845,
+                "price": 17190.615,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-12-16T16:00:00+00:00",
+                    "touch_time": "2017-12-16T03:00:00+00:00",
+                    "volume": 163.52385699999996
+                  },
+                  {
+                    "confirmed": "2017-12-18T08:00:00+00:00",
+                    "touch_time": "2017-12-18T01:00:00+00:00",
+                    "volume": 1383.813275
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 26,
+                "lo": 12269.082,
+                "hi": 12342.917999999998,
+                "price": 12306.0,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-12-23T04:00:00+00:00",
+                    "touch_time": "2017-12-22T14:00:00+00:00",
+                    "volume": 3638.494611
+                  },
+                  {
+                    "confirmed": "2017-12-31T20:00:00+00:00",
+                    "touch_time": "2017-12-31T00:00:00+00:00",
+                    "volume": 729.9796779999999
+                  },
+                  {
+                    "confirmed": "2018-01-11T12:00:00+00:00",
+                    "touch_time": "2018-01-11T04:00:00+00:00",
+                    "volume": 6085.367316
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 29,
+                "lo": 11712.760985,
+                "hi": 11783.249015,
+                "price": 11748.005000000001,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-01-11T12:00:00+00:00",
+                    "touch_time": "2018-01-11T04:00:00+00:00",
+                    "volume": 6085.367316
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 30,
+                "lo": 12916.6335,
+                "hi": 12994.366499999998,
+                "price": 12955.5,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-01-11T16:00:00+00:00",
+                    "touch_time": "2018-01-11T04:00:00+00:00",
+                    "volume": 6085.367316
+                  },
+                  {
+                    "confirmed": "2018-01-12T04:00:00+00:00",
+                    "touch_time": "2018-01-12T00:00:00+00:00",
+                    "volume": 1512.6377700000003
+                  },
+                  {
+                    "confirmed": "2018-01-15T12:00:00+00:00",
+                    "touch_time": "2018-01-14T15:00:00+00:00",
+                    "volume": 1729.9824400000002
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 33,
+                "lo": 9954.486679999998,
+                "hi": 10014.393319999997,
+                "price": 9984.439999999999,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-02-17T04:00:00+00:00",
+                    "touch_time": "2018-02-16T18:00:00+00:00",
+                    "volume": 1931.385037
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 34,
+                "lo": 9198.227284999999,
+                "hi": 9253.582714999999,
+                "price": 9225.904999999999,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-04-25T00:00:00+00:00",
+                    "touch_time": "2018-04-24T14:00:00+00:00",
+                    "volume": 3230.8691539999995
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 39,
+                "lo": 9541.79847,
+                "hi": 9599.221529999999,
+                "price": 9570.51,
+                "role": -1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-05-04T12:00:00+00:00",
+                    "touch_time": "2018-05-04T00:00:00+00:00",
+                    "volume": 2864.734046
+                  },
+                  {
+                    "confirmed": "2018-05-05T04:00:00+00:00",
+                    "touch_time": "2018-05-04T15:00:00+00:00",
+                    "volume": 1762.7112160000001
+                  }
+                ],
+                "climax": false
+              }
+            ],
+            "bullish": true,
+            "one_way": false,
+            "vegas": {
+              "fast": {
+                "lo": 6573.1696294597705,
+                "hi": 6654.512011214951,
+                "close_below": false,
+                "touches": 2
+              },
+              "slow": {
+                "lo": 7678.647027517222,
+                "hi": 7839.323546056528,
+                "close_below": true,
+                "touches": 0
+              }
+            },
+            "vegas_confirmed": false,
+            "breakouts": [
+              {
+                "id": 12,
+                "pos": 1879,
+                "time": "2018-06-30T00:00:00+00:00",
+                "volume": 8658.131400999999,
+                "median": 4371.069085499999,
+                "price": 5979.038465
+              },
+              {
+                "id": 14,
+                "pos": 1879,
+                "time": "2018-06-30T00:00:00+00:00",
+                "volume": 8658.131400999999,
+                "median": 4371.069085499999,
+                "price": 6163.274519999999
+              },
+              {
+                "id": 17,
+                "pos": 1905,
+                "time": "2018-07-04T16:00:00+00:00",
+                "volume": 8385.554216,
+                "median": 4790.880297,
+                "price": 6675.4664999999995
+              }
+            ],
+            "drop_wait": false,
+            "secondary_test": false,
+            "down_leg": [
+              6429.99,
+              6271.62
+            ],
+            "up_leg": [
+              6271.62,
+              6685.0
+            ],
+            "trendline": null,
+            "line_value": null
+          },
+          "components": {
+            "trend": true,
+            "levels": true,
+            "vegas": true,
+            "proximity": true,
+            "entry_a": true,
+            "entry_b": true,
+            "volume": true,
+            "skips": false,
+            "stop": true,
+            "targets": true,
+            "rr": true
+          },
+          "planned_targets": [
+            6880.297,
+            7307.013,
+            7532.459625
+          ],
+          "entry": 6686.421539999999,
+          "raw_entry": 6683.08,
+          "qty": 0.1637906663561223,
+          "entry_equity": 1000.0,
+          "implied_leverage": 1.0951734395745294,
+          "exit_time": "2018-07-04T22:52:00+00:00",
+          "exit": 6622.055316000001,
+          "exits": [
+            {
+              "time": "2018-07-04T22:52:00+00:00",
+              "price": 6622.055316000001,
+              "raw_price": 6625.368,
+              "fraction": 1.0,
+              "reason": "stop"
+            }
+          ],
+          "pnl": -12.722391012216463,
+          "fees": 2.1798042924292718,
+          "funding": 0.0,
+          "r_multiple": -1.2722391012216463,
+          "gross_r": -0.9452686936744454,
+          "exit_reason": "stop",
+          "cap_mtm": false,
+          "missing_minutes": 0,
+          "actual_rr": 3.175499078349977
+        }
+      ],
+      "metrics": {
+        "trades": 1,
+        "win_rate": 0.0,
+        "payoff_ratio": null,
+        "profit_factor": 0.0,
+        "total_return": -0.012722391012216505,
+        "max_drawdown": 0.012890867022089192,
+        "total_r": -1.2722391012216463,
+        "avg_r": -1.2722391012216463,
+        "expectancy": -12.722391012216463,
+        "monthly_returns": [
+          {
+            "month": "2018-07",
+            "return": -0.012722391012216505
+          },
+          {
+            "month": "2018-08",
+            "return": 0.0
+          }
+        ],
+        "pct_positive_months": 0.0,
+        "monthly_return_std": 0.006361195506108253,
+        "gross_avg_r": -0.9452686936744454
+      },
+      "candidate_count": 3,
+      "rejections": {
+        "trend": 14
+      },
+      "components": {
+        "trend": true,
+        "levels": true,
+        "vegas": true,
+        "proximity": true,
+        "entry_a": true,
+        "entry_b": true,
+        "volume": true,
+        "skips": false,
+        "stop": true,
+        "targets": true,
+        "rr": true
+      }
+    },
+    "drop_10": {
+      "trades": [
+        {
+          "type": "A",
+          "low": 7280.0,
+          "zone": {
+            "id": 16,
+            "lo": 7307.013,
+            "hi": 7350.986999999999,
+            "price": 7329.0,
+            "role": 1,
+            "score": 10,
+            "fib_bonus": true,
+            "visits": [
+              {
+                "confirmed": "2017-11-05T12:00:00+00:00",
+                "touch_time": "2017-11-05T00:00:00+00:00",
+                "volume": 37.052893999999995
+              },
+              {
+                "confirmed": "2018-05-24T16:00:00+00:00",
+                "touch_time": "2018-05-24T09:00:00+00:00",
+                "volume": 3917.4193339999997
+              },
+              {
+                "confirmed": "2018-05-26T08:00:00+00:00",
+                "touch_time": "2018-05-25T11:00:00+00:00",
+                "volume": 1627.625047
+              },
+              {
+                "confirmed": "2018-05-31T08:00:00+00:00",
+                "touch_time": "2018-05-30T16:00:00+00:00",
+                "volume": 1879.5855250000002
+              },
+              {
+                "confirmed": "2018-07-20T12:00:00+00:00",
+                "touch_time": "2018-07-18T20:00:00+00:00",
+                "volume": 5100.2201270000005
+              }
+            ],
+            "climax": true
+          },
+          "break_time": "2018-07-20T19:00:00+00:00",
+          "volume_ratio": 0.8335307740274498,
+          "low_volume_break": false,
+          "signal_time": "2018-07-20T22:00:00+00:00",
+          "decision_time": "2018-07-20T23:00:00+00:00",
+          "entry_time": "2018-07-20T23:00:00+00:00",
+          "ref_price": 7351.63,
+          "stop": 7272.72,
+          "targets": [
+            7363.9314,
+            7406.73,
+            7449.5286
+          ],
+          "planned_rr": 0.15589152198707779,
+          "context": {
+            "time": "2018-07-20T20:00:00+00:00",
+            "pos": 2002,
+            "zones": [
+              {
+                "id": 2,
+                "lo": 3592.191,
+                "hi": 3613.8089999999997,
+                "price": 3603.0,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-09-23T12:00:00+00:00",
+                    "touch_time": "2017-09-23T04:00:00+00:00",
+                    "volume": 44.712046
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 3,
+                "lo": 4774.22423,
+                "hi": 4802.95577,
+                "price": 4788.59,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-10-10T20:00:00+00:00",
+                    "touch_time": "2017-10-10T12:00:00+00:00",
+                    "volume": 21.105366999999998
+                  },
+                  {
+                    "confirmed": "2017-10-12T08:00:00+00:00",
+                    "touch_time": "2017-10-11T13:00:00+00:00",
+                    "volume": 11.969876
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 4,
+                "lo": 3789.597,
+                "hi": 3812.403,
+                "price": 3801.0,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-09-18T16:00:00+00:00",
+                    "touch_time": "2017-09-18T05:00:00+00:00",
+                    "volume": 49.169807999999996
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 7,
+                "lo": 4104.2502,
+                "hi": 4128.9498,
+                "price": 4116.6,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-09-30T08:00:00+00:00",
+                    "touch_time": "2017-09-29T19:00:00+00:00",
+                    "volume": 30.874703999999998
+                  },
+                  {
+                    "confirmed": "2017-10-05T12:00:00+00:00",
+                    "touch_time": "2017-10-05T06:00:00+00:00",
+                    "volume": 59.675602
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 11,
+                "lo": 4547.94511,
+                "hi": 4575.31489,
+                "price": 4561.63,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-10-09T04:00:00+00:00",
+                    "touch_time": "2017-10-08T18:00:00+00:00",
+                    "volume": 38.47641099999999
+                  },
+                  {
+                    "confirmed": "2017-10-09T16:00:00+00:00",
+                    "touch_time": "2017-10-09T06:00:00+00:00",
+                    "volume": 17.749694
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 12,
+                "lo": 5943.271535000001,
+                "hi": 5979.038465,
+                "price": 5961.155000000001,
+                "role": 1,
+                "score": 5,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-10-30T00:00:00+00:00",
+                    "touch_time": "2017-10-29T16:00:00+00:00",
+                    "volume": 85.343508
+                  },
+                  {
+                    "confirmed": "2017-11-12T12:00:00+00:00",
+                    "touch_time": "2017-11-12T07:00:00+00:00",
+                    "volume": 590.818156
+                  },
+                  {
+                    "confirmed": "2018-06-24T00:00:00+00:00",
+                    "touch_time": "2018-06-22T21:00:00+00:00",
+                    "volume": 4171.934643
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 14,
+                "lo": 6126.40548,
+                "hi": 6163.274519999999,
+                "price": 6144.84,
+                "role": 1,
+                "score": 5,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-11-13T16:00:00+00:00",
+                    "touch_time": "2017-11-13T08:00:00+00:00",
+                    "volume": 51.580462
+                  },
+                  {
+                    "confirmed": "2018-06-14T04:00:00+00:00",
+                    "touch_time": "2018-06-13T16:00:00+00:00",
+                    "volume": 6504.926181000001
+                  },
+                  {
+                    "confirmed": "2018-07-15T08:00:00+00:00",
+                    "touch_time": "2018-07-12T23:00:00+00:00",
+                    "volume": 3451.515841
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 16,
+                "lo": 7307.013,
+                "hi": 7350.986999999999,
+                "price": 7329.0,
+                "role": 1,
+                "score": 10,
+                "fib_bonus": true,
+                "visits": [
+                  {
+                    "confirmed": "2017-11-05T12:00:00+00:00",
+                    "touch_time": "2017-11-05T00:00:00+00:00",
+                    "volume": 37.052893999999995
+                  },
+                  {
+                    "confirmed": "2018-05-24T16:00:00+00:00",
+                    "touch_time": "2018-05-24T09:00:00+00:00",
+                    "volume": 3917.4193339999997
+                  },
+                  {
+                    "confirmed": "2018-05-26T08:00:00+00:00",
+                    "touch_time": "2018-05-25T11:00:00+00:00",
+                    "volume": 1627.625047
+                  },
+                  {
+                    "confirmed": "2018-05-31T08:00:00+00:00",
+                    "touch_time": "2018-05-30T16:00:00+00:00",
+                    "volume": 1879.5855250000002
+                  },
+                  {
+                    "confirmed": "2018-07-20T12:00:00+00:00",
+                    "touch_time": "2018-07-18T20:00:00+00:00",
+                    "volume": 5100.2201270000005
+                  }
+                ],
+                "climax": true
+              },
+              {
+                "id": 17,
+                "lo": 6635.5335,
+                "hi": 6675.4664999999995,
+                "price": 6655.5,
+                "role": 1,
+                "score": 11,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-11-09T00:00:00+00:00",
+                    "touch_time": "2017-11-08T18:00:00+00:00",
+                    "volume": 463.870762
+                  },
+                  {
+                    "confirmed": "2018-03-30T12:00:00+00:00",
+                    "touch_time": "2018-03-30T04:00:00+00:00",
+                    "volume": 3163.44798
+                  },
+                  {
+                    "confirmed": "2018-03-31T12:00:00+00:00",
+                    "touch_time": "2018-03-30T16:00:00+00:00",
+                    "volume": 4560.944690000001
+                  },
+                  {
+                    "confirmed": "2018-04-11T16:00:00+00:00",
+                    "touch_time": "2018-04-10T08:00:00+00:00",
+                    "volume": 1040.156479
+                  },
+                  {
+                    "confirmed": "2018-06-12T00:00:00+00:00",
+                    "touch_time": "2018-06-11T07:00:00+00:00",
+                    "volume": 1871.852058
+                  },
+                  {
+                    "confirmed": "2018-07-17T20:00:00+00:00",
+                    "touch_time": "2018-07-17T06:00:00+00:00",
+                    "volume": 1496.8611749999995
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 18,
+                "lo": 7532.459625,
+                "hi": 7577.790375,
+                "price": 7555.125,
+                "role": -1,
+                "score": 10,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-02-09T16:00:00+00:00",
+                    "touch_time": "2018-02-07T23:00:00+00:00",
+                    "volume": 4304.277752
+                  },
+                  {
+                    "confirmed": "2018-04-13T00:00:00+00:00",
+                    "touch_time": "2018-04-12T16:00:00+00:00",
+                    "volume": 2314.600659
+                  },
+                  {
+                    "confirmed": "2018-06-07T04:00:00+00:00",
+                    "touch_time": "2018-06-06T16:00:00+00:00",
+                    "volume": 2420.8338200000003
+                  }
+                ],
+                "climax": true
+              },
+              {
+                "id": 19,
+                "lo": 6880.297,
+                "hi": 6921.7029999999995,
+                "price": 6901.0,
+                "role": 1,
+                "score": 7,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-11-09T00:00:00+00:00",
+                    "touch_time": "2017-11-08T18:00:00+00:00",
+                    "volume": 463.870762
+                  },
+                  {
+                    "confirmed": "2018-02-07T00:00:00+00:00",
+                    "touch_time": "2018-02-06T17:00:00+00:00",
+                    "volume": 3521.382082000001
+                  },
+                  {
+                    "confirmed": "2018-04-03T04:00:00+00:00",
+                    "touch_time": "2018-04-02T05:00:00+00:00",
+                    "volume": 956.258084
+                  },
+                  {
+                    "confirmed": "2018-04-08T12:00:00+00:00",
+                    "touch_time": "2018-04-08T06:00:00+00:00",
+                    "volume": 698.245543
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 20,
+                "lo": 7752.517464999999,
+                "hi": 7799.172534999999,
+                "price": 7775.844999999999,
+                "role": -1,
+                "score": 8,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-02-11T16:00:00+00:00",
+                    "touch_time": "2018-02-11T08:00:00+00:00",
+                    "volume": 2754.515163
+                  },
+                  {
+                    "confirmed": "2018-03-15T12:00:00+00:00",
+                    "touch_time": "2018-03-15T06:00:00+00:00",
+                    "volume": 3202.850368
+                  },
+                  {
+                    "confirmed": "2018-03-27T16:00:00+00:00",
+                    "touch_time": "2018-03-27T04:00:00+00:00",
+                    "volume": 2133.4709350000003
+                  },
+                  {
+                    "confirmed": "2018-04-13T08:00:00+00:00",
+                    "touch_time": "2018-04-13T01:00:00+00:00",
+                    "volume": 1828.4800390000003
+                  },
+                  {
+                    "confirmed": "2018-04-14T04:00:00+00:00",
+                    "touch_time": "2018-04-13T22:00:00+00:00",
+                    "volume": 3082.77873
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 21,
+                "lo": 11302.989,
+                "hi": 11371.010999999999,
+                "price": 11337.0,
+                "role": -1,
+                "score": 7,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-12-22T20:00:00+00:00",
+                    "touch_time": "2017-12-22T14:00:00+00:00",
+                    "volume": 3638.494611
+                  },
+                  {
+                    "confirmed": "2018-01-28T08:00:00+00:00",
+                    "touch_time": "2018-01-27T16:00:00+00:00",
+                    "volume": 1372.2142029999998
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 22,
+                "lo": 8399.2265,
+                "hi": 8449.7735,
+                "price": 8424.5,
+                "role": -1,
+                "score": 12,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-02-14T12:00:00+00:00",
+                    "touch_time": "2018-02-13T22:00:00+00:00",
+                    "volume": 1327.4834359999998
+                  },
+                  {
+                    "confirmed": "2018-03-10T00:00:00+00:00",
+                    "touch_time": "2018-03-09T06:00:00+00:00",
+                    "volume": 5433.372872
+                  },
+                  {
+                    "confirmed": "2018-03-11T12:00:00+00:00",
+                    "touch_time": "2018-03-11T00:00:00+00:00",
+                    "volume": 3209.9577639999998
+                  },
+                  {
+                    "confirmed": "2018-03-20T20:00:00+00:00",
+                    "touch_time": "2018-03-19T17:00:00+00:00",
+                    "volume": 4347.195859
+                  },
+                  {
+                    "confirmed": "2018-03-24T00:00:00+00:00",
+                    "touch_time": "2018-03-23T13:00:00+00:00",
+                    "volume": 1755.4256090000003
+                  },
+                  {
+                    "confirmed": "2018-05-14T16:00:00+00:00",
+                    "touch_time": "2018-05-14T05:00:00+00:00",
+                    "volume": 1565.475451
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 23,
+                "lo": 10897.7085,
+                "hi": 10963.2915,
+                "price": 10930.5,
+                "role": -1,
+                "score": 12,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-12-04T08:00:00+00:00",
+                    "touch_time": "2017-12-03T22:00:00+00:00",
+                    "volume": 469.62466799999993
+                  },
+                  {
+                    "confirmed": "2017-12-05T00:00:00+00:00",
+                    "touch_time": "2017-12-04T13:00:00+00:00",
+                    "volume": 172.394685
+                  },
+                  {
+                    "confirmed": "2018-01-16T16:00:00+00:00",
+                    "touch_time": "2018-01-16T09:00:00+00:00",
+                    "volume": 4754.971815
+                  },
+                  {
+                    "confirmed": "2018-01-20T08:00:00+00:00",
+                    "touch_time": "2018-01-19T08:00:00+00:00",
+                    "volume": 2312.3417030000005
+                  },
+                  {
+                    "confirmed": "2018-01-25T04:00:00+00:00",
+                    "touch_time": "2018-01-24T17:00:00+00:00",
+                    "volume": 874.7921230000002
+                  },
+                  {
+                    "confirmed": "2018-01-28T04:00:00+00:00",
+                    "touch_time": "2018-01-26T22:00:00+00:00",
+                    "volume": 457.19206700000007
+                  },
+                  {
+                    "confirmed": "2018-02-20T04:00:00+00:00",
+                    "touch_time": "2018-02-19T17:00:00+00:00",
+                    "volume": 2443.0619559999996
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 24,
+                "lo": 8890.991764999999,
+                "hi": 8944.498234999997,
+                "price": 8917.744999999999,
+                "role": -1,
+                "score": 8,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-04-28T16:00:00+00:00",
+                    "touch_time": "2018-04-28T00:00:00+00:00",
+                    "volume": 1754.04032
+                  },
+                  {
+                    "confirmed": "2018-05-03T00:00:00+00:00",
+                    "touch_time": "2018-05-01T12:00:00+00:00",
+                    "volume": 3353.758635
+                  },
+                  {
+                    "confirmed": "2018-05-09T12:00:00+00:00",
+                    "touch_time": "2018-05-09T04:00:00+00:00",
+                    "volume": 1882.022248
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 25,
+                "lo": 17139.043155000003,
+                "hi": 17242.186845,
+                "price": 17190.615,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-12-16T16:00:00+00:00",
+                    "touch_time": "2017-12-16T03:00:00+00:00",
+                    "volume": 163.52385699999996
+                  },
+                  {
+                    "confirmed": "2017-12-18T08:00:00+00:00",
+                    "touch_time": "2017-12-18T01:00:00+00:00",
+                    "volume": 1383.813275
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 26,
+                "lo": 12269.082,
+                "hi": 12342.917999999998,
+                "price": 12306.0,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2017-12-23T04:00:00+00:00",
+                    "touch_time": "2017-12-22T14:00:00+00:00",
+                    "volume": 3638.494611
+                  },
+                  {
+                    "confirmed": "2017-12-31T20:00:00+00:00",
+                    "touch_time": "2017-12-31T00:00:00+00:00",
+                    "volume": 729.9796779999999
+                  },
+                  {
+                    "confirmed": "2018-01-11T12:00:00+00:00",
+                    "touch_time": "2018-01-11T04:00:00+00:00",
+                    "volume": 6085.367316
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 29,
+                "lo": 11712.760985,
+                "hi": 11783.249015,
+                "price": 11748.005000000001,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-01-11T12:00:00+00:00",
+                    "touch_time": "2018-01-11T04:00:00+00:00",
+                    "volume": 6085.367316
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 30,
+                "lo": 12916.6335,
+                "hi": 12994.366499999998,
+                "price": 12955.5,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-01-11T16:00:00+00:00",
+                    "touch_time": "2018-01-11T04:00:00+00:00",
+                    "volume": 6085.367316
+                  },
+                  {
+                    "confirmed": "2018-01-12T04:00:00+00:00",
+                    "touch_time": "2018-01-12T00:00:00+00:00",
+                    "volume": 1512.6377700000003
+                  },
+                  {
+                    "confirmed": "2018-01-15T12:00:00+00:00",
+                    "touch_time": "2018-01-14T15:00:00+00:00",
+                    "volume": 1729.9824400000002
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 33,
+                "lo": 9954.486679999998,
+                "hi": 10014.393319999997,
+                "price": 9984.439999999999,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-02-17T04:00:00+00:00",
+                    "touch_time": "2018-02-16T18:00:00+00:00",
+                    "volume": 1931.385037
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 34,
+                "lo": 9198.227284999999,
+                "hi": 9253.582714999999,
+                "price": 9225.904999999999,
+                "role": -1,
+                "score": 4,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-04-25T00:00:00+00:00",
+                    "touch_time": "2018-04-24T14:00:00+00:00",
+                    "volume": 3230.8691539999995
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 35,
+                "lo": 6445.605,
+                "hi": 6484.3949999999995,
+                "price": 6465.0,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-07-04T16:00:00+00:00",
+                    "touch_time": "2018-07-04T08:00:00+00:00",
+                    "volume": 2074.806128
+                  },
+                  {
+                    "confirmed": "2018-07-08T00:00:00+00:00",
+                    "touch_time": "2018-07-06T07:00:00+00:00",
+                    "volume": 1715.6546570000003
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 39,
+                "lo": 9541.79847,
+                "hi": 9599.221529999999,
+                "price": 9570.51,
+                "role": -1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-05-04T12:00:00+00:00",
+                    "touch_time": "2018-05-04T00:00:00+00:00",
+                    "volume": 2864.734046
+                  },
+                  {
+                    "confirmed": "2018-05-05T04:00:00+00:00",
+                    "touch_time": "2018-05-04T15:00:00+00:00",
+                    "volume": 1762.7112160000001
+                  }
+                ],
+                "climax": false
+              },
+              {
+                "id": 45,
+                "lo": 6330.95,
+                "hi": 6369.049999999999,
+                "price": 6350.0,
+                "role": 1,
+                "score": 2,
+                "fib_bonus": false,
+                "visits": [
+                  {
+                    "confirmed": "2018-07-16T12:00:00+00:00",
+                    "touch_time": "2018-07-15T13:00:00+00:00",
+                    "volume": 1336.884225
+                  }
+                ],
+                "climax": false
+              }
+            ],
+            "bullish": true,
+            "one_way": false,
+            "vegas": {
+              "fast": {
+                "lo": 6710.098316599306,
+                "hi": 6714.652475675356,
+                "close_below": false,
+                "touches": 5
+              },
+              "slow": {
+                "lo": 7396.614675676823,
+                "hi": 7552.78579414937,
+                "close_below": true,
+                "touches": 0
+              }
+            },
+            "vegas_confirmed": false,
+            "breakouts": [
+              {
+                "id": 35,
+                "pos": 1976,
+                "time": "2018-07-16T12:00:00+00:00",
+                "volume": 10354.56576,
+                "median": 3546.5096565000003,
+                "price": 6484.3949999999995
+              },
+              {
+                "id": 17,
+                "pos": 1978,
+                "time": "2018-07-16T20:00:00+00:00",
+                "volume": 6539.732366,
+                "median": 3751.5340035,
+                "price": 6675.4664999999995
+              },
+              {
+                "id": 19,
+                "pos": 1984,
+                "time": "2018-07-17T20:00:00+00:00",
+                "volume": 20763.994556,
+                "median": 4245.706453000001,
+                "price": 6921.7029999999995
+              },
+              {
+                "id": 16,
+                "pos": 1986,
+                "time": "2018-07-18T04:00:00+00:00",
+                "volume": 9867.367576999999,
+                "median": 4691.545620500001,
+                "price": 7350.986999999999
+              }
+            ],
+            "drop_wait": false,
+            "secondary_test": true,
+            "down_leg": [
+              7588.08,
+              7225.38
+            ],
+            "up_leg": [
+              7225.38,
+              7576.28
+            ],
+            "trendline": {
+              "x1": 1990,
+              "y1": 7588.08,
+              "x2": 1997,
+              "y2": 7576.28,
+              "start": "2018-07-20T12:00:00+00:00",
+              "end": null,
+              "t1": "2018-07-18T16:00:00+00:00",
+              "t2": "2018-07-19T20:00:00+00:00"
+            },
+            "line_value": 7567.851428571428
+          },
+          "components": {
+            "trend": true,
+            "levels": true,
+            "vegas": true,
+            "proximity": true,
+            "entry_a": true,
+            "entry_b": true,
+            "volume": true,
+            "skips": true,
+            "stop": true,
+            "targets": true,
+            "rr": false
+          },
+          "planned_targets": [
+            7363.9314,
+            7406.73,
+            7449.5286
+          ],
+          "entry": 7355.325824999999,
+          "raw_entry": 7351.65,
+          "qty": 0.12105683830408029,
+          "entry_equity": 1000.0,
+          "implied_leverage": 0.8904124890708508,
+          "exit_time": "2018-07-21T00:40:00+00:00",
+          "exit": 7269.083640000001,
+          "exits": [
+            {
+              "time": "2018-07-21T00:40:00+00:00",
+              "price": 7269.083640000001,
+              "raw_price": 7272.72,
+              "fraction": 1.0,
+              "reason": "stop"
+            }
+          ],
+          "pnl": -12.210591016432545,
+          "fees": 1.7703847718971661,
+          "funding": 0.0,
+          "r_multiple": -1.2210591016432546,
+          "gross_r": -0.9555016247340982,
+          "exit_reason": "stop",
+          "cap_mtm": false,
+          "missing_minutes": 0,
+          "actual_rr": 0.10417637012888063
+        }
+      ],
+      "metrics": {
+        "trades": 1,
+        "win_rate": 0.0,
+        "payoff_ratio": null,
+        "profit_factor": 0.0,
+        "total_return": -0.012210591016432515,
+        "max_drawdown": 0.012210591016432515,
+        "total_r": -1.2210591016432546,
+        "avg_r": -1.2210591016432546,
+        "expectancy": -12.210591016432545,
+        "monthly_returns": [
+          {
+            "month": "2018-07",
+            "return": -0.012210591016432515
+          },
+          {
+            "month": "2018-08",
+            "return": 0.0
+          }
+        ],
+        "pct_positive_months": 0.0,
+        "monthly_return_std": 0.0061052955082162574,
+        "gross_avg_r": -0.9555016247340982
+      },
+      "candidate_count": 1,
+      "rejections": {
+        "skips": 2,
+        "trend": 14
+      },
+      "components": {
+        "trend": true,
+        "levels": true,
+        "vegas": true,
+        "proximity": true,
+        "entry_a": true,
+        "entry_b": true,
+        "volume": true,
+        "skips": true,
+        "stop": true,
+        "targets": true,
+        "rr": false
+      }
+    }
+  },
+  "baselines": {
+    "N=0": {
+      "count": 0,
+      "seeds": 200,
+      "completed_seeds": 200,
+      "pool": 736,
+      "stats": {
+        "avg_r": {
+          "mean": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "gross_avg_r": {
+          "mean": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "total_return": {
+          "mean": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        },
+        "max_drawdown": {
+          "mean": 0.0,
+          "p05": 0.0,
+          "p95": 0.0
+        }
+      },
+      "samples": [
+        {
+          "seed": 20261114,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261115,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261116,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261117,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261118,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261119,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261120,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261121,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261122,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261123,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261124,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261125,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261126,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261127,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261128,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261129,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261130,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261131,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261132,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261133,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261134,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261135,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261136,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261137,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261138,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261139,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261140,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261141,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261142,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261143,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261144,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261145,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261146,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261147,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261148,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261149,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261150,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261151,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261152,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261153,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261154,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261155,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261156,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261157,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261158,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261159,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261160,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261161,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261162,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261163,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261164,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261165,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261166,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261167,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261168,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261169,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261170,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261171,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261172,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261173,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261174,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261175,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261176,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261177,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261178,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261179,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261180,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261181,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261182,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261183,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261184,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261185,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261186,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261187,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261188,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261189,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261190,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261191,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261192,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261193,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261194,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261195,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261196,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261197,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261198,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261199,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261200,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261201,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261202,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261203,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261204,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261205,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261206,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261207,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261208,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261209,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261210,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261211,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261212,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261213,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261214,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261215,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261216,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261217,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261218,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261219,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261220,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261221,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261222,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261223,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261224,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261225,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261226,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261227,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261228,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261229,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261230,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261231,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261232,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261233,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261234,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261235,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261236,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261237,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261238,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261239,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261240,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261241,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261242,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261243,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261244,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261245,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261246,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261247,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261248,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261249,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261250,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261251,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261252,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261253,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261254,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261255,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261256,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261257,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261258,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261259,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261260,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261261,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261262,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261263,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261264,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261265,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261266,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261267,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261268,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261269,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261270,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261271,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261272,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261273,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261274,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261275,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261276,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261277,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261278,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261279,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261280,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261281,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261282,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261283,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261284,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261285,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261286,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261287,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261288,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261289,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261290,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261291,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261292,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261293,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261294,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261295,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261296,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261297,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261298,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261299,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261300,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261301,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261302,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261303,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261304,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261305,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261306,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261307,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261308,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261309,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261310,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261311,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261312,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        },
+        {
+          "seed": 20261313,
+          "count": 0,
+          "avg_r": 0.0,
+          "gross_avg_r": 0.0,
+          "total_return": 0.0,
+          "max_drawdown": 0.0
+        }
+      ],
+      "methodology": "均匀抽同月1h入场时间，非重叠单仓且等N；同0.1%低点缓冲、同因果Fib/阻力三目标、同成本/保本/资金费。随机时点没有跌破/回踩事件，低点参考改为此前6根完整1h最低价，因此并非完全相同形态止损；未匹配风险距离，结果仅描述。200种子为20261114至20261313；不筛RR/趋势/量/跳过。"
+    },
+    "N=1": {
+      "count": 1,
+      "seeds": 200,
+      "completed_seeds": 200,
+      "pool": 736,
+      "stats": {
+        "avg_r": {
+          "mean": 0.05771980203795526,
+          "p05": -1.5845114812722727,
+          "p95": 5.08765121740562
+        },
+        "gross_avg_r": {
+          "mean": 0.4082167106371742,
+          "p05": -0.9710611814483692,
+          "p95": 5.637610767240328
+        },
+        "total_return": {
+          "mean": 0.0005771980203795502,
+          "p05": -0.01584511481272277,
+          "p95": 0.05087651217405627
+        },
+        "max_drawdown": {
+          "mean": 0.01540019261360674,
+          "p05": 0.002535936346381762,
+          "p95": 0.034097212190467324
+        }
+      },
+      "samples": [
+        {
+          "seed": 20261114,
+          "count": 1,
+          "avg_r": 5.050217487285773,
+          "gross_avg_r": 5.352965126795695,
+          "total_return": 0.0505021748728578,
+          "max_drawdown": 0.009367024352698983
+        },
+        {
+          "seed": 20261115,
+          "count": 1,
+          "avg_r": -1.085277852182628,
+          "gross_avg_r": -0.9826497329085756,
+          "total_return": -0.010852778521826312,
+          "max_drawdown": 0.011529727752937924
+        },
+        {
+          "seed": 20261116,
+          "count": 1,
+          "avg_r": -0.038959659639454004,
+          "gross_avg_r": 0.026917497378087574,
+          "total_return": -0.00038959659639459243,
+          "max_drawdown": 0.0015197161032591833
+        },
+        {
+          "seed": 20261117,
+          "count": 1,
+          "avg_r": -1.3571747646081576,
+          "gross_avg_r": -0.9282866539108694,
+          "total_return": -0.0135717476460816,
+          "max_drawdown": 0.025307288325479682
+        },
+        {
+          "seed": 20261118,
+          "count": 1,
+          "avg_r": -1.1569574093442951,
+          "gross_avg_r": -0.9683181195270972,
+          "total_return": -0.011569574093442947,
+          "max_drawdown": 0.01838076230127894
+        },
+        {
+          "seed": 20261119,
+          "count": 1,
+          "avg_r": -1.6070962489973453,
+          "gross_avg_r": -0.8783173428294079,
+          "total_return": -0.016070962489973417,
+          "max_drawdown": 0.02283819774654383
+        },
+        {
+          "seed": 20261120,
+          "count": 1,
+          "avg_r": -1.4063676145150565,
+          "gross_avg_r": -0.9184510336320176,
+          "total_return": -0.014063676145150583,
+          "max_drawdown": 0.014063676145150583
+        },
+        {
+          "seed": 20261121,
+          "count": 1,
+          "avg_r": -0.016934621382961267,
+          "gross_avg_r": 0.15065711936693366,
+          "total_return": -0.00016934621382957982,
+          "max_drawdown": 0.004809117122222317
+        },
+        {
+          "seed": 20261122,
+          "count": 1,
+          "avg_r": 3.3457696895946354,
+          "gross_avg_r": 3.573370393411109,
+          "total_return": 0.033457696895946354,
+          "max_drawdown": 0.007238226531072867
+        },
+        {
+          "seed": 20261123,
+          "count": 1,
+          "avg_r": 0.04144403307764151,
+          "gross_avg_r": 0.18612658424367917,
+          "total_return": 0.00041444033077642217,
+          "max_drawdown": 0.009291382759498812
+        },
+        {
+          "seed": 20261124,
+          "count": 1,
+          "avg_r": 0.037640398200665004,
+          "gross_avg_r": 0.3119025438851083,
+          "total_return": 0.0003764039820066678,
+          "max_drawdown": 0.021297463091570656
+        },
+        {
+          "seed": 20261125,
+          "count": 1,
+          "avg_r": -1.473484624458513,
+          "gross_avg_r": -0.9050316561146321,
+          "total_return": -0.014734846244585098,
+          "max_drawdown": 0.021843709685832935
+        },
+        {
+          "seed": 20261126,
+          "count": 1,
+          "avg_r": -0.17627606139031968,
+          "gross_avg_r": 0.06539214409247948,
+          "total_return": -0.001762760613903236,
+          "max_drawdown": 0.003549479138588718
+        },
+        {
+          "seed": 20261127,
+          "count": 1,
+          "avg_r": 4.876842312275426,
+          "gross_avg_r": 5.136498948479833,
+          "total_return": 0.04876842312275431,
+          "max_drawdown": 0.008029222957964155
+        },
+        {
+          "seed": 20261128,
+          "count": 1,
+          "avg_r": -1.388814013564513,
+          "gross_avg_r": -0.9219607012727973,
+          "total_return": -0.0138881401356451,
+          "max_drawdown": 0.0138881401356451
+        },
+        {
+          "seed": 20261129,
+          "count": 1,
+          "avg_r": -1.1436700117644023,
+          "gross_avg_r": -0.9709748023039143,
+          "total_return": -0.011436700117643972,
+          "max_drawdown": 0.013891932140104979
+        },
+        {
+          "seed": 20261130,
+          "count": 1,
+          "avg_r": 0.09886105598163794,
+          "gross_avg_r": 0.24934691181540553,
+          "total_return": 0.0009886105598164718,
+          "max_drawdown": 0.01100378537275093
+        },
+        {
+          "seed": 20261131,
+          "count": 1,
+          "avg_r": -1.5845114812722727,
+          "gross_avg_r": -0.8828329421462057,
+          "total_return": -0.01584511481272277,
+          "max_drawdown": 0.020173019111523027
+        },
+        {
+          "seed": 20261132,
+          "count": 1,
+          "avg_r": -1.1569574093442951,
+          "gross_avg_r": -0.9683181195270972,
+          "total_return": -0.011569574093442947,
+          "max_drawdown": 0.01838076230127894
+        },
+        {
+          "seed": 20261133,
+          "count": 1,
+          "avg_r": -0.1389241807527469,
+          "gross_avg_r": 0.10642646487600604,
+          "total_return": -0.0013892418075274193,
+          "max_drawdown": 0.0055478185914636935
+        },
+        {
+          "seed": 20261134,
+          "count": 1,
+          "avg_r": -1.307924730270122,
+          "gross_avg_r": -0.9381337076470591,
+          "total_return": -0.013079247302701269,
+          "max_drawdown": 0.015516559783398165
+        },
+        {
+          "seed": 20261135,
+          "count": 1,
+          "avg_r": 1.0604323343338593,
+          "gross_avg_r": 1.5386507037941395,
+          "total_return": 0.010604323343338606,
+          "max_drawdown": 0.047736956527170915
+        },
+        {
+          "seed": 20261136,
+          "count": 1,
+          "avg_r": -1.1908323664013665,
+          "gross_avg_r": -0.9615451593264506,
+          "total_return": -0.01190832366401362,
+          "max_drawdown": 0.01190832366401362
+        },
+        {
+          "seed": 20261137,
+          "count": 1,
+          "avg_r": 0.10851907365935176,
+          "gross_avg_r": 0.46827720372321757,
+          "total_return": 0.001085190736593411,
+          "max_drawdown": 0.009884932776520583
+        },
+        {
+          "seed": 20261138,
+          "count": 1,
+          "avg_r": 0.39311001081064206,
+          "gross_avg_r": 0.47406375846444576,
+          "total_return": 0.003931100108106378,
+          "max_drawdown": 0.01124134569415114
+        },
+        {
+          "seed": 20261139,
+          "count": 1,
+          "avg_r": -1.444126159421785,
+          "gross_avg_r": -0.9109015887292047,
+          "total_return": -0.01444126159421788,
+          "max_drawdown": 0.01444126159421788
+        },
+        {
+          "seed": 20261140,
+          "count": 1,
+          "avg_r": -1.1279887834582383,
+          "gross_avg_r": -0.9741101076870594,
+          "total_return": -0.011279887834582336,
+          "max_drawdown": 0.012056775429419964
+        },
+        {
+          "seed": 20261141,
+          "count": 1,
+          "avg_r": -1.1888063369682869,
+          "gross_avg_r": -0.9619502437282564,
+          "total_return": -0.011888063369682844,
+          "max_drawdown": 0.016200635155386833
+        },
+        {
+          "seed": 20261142,
+          "count": 1,
+          "avg_r": -0.14022402726370728,
+          "gross_avg_r": 0.10880107900814573,
+          "total_return": -0.0014022402726370231,
+          "max_drawdown": 0.0025390978589658886
+        },
+        {
+          "seed": 20261143,
+          "count": 1,
+          "avg_r": -1.525997256750884,
+          "gross_avg_r": -0.894532278419538,
+          "total_return": -0.015259972567508884,
+          "max_drawdown": 0.016388497362496035
+        },
+        {
+          "seed": 20261144,
+          "count": 1,
+          "avg_r": -0.13839074232417942,
+          "gross_avg_r": 0.1014677191839036,
+          "total_return": -0.0013839074232417925,
+          "max_drawdown": 0.0026284140208489015
+        },
+        {
+          "seed": 20261145,
+          "count": 1,
+          "avg_r": 1.9129798733893382,
+          "gross_avg_r": 2.1314471705272786,
+          "total_return": 0.01912979873389342,
+          "max_drawdown": 0.04497207814875537
+        },
+        {
+          "seed": 20261146,
+          "count": 1,
+          "avg_r": -1.360422004014015,
+          "gross_avg_r": -0.9276374007407181,
+          "total_return": -0.01360422004014017,
+          "max_drawdown": 0.030603856081125258
+        },
+        {
+          "seed": 20261147,
+          "count": 1,
+          "avg_r": 4.977065462659608,
+          "gross_avg_r": 5.241818662884929,
+          "total_return": 0.049770654626596134,
+          "max_drawdown": 0.011665925971281021
+        },
+        {
+          "seed": 20261148,
+          "count": 1,
+          "avg_r": 4.277812132288204,
+          "gross_avg_r": 4.429540661409819,
+          "total_return": 0.042778121322881946,
+          "max_drawdown": 0.007081802811277349
+        },
+        {
+          "seed": 20261149,
+          "count": 1,
+          "avg_r": 3.472272030274257,
+          "gross_avg_r": 3.634084257485162,
+          "total_return": 0.03472272030274248,
+          "max_drawdown": 0.008110524323313162
+        },
+        {
+          "seed": 20261150,
+          "count": 1,
+          "avg_r": -0.24758676072833624,
+          "gross_avg_r": 0.05059782624343998,
+          "total_return": -0.002475867607283355,
+          "max_drawdown": 0.002475867607283355
+        },
+        {
+          "seed": 20261151,
+          "count": 1,
+          "avg_r": 0.10757277756824805,
+          "gross_avg_r": 0.1990741777975368,
+          "total_return": 0.0010757277756825445,
+          "max_drawdown": 0.002141446530886326
+        },
+        {
+          "seed": 20261152,
+          "count": 1,
+          "avg_r": -1.3356916906584957,
+          "gross_avg_r": -0.9325819805323471,
+          "total_return": -0.013356916906584915,
+          "max_drawdown": 0.01536822273553462
+        },
+        {
+          "seed": 20261153,
+          "count": 1,
+          "avg_r": -1.2447589226623905,
+          "gross_avg_r": -0.9507630816193459,
+          "total_return": -0.012447589226623923,
+          "max_drawdown": 0.013130741565117177
+        },
+        {
+          "seed": 20261154,
+          "count": 1,
+          "avg_r": -1.2449800320198847,
+          "gross_avg_r": -0.9507188730060083,
+          "total_return": -0.012449800320198823,
+          "max_drawdown": 0.012892684862460646
+        },
+        {
+          "seed": 20261155,
+          "count": 1,
+          "avg_r": 0.056988244646049686,
+          "gross_avg_r": 0.3079738800110858,
+          "total_return": 0.0005698824464603902,
+          "max_drawdown": 0.00610590111788778
+        },
+        {
+          "seed": 20261156,
+          "count": 1,
+          "avg_r": -1.0516441663592786,
+          "gross_avg_r": -0.9893744533295894,
+          "total_return": -0.01051644166359278,
+          "max_drawdown": 0.012971010808309869
+        },
+        {
+          "seed": 20261157,
+          "count": 1,
+          "avg_r": -1.4864944796780264,
+          "gross_avg_r": -0.902430465167893,
+          "total_return": -0.014864944796780244,
+          "max_drawdown": 0.016266144194639676
+        },
+        {
+          "seed": 20261158,
+          "count": 1,
+          "avg_r": -1.153100582679383,
+          "gross_avg_r": -0.969089253596971,
+          "total_return": -0.011531005826793783,
+          "max_drawdown": 0.022457825411257404
+        },
+        {
+          "seed": 20261159,
+          "count": 1,
+          "avg_r": -1.3926639503232763,
+          "gross_avg_r": -0.9211909447710223,
+          "total_return": -0.013926639503232807,
+          "max_drawdown": 0.015280413267435455
+        },
+        {
+          "seed": 20261160,
+          "count": 1,
+          "avg_r": 0.1565134674027604,
+          "gross_avg_r": 0.3829972607103994,
+          "total_return": 0.001565134674027524,
+          "max_drawdown": 0.0107341645811726
+        },
+        {
+          "seed": 20261161,
+          "count": 1,
+          "avg_r": -0.30476994535458746,
+          "gross_avg_r": 0.19249992766714286,
+          "total_return": -0.0030476994535458823,
+          "max_drawdown": 0.008094922555163864
+        },
+        {
+          "seed": 20261162,
+          "count": 1,
+          "avg_r": -1.7160947236750075,
+          "gross_avg_r": -0.8565241836623325,
+          "total_return": -0.0171609472367501,
+          "max_drawdown": 0.0171609472367501
+        },
+        {
+          "seed": 20261163,
+          "count": 1,
+          "avg_r": 0.14714932520449792,
+          "gross_avg_r": 0.4080967787492469,
+          "total_return": 0.0014714932520449864,
+          "max_drawdown": 0.012314938039847734
+        },
+        {
+          "seed": 20261164,
+          "count": 1,
+          "avg_r": -1.1908323664013665,
+          "gross_avg_r": -0.9615451593264506,
+          "total_return": -0.01190832366401362,
+          "max_drawdown": 0.01190832366401362
+        },
+        {
+          "seed": 20261165,
+          "count": 1,
+          "avg_r": -1.3139628893846065,
+          "gross_avg_r": -0.9369264378843688,
+          "total_return": -0.013139628893846012,
+          "max_drawdown": 0.013139628893846012
+        },
+        {
+          "seed": 20261166,
+          "count": 1,
+          "avg_r": -1.4714353848313408,
+          "gross_avg_r": -0.9054413811635238,
+          "total_return": -0.014714353848313433,
+          "max_drawdown": 0.014714353848313433
+        },
+        {
+          "seed": 20261167,
+          "count": 1,
+          "avg_r": -1.1921518386453271,
+          "gross_avg_r": -0.9612813439958762,
+          "total_return": -0.011921518386453278,
+          "max_drawdown": 0.013061042808941381
+        },
+        {
+          "seed": 20261168,
+          "count": 1,
+          "avg_r": -1.3822094538096166,
+          "gross_avg_r": -0.9232812172010435,
+          "total_return": -0.01382209453809613,
+          "max_drawdown": 0.01382209453809613
+        },
+        {
+          "seed": 20261169,
+          "count": 1,
+          "avg_r": 4.690748130611564,
+          "gross_avg_r": 4.903614115985329,
+          "total_return": 0.04690748130611566,
+          "max_drawdown": 0.006523530996969451
+        },
+        {
+          "seed": 20261170,
+          "count": 1,
+          "avg_r": -1.3206838166420654,
+          "gross_avg_r": -0.9355826554332284,
+          "total_return": -0.013206838166420654,
+          "max_drawdown": 0.013206838166420654
+        },
+        {
+          "seed": 20261171,
+          "count": 1,
+          "avg_r": 5.883201503411124,
+          "gross_avg_r": 6.207726226766738,
+          "total_return": 0.058832015034111285,
+          "max_drawdown": 0.010008113339761038
+        },
+        {
+          "seed": 20261172,
+          "count": 1,
+          "avg_r": 0.5223662925270673,
+          "gross_avg_r": 0.8501325891617892,
+          "total_return": 0.005223662925270656,
+          "max_drawdown": 0.021870693195007007
+        },
+        {
+          "seed": 20261173,
+          "count": 1,
+          "avg_r": -1.6999200184365464,
+          "gross_avg_r": -0.8597581548420801,
+          "total_return": -0.016999200184365515,
+          "max_drawdown": 0.016999200184365515
+        },
+        {
+          "seed": 20261174,
+          "count": 1,
+          "avg_r": -1.0611190570864095,
+          "gross_avg_r": -0.9874800433177263,
+          "total_return": -0.010611190570864126,
+          "max_drawdown": 0.010611190570864126
+        },
+        {
+          "seed": 20261175,
+          "count": 1,
+          "avg_r": -1.4061685388486012,
+          "gross_avg_r": -0.918490836828321,
+          "total_return": -0.014061685388486067,
+          "max_drawdown": 0.03409148442729126
+        },
+        {
+          "seed": 20261176,
+          "count": 1,
+          "avg_r": -0.12545157571001936,
+          "gross_avg_r": 0.025378097686277017,
+          "total_return": -0.0012545157571002274,
+          "max_drawdown": 0.0012545157571002274
+        },
+        {
+          "seed": 20261177,
+          "count": 1,
+          "avg_r": 0.7598456386217777,
+          "gross_avg_r": 0.9703062353810971,
+          "total_return": 0.0075984563862177,
+          "max_drawdown": 0.005989692163139604
+        },
+        {
+          "seed": 20261178,
+          "count": 1,
+          "avg_r": 2.691153929470579,
+          "gross_avg_r": 2.8496119414205863,
+          "total_return": 0.02691153929470569,
+          "max_drawdown": 0.005351778540513608
+        },
+        {
+          "seed": 20261179,
+          "count": 1,
+          "avg_r": -1.2871735604024592,
+          "gross_avg_r": -0.94228269733858,
+          "total_return": -0.012871735604024548,
+          "max_drawdown": 0.015702706659336485
+        },
+        {
+          "seed": 20261180,
+          "count": 1,
+          "avg_r": 0.007587585796250096,
+          "gross_avg_r": 0.5993073397833472,
+          "total_return": 7.587585796242635e-05,
+          "max_drawdown": 0.007760245053791914
+        },
+        {
+          "seed": 20261181,
+          "count": 1,
+          "avg_r": -1.178904154081863,
+          "gross_avg_r": -0.9639300865506713,
+          "total_return": -0.011789041540818612,
+          "max_drawdown": 0.012817211643263549
+        },
+        {
+          "seed": 20261182,
+          "count": 1,
+          "avg_r": -1.2167963730090263,
+          "gross_avg_r": -0.9563539148591387,
+          "total_return": -0.012167963730090214,
+          "max_drawdown": 0.01657357048341601
+        },
+        {
+          "seed": 20261183,
+          "count": 1,
+          "avg_r": 0.022218174480610742,
+          "gross_avg_r": 0.17318283582265337,
+          "total_return": 0.00022218174480603814,
+          "max_drawdown": 0.008721204076147626
+        },
+        {
+          "seed": 20261184,
+          "count": 1,
+          "avg_r": 0.7918582860155994,
+          "gross_avg_r": 1.0782881376533546,
+          "total_return": 0.00791858286015601,
+          "max_drawdown": 0.0321916947359846
+        },
+        {
+          "seed": 20261185,
+          "count": 1,
+          "avg_r": -1.3841893554010198,
+          "gross_avg_r": -0.9228853556016501,
+          "total_return": -0.01384189355401022,
+          "max_drawdown": 0.017564503445861912
+        },
+        {
+          "seed": 20261186,
+          "count": 1,
+          "avg_r": -1.6029236413156696,
+          "gross_avg_r": -0.8791516141677931,
+          "total_return": -0.016029236413156678,
+          "max_drawdown": 0.016029236413156678
+        },
+        {
+          "seed": 20261187,
+          "count": 1,
+          "avg_r": -1.4042511771881323,
+          "gross_avg_r": -0.9188741941915461,
+          "total_return": -0.014042511771881316,
+          "max_drawdown": 0.015280844933408866
+        },
+        {
+          "seed": 20261188,
+          "count": 1,
+          "avg_r": -1.2961825124724329,
+          "gross_avg_r": -0.9404814471195196,
+          "total_return": -0.012961825124724324,
+          "max_drawdown": 0.015244409796870695
+        },
+        {
+          "seed": 20261189,
+          "count": 1,
+          "avg_r": -1.1830108790359646,
+          "gross_avg_r": -0.963108987807364,
+          "total_return": -0.011830108790359617,
+          "max_drawdown": 0.01416748499930176
+        },
+        {
+          "seed": 20261190,
+          "count": 1,
+          "avg_r": -1.4205266167684953,
+          "gross_avg_r": -0.9156200821836528,
+          "total_return": -0.014205266167684916,
+          "max_drawdown": 0.02711667716987609
+        },
+        {
+          "seed": 20261191,
+          "count": 1,
+          "avg_r": -1.129270071594624,
+          "gross_avg_r": -0.9738539268884001,
+          "total_return": -0.011292700715946236,
+          "max_drawdown": 0.01900160409260121
+        },
+        {
+          "seed": 20261192,
+          "count": 1,
+          "avg_r": 0.2788533676009365,
+          "gross_avg_r": 0.40328656991238193,
+          "total_return": 0.002788533676009397,
+          "max_drawdown": 0.010831253779240324
+        },
+        {
+          "seed": 20261193,
+          "count": 1,
+          "avg_r": -1.1608822059302724,
+          "gross_avg_r": -0.9675333955486215,
+          "total_return": -0.011608822059302693,
+          "max_drawdown": 0.012931901165674775
+        },
+        {
+          "seed": 20261194,
+          "count": 1,
+          "avg_r": -0.07719767109306304,
+          "gross_avg_r": 0.06295452949863987,
+          "total_return": -0.0007719767109306552,
+          "max_drawdown": 0.0034125422649925463
+        },
+        {
+          "seed": 20261195,
+          "count": 1,
+          "avg_r": -2.18138671912742,
+          "gross_avg_r": -0.7634936844185705,
+          "total_return": -0.021813867191274205,
+          "max_drawdown": 0.021813867191274205
+        },
+        {
+          "seed": 20261196,
+          "count": 1,
+          "avg_r": -1.0737025078351508,
+          "gross_avg_r": -0.9849641076970718,
+          "total_return": -0.010737025078351503,
+          "max_drawdown": 0.010737025078351503
+        },
+        {
+          "seed": 20261197,
+          "count": 1,
+          "avg_r": 0.03793158419888414,
+          "gross_avg_r": 0.6016969177402401,
+          "total_return": 0.0003793158419889142,
+          "max_drawdown": 0.013526485809848277
+        },
+        {
+          "seed": 20261198,
+          "count": 1,
+          "avg_r": -1.360422004014015,
+          "gross_avg_r": -0.9276374007407181,
+          "total_return": -0.01360422004014017,
+          "max_drawdown": 0.030603856081125258
+        },
+        {
+          "seed": 20261199,
+          "count": 1,
+          "avg_r": -1.2801865650279525,
+          "gross_avg_r": -0.9436796774591423,
+          "total_return": -0.01280186565027952,
+          "max_drawdown": 0.01280186565027952
+        },
+        {
+          "seed": 20261200,
+          "count": 1,
+          "avg_r": -1.241752311263997,
+          "gross_avg_r": -0.9513642236165364,
+          "total_return": -0.012417523112639994,
+          "max_drawdown": 0.012417523112639994
+        },
+        {
+          "seed": 20261201,
+          "count": 1,
+          "avg_r": -1.3528939311078148,
+          "gross_avg_r": -0.9291425639235238,
+          "total_return": -0.013528939311078125,
+          "max_drawdown": 0.029548382141569296
+        },
+        {
+          "seed": 20261202,
+          "count": 1,
+          "avg_r": 3.555448462249001,
+          "gross_avg_r": 3.9769904830900904,
+          "total_return": 0.03555448462249,
+          "max_drawdown": 0.07984784978185522
+        },
+        {
+          "seed": 20261203,
+          "count": 1,
+          "avg_r": -1.464339832412702,
+          "gross_avg_r": -0.90686006618361,
+          "total_return": -0.014643398324126977,
+          "max_drawdown": 0.014643398324126977
+        },
+        {
+          "seed": 20261204,
+          "count": 1,
+          "avg_r": -1.119058320936756,
+          "gross_avg_r": -0.9758956647028038,
+          "total_return": -0.01119058320936761,
+          "max_drawdown": 0.011520244993074802
+        },
+        {
+          "seed": 20261205,
+          "count": 1,
+          "avg_r": -1.2481537368196995,
+          "gross_avg_r": -0.9500843223477942,
+          "total_return": -0.012481537368197015,
+          "max_drawdown": 0.021198731407830018
+        },
+        {
+          "seed": 20261206,
+          "count": 1,
+          "avg_r": -0.24758676072833624,
+          "gross_avg_r": 0.05059782624343998,
+          "total_return": -0.002475867607283355,
+          "max_drawdown": 0.002475867607283355
+        },
+        {
+          "seed": 20261207,
+          "count": 1,
+          "avg_r": -1.9511925307160936,
+          "gross_avg_r": -0.809518719192923,
+          "total_return": -0.01951192530716095,
+          "max_drawdown": 0.01951192530716095
+        },
+        {
+          "seed": 20261208,
+          "count": 1,
+          "avg_r": -0.1389241807527469,
+          "gross_avg_r": 0.10642646487600604,
+          "total_return": -0.0013892418075274193,
+          "max_drawdown": 0.0055478185914636935
+        },
+        {
+          "seed": 20261209,
+          "count": 1,
+          "avg_r": -0.10767088367539372,
+          "gross_avg_r": 0.05572500238611735,
+          "total_return": -0.0010767088367539257,
+          "max_drawdown": 0.002035378738777349
+        },
+        {
+          "seed": 20261210,
+          "count": 1,
+          "avg_r": -1.8422206533870054,
+          "gross_avg_r": -0.8313065604851433,
+          "total_return": -0.018422206533870056,
+          "max_drawdown": 0.02239706558966781
+        },
+        {
+          "seed": 20261211,
+          "count": 1,
+          "avg_r": 6.963384413815834,
+          "gross_avg_r": 7.314682707449947,
+          "total_return": 0.06963384413815832,
+          "max_drawdown": 0.010783644792670466
+        },
+        {
+          "seed": 20261212,
+          "count": 1,
+          "avg_r": -1.3200486638756843,
+          "gross_avg_r": -0.9357096479014695,
+          "total_return": -0.013200486638756836,
+          "max_drawdown": 0.019151025551373935
+        },
+        {
+          "seed": 20261213,
+          "count": 1,
+          "avg_r": -1.3919910695702016,
+          "gross_avg_r": -0.9213254805743452,
+          "total_return": -0.013919910695701976,
+          "max_drawdown": 0.013919910695701976
+        },
+        {
+          "seed": 20261214,
+          "count": 1,
+          "avg_r": -1.2871735604024592,
+          "gross_avg_r": -0.94228269733858,
+          "total_return": -0.012871735604024548,
+          "max_drawdown": 0.015702706659336485
+        },
+        {
+          "seed": 20261215,
+          "count": 1,
+          "avg_r": 0.16513158794025456,
+          "gross_avg_r": 0.3301581710477307,
+          "total_return": 0.0016513158794024818,
+          "max_drawdown": 0.010308928199310619
+        },
+        {
+          "seed": 20261216,
+          "count": 1,
+          "avg_r": -0.2770989831365,
+          "gross_avg_r": 0.08601158492434735,
+          "total_return": -0.002770989831365034,
+          "max_drawdown": 0.002770989831365034
+        },
+        {
+          "seed": 20261217,
+          "count": 1,
+          "avg_r": 9.26994667023448,
+          "gross_avg_r": 9.64208116660728,
+          "total_return": 0.09269946670234486,
+          "max_drawdown": 0.011060123430626345
+        },
+        {
+          "seed": 20261218,
+          "count": 1,
+          "avg_r": 7.502715086345347,
+          "gross_avg_r": 8.032220745886473,
+          "total_return": 0.07502715086345346,
+          "max_drawdown": 0.008317851409401777
+        },
+        {
+          "seed": 20261219,
+          "count": 1,
+          "avg_r": -1.442696647737091,
+          "gross_avg_r": -0.9111874053497241,
+          "total_return": -0.014426966477370962,
+          "max_drawdown": 0.014782765629480776
+        },
+        {
+          "seed": 20261220,
+          "count": 1,
+          "avg_r": -1.2788245420235398,
+          "gross_avg_r": -0.9439520003903696,
+          "total_return": -0.012788245420235378,
+          "max_drawdown": 0.014358359312127256
+        },
+        {
+          "seed": 20261221,
+          "count": 1,
+          "avg_r": -0.060601938389129376,
+          "gross_avg_r": 0.1360591532809403,
+          "total_return": -0.0006060193838912653,
+          "max_drawdown": 0.0038224698020238312
+        },
+        {
+          "seed": 20261222,
+          "count": 1,
+          "avg_r": -1.150822846259257,
+          "gross_avg_r": -0.9695446643033294,
+          "total_return": -0.011508228462592585,
+          "max_drawdown": 0.011508228462592585
+        },
+        {
+          "seed": 20261223,
+          "count": 1,
+          "avg_r": 2.1719771732853133,
+          "gross_avg_r": 2.421130096348231,
+          "total_return": 0.02171977173285322,
+          "max_drawdown": 0.050671714680458835
+        },
+        {
+          "seed": 20261224,
+          "count": 1,
+          "avg_r": -0.13839074232417942,
+          "gross_avg_r": 0.1014677191839036,
+          "total_return": -0.0013839074232417925,
+          "max_drawdown": 0.0026284140208489015
+        },
+        {
+          "seed": 20261225,
+          "count": 1,
+          "avg_r": -1.2768922780282537,
+          "gross_avg_r": -0.9443383373269819,
+          "total_return": -0.012768922780282521,
+          "max_drawdown": 0.012768922780282521
+        },
+        {
+          "seed": 20261226,
+          "count": 1,
+          "avg_r": 7.502715086345347,
+          "gross_avg_r": 8.032220745886473,
+          "total_return": 0.07502715086345346,
+          "max_drawdown": 0.008317851409401777
+        },
+        {
+          "seed": 20261227,
+          "count": 1,
+          "avg_r": 3.178177106484827,
+          "gross_avg_r": 3.4030931211072875,
+          "total_return": 0.03178177106484825,
+          "max_drawdown": 0.006992709282025111
+        },
+        {
+          "seed": 20261228,
+          "count": 1,
+          "avg_r": -1.4139393033396686,
+          "gross_avg_r": -0.9169371498808256,
+          "total_return": -0.01413939303339673,
+          "max_drawdown": 0.017142097924242816
+        },
+        {
+          "seed": 20261229,
+          "count": 1,
+          "avg_r": -1.129270071594624,
+          "gross_avg_r": -0.9738539268884001,
+          "total_return": -0.011292700715946236,
+          "max_drawdown": 0.01900160409260121
+        },
+        {
+          "seed": 20261230,
+          "count": 1,
+          "avg_r": 0.3286829707302218,
+          "gross_avg_r": 0.5621237486192842,
+          "total_return": 0.003286829707302319,
+          "max_drawdown": 0.002094648464587512
+        },
+        {
+          "seed": 20261231,
+          "count": 1,
+          "avg_r": -0.10868842647846577,
+          "gross_avg_r": 0.15735878363826777,
+          "total_return": -0.0010868842647846488,
+          "max_drawdown": 0.0046687128679973044
+        },
+        {
+          "seed": 20261232,
+          "count": 1,
+          "avg_r": -1.2411146701935423,
+          "gross_avg_r": -0.9514917135963887,
+          "total_return": -0.012411146701935438,
+          "max_drawdown": 0.012411146701935438
+        },
+        {
+          "seed": 20261233,
+          "count": 1,
+          "avg_r": -1.2027261565475782,
+          "gross_avg_r": -0.9591671144728624,
+          "total_return": -0.012027261565475733,
+          "max_drawdown": 0.017489682568332943
+        },
+        {
+          "seed": 20261234,
+          "count": 1,
+          "avg_r": 0.41053829960318355,
+          "gross_avg_r": 0.4966674859441202,
+          "total_return": 0.004105382996031803,
+          "max_drawdown": 0.01179827010687684
+        },
+        {
+          "seed": 20261235,
+          "count": 1,
+          "avg_r": -0.13839074232417942,
+          "gross_avg_r": 0.1014677191839036,
+          "total_return": -0.0013839074232417925,
+          "max_drawdown": 0.0026284140208489015
+        },
+        {
+          "seed": 20261236,
+          "count": 1,
+          "avg_r": -1.2267631940292858,
+          "gross_avg_r": -0.9543611482857726,
+          "total_return": -0.0122676319402929,
+          "max_drawdown": 0.0122676319402929
+        },
+        {
+          "seed": 20261237,
+          "count": 1,
+          "avg_r": 0.8106778889211798,
+          "gross_avg_r": 1.151107050419041,
+          "total_return": 0.008106778889211741,
+          "max_drawdown": 0.035585090865185465
+        },
+        {
+          "seed": 20261238,
+          "count": 1,
+          "avg_r": 0.16513158794025456,
+          "gross_avg_r": 0.3301581710477307,
+          "total_return": 0.0016513158794024818,
+          "max_drawdown": 0.010308928199310619
+        },
+        {
+          "seed": 20261239,
+          "count": 1,
+          "avg_r": -1.2589586768934282,
+          "gross_avg_r": -0.9479239822190453,
+          "total_return": -0.012589586768934291,
+          "max_drawdown": 0.012589586768934291
+        },
+        {
+          "seed": 20261240,
+          "count": 1,
+          "avg_r": -0.038959659639454004,
+          "gross_avg_r": 0.026917497378087574,
+          "total_return": -0.00038959659639459243,
+          "max_drawdown": 0.0015197161032591833
+        },
+        {
+          "seed": 20261241,
+          "count": 1,
+          "avg_r": -1.3250046463454397,
+          "gross_avg_r": -0.9347187485782283,
+          "total_return": -0.013250046463454401,
+          "max_drawdown": 0.013250046463454401
+        },
+        {
+          "seed": 20261242,
+          "count": 1,
+          "avg_r": 4.876842312275426,
+          "gross_avg_r": 5.136498948479833,
+          "total_return": 0.04876842312275431,
+          "max_drawdown": 0.008029222957964155
+        },
+        {
+          "seed": 20261243,
+          "count": 1,
+          "avg_r": -1.2806007347296486,
+          "gross_avg_r": -0.9435968683532476,
+          "total_return": -0.012806007347296533,
+          "max_drawdown": 0.013414559141444737
+        },
+        {
+          "seed": 20261244,
+          "count": 1,
+          "avg_r": 5.0275186517451855,
+          "gross_avg_r": 5.607604690423159,
+          "total_return": 0.050275186517451775,
+          "max_drawdown": 0.10740599166574949
+        },
+        {
+          "seed": 20261245,
+          "count": 1,
+          "avg_r": -1.275306983766427,
+          "gross_avg_r": -0.9446553011219233,
+          "total_return": -0.012753069837664222,
+          "max_drawdown": 0.012753069837664222
+        },
+        {
+          "seed": 20261246,
+          "count": 1,
+          "avg_r": -1.3029755834187653,
+          "gross_avg_r": -0.9391232402564975,
+          "total_return": -0.01302975583418764,
+          "max_drawdown": 0.021234390017158655
+        },
+        {
+          "seed": 20261247,
+          "count": 1,
+          "avg_r": 0.461548918471226,
+          "gross_avg_r": 0.6387246271000115,
+          "total_return": 0.004615489184712329,
+          "max_drawdown": 0.0029788300930974065
+        },
+        {
+          "seed": 20261248,
+          "count": 1,
+          "avg_r": -1.4864944796780264,
+          "gross_avg_r": -0.902430465167893,
+          "total_return": -0.014864944796780244,
+          "max_drawdown": 0.016266144194639676
+        },
+        {
+          "seed": 20261249,
+          "count": 1,
+          "avg_r": -1.2739790951058922,
+          "gross_avg_r": -0.9449207992311409,
+          "total_return": -0.012739790951058927,
+          "max_drawdown": 0.013917296493537346
+        },
+        {
+          "seed": 20261250,
+          "count": 1,
+          "avg_r": -1.2447589226623905,
+          "gross_avg_r": -0.9507630816193459,
+          "total_return": -0.012447589226623923,
+          "max_drawdown": 0.013130741565117177
+        },
+        {
+          "seed": 20261251,
+          "count": 1,
+          "avg_r": -0.027511670612352646,
+          "gross_avg_r": 0.19927817785447513,
+          "total_return": -0.0002751167061235682,
+          "max_drawdown": 0.012657251996793906
+        },
+        {
+          "seed": 20261252,
+          "count": 1,
+          "avg_r": -1.2481537368196995,
+          "gross_avg_r": -0.9500843223477942,
+          "total_return": -0.012481537368197015,
+          "max_drawdown": 0.021198731407830018
+        },
+        {
+          "seed": 20261253,
+          "count": 1,
+          "avg_r": 0.02300704375439864,
+          "gross_avg_r": 0.13622560940194828,
+          "total_return": 0.00023007043754397216,
+          "max_drawdown": 0.007269391920362911
+        },
+        {
+          "seed": 20261254,
+          "count": 1,
+          "avg_r": -1.3220790345550426,
+          "gross_avg_r": -0.9353036955107215,
+          "total_return": -0.01322079034555046,
+          "max_drawdown": 0.028083380943688785
+        },
+        {
+          "seed": 20261255,
+          "count": 1,
+          "avg_r": -0.2973290008628737,
+          "gross_avg_r": 0.08413029409648905,
+          "total_return": -0.0029732900086287817,
+          "max_drawdown": 0.0029732900086287817
+        },
+        {
+          "seed": 20261256,
+          "count": 1,
+          "avg_r": 5.798892089682977,
+          "gross_avg_r": 6.38602417650546,
+          "total_return": 0.05798892089682983,
+          "max_drawdown": 0.006813397622172479
+        },
+        {
+          "seed": 20261257,
+          "count": 1,
+          "avg_r": -1.1436700117644023,
+          "gross_avg_r": -0.9709748023039143,
+          "total_return": -0.011436700117643972,
+          "max_drawdown": 0.013891932140104979
+        },
+        {
+          "seed": 20261258,
+          "count": 1,
+          "avg_r": -2.648295519971112,
+          "gross_avg_r": -0.6701399210434421,
+          "total_return": -0.02648295519971111,
+          "max_drawdown": 0.02648295519971111
+        },
+        {
+          "seed": 20261259,
+          "count": 1,
+          "avg_r": 0.4703663784244668,
+          "gross_avg_r": 0.6758149997650056,
+          "total_return": 0.004703663784244583,
+          "max_drawdown": 0.021489938067912884
+        },
+        {
+          "seed": 20261260,
+          "count": 1,
+          "avg_r": -0.13839074232417942,
+          "gross_avg_r": 0.1014677191839036,
+          "total_return": -0.0013839074232417925,
+          "max_drawdown": 0.0026284140208489015
+        },
+        {
+          "seed": 20261261,
+          "count": 1,
+          "avg_r": -1.443433228785193,
+          "gross_avg_r": -0.9110401333070014,
+          "total_return": -0.014434332287851959,
+          "max_drawdown": 0.037394182580021806
+        },
+        {
+          "seed": 20261262,
+          "count": 1,
+          "avg_r": -1.3220790345550426,
+          "gross_avg_r": -0.9353036955107215,
+          "total_return": -0.01322079034555046,
+          "max_drawdown": 0.028083380943688785
+        },
+        {
+          "seed": 20261263,
+          "count": 1,
+          "avg_r": 3.472272030274257,
+          "gross_avg_r": 3.634084257485162,
+          "total_return": 0.03472272030274248,
+          "max_drawdown": 0.008110524323313162
+        },
+        {
+          "seed": 20261264,
+          "count": 1,
+          "avg_r": -1.493057785213432,
+          "gross_avg_r": -0.9011181976098571,
+          "total_return": -0.014930577852134364,
+          "max_drawdown": 0.015165892997860864
+        },
+        {
+          "seed": 20261265,
+          "count": 1,
+          "avg_r": 0.008050591578455623,
+          "gross_avg_r": 0.08788037561870614,
+          "total_return": 8.050591578445676e-05,
+          "max_drawdown": 0.0036028153046219202
+        },
+        {
+          "seed": 20261266,
+          "count": 1,
+          "avg_r": -1.2532646896678556,
+          "gross_avg_r": -0.9490624382411971,
+          "total_return": -0.012532646896678545,
+          "max_drawdown": 0.012532646896678545
+        },
+        {
+          "seed": 20261267,
+          "count": 1,
+          "avg_r": 0.12071117886101775,
+          "gross_avg_r": 0.3280150145747321,
+          "total_return": 0.0012071117886101046,
+          "max_drawdown": 0.010622253991742103
+        },
+        {
+          "seed": 20261268,
+          "count": 1,
+          "avg_r": -1.444126159421785,
+          "gross_avg_r": -0.9109015887292047,
+          "total_return": -0.01444126159421788,
+          "max_drawdown": 0.01444126159421788
+        },
+        {
+          "seed": 20261269,
+          "count": 1,
+          "avg_r": -1.3892732928596274,
+          "gross_avg_r": -0.9218688729530788,
+          "total_return": -0.013892732928596274,
+          "max_drawdown": 0.0142209261736439
+        },
+        {
+          "seed": 20261270,
+          "count": 1,
+          "avg_r": 0.5424899711358308,
+          "gross_avg_r": 0.8136188328701988,
+          "total_return": 0.0054248997113584,
+          "max_drawdown": 0.019723930172410586
+        },
+        {
+          "seed": 20261271,
+          "count": 1,
+          "avg_r": -1.1744369888068946,
+          "gross_avg_r": -0.9648232517454257,
+          "total_return": -0.011744369888068928,
+          "max_drawdown": 0.011744369888068928
+        },
+        {
+          "seed": 20261272,
+          "count": 1,
+          "avg_r": 8.33363621970932,
+          "gross_avg_r": 8.681782882153863,
+          "total_return": 0.08333636219709328,
+          "max_drawdown": 0.01041006494412744
+        },
+        {
+          "seed": 20261273,
+          "count": 1,
+          "avg_r": -1.2532646896678556,
+          "gross_avg_r": -0.9490624382411971,
+          "total_return": -0.012532646896678545,
+          "max_drawdown": 0.012532646896678545
+        },
+        {
+          "seed": 20261274,
+          "count": 1,
+          "avg_r": -1.3527449970795373,
+          "gross_avg_r": -0.9291723417987978,
+          "total_return": -0.013527449970795358,
+          "max_drawdown": 0.029536202317697158
+        },
+        {
+          "seed": 20261275,
+          "count": 1,
+          "avg_r": 8.33363621970932,
+          "gross_avg_r": 8.681782882153863,
+          "total_return": 0.08333636219709328,
+          "max_drawdown": 0.01041006494412744
+        },
+        {
+          "seed": 20261276,
+          "count": 1,
+          "avg_r": 0.2791958008584288,
+          "gross_avg_r": 0.41595432684180206,
+          "total_return": 0.0027919580085842277,
+          "max_drawdown": 0.011355270581532406
+        },
+        {
+          "seed": 20261277,
+          "count": 1,
+          "avg_r": -1.3603195916944402,
+          "gross_avg_r": -0.9276578770637967,
+          "total_return": -0.013603195916944366,
+          "max_drawdown": 0.013603195916944366
+        },
+        {
+          "seed": 20261278,
+          "count": 1,
+          "avg_r": -1.477039469963654,
+          "gross_avg_r": -0.9043209001693076,
+          "total_return": -0.014770394699636591,
+          "max_drawdown": 0.01883864142903413
+        },
+        {
+          "seed": 20261279,
+          "count": 1,
+          "avg_r": -1.3965740223058218,
+          "gross_avg_r": -0.9204091648303179,
+          "total_return": -0.013965740223058187,
+          "max_drawdown": 0.019926536142756746
+        },
+        {
+          "seed": 20261280,
+          "count": 1,
+          "avg_r": -1.3926639503232763,
+          "gross_avg_r": -0.9211909447710223,
+          "total_return": -0.013926639503232807,
+          "max_drawdown": 0.015280413267435455
+        },
+        {
+          "seed": 20261281,
+          "count": 1,
+          "avg_r": -1.4040472763539014,
+          "gross_avg_r": -0.9189149621320801,
+          "total_return": -0.014040472763539036,
+          "max_drawdown": 0.034206039690812484
+        },
+        {
+          "seed": 20261282,
+          "count": 1,
+          "avg_r": -1.2563626049773575,
+          "gross_avg_r": -0.9484430409365545,
+          "total_return": -0.012563626049773569,
+          "max_drawdown": 0.012563626049773569
+        },
+        {
+          "seed": 20261283,
+          "count": 1,
+          "avg_r": 3.467693738769185,
+          "gross_avg_r": 3.68254358336189,
+          "total_return": 0.03467693738769184,
+          "max_drawdown": 0.006672179525403887
+        },
+        {
+          "seed": 20261284,
+          "count": 1,
+          "avg_r": -0.27059832929444383,
+          "gross_avg_r": 0.16818169435695637,
+          "total_return": -0.0027059832929444694,
+          "max_drawdown": 0.006226000871726867
+        },
+        {
+          "seed": 20261285,
+          "count": 1,
+          "avg_r": -1.4230496526104162,
+          "gross_avg_r": -0.9151156263015903,
+          "total_return": -0.014230496526104197,
+          "max_drawdown": 0.014230496526104197
+        },
+        {
+          "seed": 20261286,
+          "count": 1,
+          "avg_r": 0.09018421516531135,
+          "gross_avg_r": 0.25405330790541103,
+          "total_return": 0.0009018421516531205,
+          "max_drawdown": 0.009505788425833939
+        },
+        {
+          "seed": 20261287,
+          "count": 1,
+          "avg_r": -1.5400511007624573,
+          "gross_avg_r": -0.8917223523140633,
+          "total_return": -0.015400511007624518,
+          "max_drawdown": 0.017087471957557887
+        },
+        {
+          "seed": 20261288,
+          "count": 1,
+          "avg_r": 8.975080663202926,
+          "gross_avg_r": 9.4368230447317,
+          "total_return": 0.08975080663202917,
+          "max_drawdown": 0.014084313507865431
+        },
+        {
+          "seed": 20261289,
+          "count": 1,
+          "avg_r": -1.32339696190337,
+          "gross_avg_r": -0.935040189066626,
+          "total_return": -0.01323396961903367,
+          "max_drawdown": 0.015357040073064265
+        },
+        {
+          "seed": 20261290,
+          "count": 1,
+          "avg_r": -1.4286640146132754,
+          "gross_avg_r": -0.91399309054951,
+          "total_return": -0.01428664014613279,
+          "max_drawdown": 0.01428664014613279
+        },
+        {
+          "seed": 20261291,
+          "count": 1,
+          "avg_r": -2.0788402907705743,
+          "gross_avg_r": -0.783996821199241,
+          "total_return": -0.020788402907705783,
+          "max_drawdown": 0.050860859927639446
+        },
+        {
+          "seed": 20261292,
+          "count": 1,
+          "avg_r": -1.0419297397200467,
+          "gross_avg_r": -0.9913167561608194,
+          "total_return": -0.010419297397200489,
+          "max_drawdown": 0.010508073186677236
+        },
+        {
+          "seed": 20261293,
+          "count": 1,
+          "avg_r": -1.5845114812722727,
+          "gross_avg_r": -0.8828329421462057,
+          "total_return": -0.01584511481272277,
+          "max_drawdown": 0.020173019111523027
+        },
+        {
+          "seed": 20261294,
+          "count": 1,
+          "avg_r": -1.2305020796870623,
+          "gross_avg_r": -0.9536135953453474,
+          "total_return": -0.01230502079687057,
+          "max_drawdown": 0.01780674824456152
+        },
+        {
+          "seed": 20261295,
+          "count": 1,
+          "avg_r": 5.0275186517451855,
+          "gross_avg_r": 5.607604690423159,
+          "total_return": 0.050275186517451775,
+          "max_drawdown": 0.10740599166574949
+        },
+        {
+          "seed": 20261296,
+          "count": 1,
+          "avg_r": -1.3289882355661462,
+          "gross_avg_r": -0.9339222695981156,
+          "total_return": -0.01328988235566142,
+          "max_drawdown": 0.0221880767031708
+        },
+        {
+          "seed": 20261297,
+          "count": 1,
+          "avg_r": -1.1888063369682869,
+          "gross_avg_r": -0.9619502437282564,
+          "total_return": -0.011888063369682844,
+          "max_drawdown": 0.016200635155386833
+        },
+        {
+          "seed": 20261298,
+          "count": 1,
+          "avg_r": 1.6634738679169572,
+          "gross_avg_r": 1.9106601495074773,
+          "total_return": 0.016634738679169647,
+          "max_drawdown": 0.004563381936912414
+        },
+        {
+          "seed": 20261299,
+          "count": 1,
+          "avg_r": -1.304122223189745,
+          "gross_avg_r": -0.9388939810571377,
+          "total_return": -0.01304122223189741,
+          "max_drawdown": 0.01304122223189741
+        },
+        {
+          "seed": 20261300,
+          "count": 1,
+          "avg_r": -0.10474898870622837,
+          "gross_avg_r": 0.08277599207030992,
+          "total_return": -0.0010474898870622695,
+          "max_drawdown": 0.00412246128995597
+        },
+        {
+          "seed": 20261301,
+          "count": 1,
+          "avg_r": 4.670120684647827,
+          "gross_avg_r": 5.022143566927568,
+          "total_return": 0.04670120684647827,
+          "max_drawdown": 0.009560531855898113
+        },
+        {
+          "seed": 20261302,
+          "count": 1,
+          "avg_r": 2.889143865285428,
+          "gross_avg_r": 3.03005802952244,
+          "total_return": 0.028891438652854262,
+          "max_drawdown": 0.007066120420772926
+        },
+        {
+          "seed": 20261303,
+          "count": 1,
+          "avg_r": -1.2664438706324972,
+          "gross_avg_r": -0.946427392298553,
+          "total_return": -0.012664438706324943,
+          "max_drawdown": 0.02290200982378021
+        },
+        {
+          "seed": 20261304,
+          "count": 1,
+          "avg_r": -0.049985552523946805,
+          "gross_avg_r": 0.012674597419189627,
+          "total_return": -0.0004998555252394565,
+          "max_drawdown": 0.0004998555252394565
+        },
+        {
+          "seed": 20261305,
+          "count": 1,
+          "avg_r": -0.15621873276120368,
+          "gross_avg_r": 0.0725966120347584,
+          "total_return": -0.0015621873276120413,
+          "max_drawdown": 0.0015621873276120413
+        },
+        {
+          "seed": 20261306,
+          "count": 1,
+          "avg_r": -1.2980426665321034,
+          "gross_avg_r": -0.9401095278461747,
+          "total_return": -0.012980426665321065,
+          "max_drawdown": 0.012980426665321065
+        },
+        {
+          "seed": 20261307,
+          "count": 1,
+          "avg_r": 5.050217487285773,
+          "gross_avg_r": 5.352965126795695,
+          "total_return": 0.0505021748728578,
+          "max_drawdown": 0.009367024352698983
+        },
+        {
+          "seed": 20261308,
+          "count": 1,
+          "avg_r": -1.4525396964347466,
+          "gross_avg_r": -0.9092193858192434,
+          "total_return": -0.014525396964347514,
+          "max_drawdown": 0.03355768851599028
+        },
+        {
+          "seed": 20261309,
+          "count": 1,
+          "avg_r": -1.1350295068083711,
+          "gross_avg_r": -0.9727023851930119,
+          "total_return": -0.011350295068083716,
+          "max_drawdown": 0.011350295068083716
+        },
+        {
+          "seed": 20261310,
+          "count": 1,
+          "avg_r": 0.35437894931632175,
+          "gross_avg_r": 0.5306112685154613,
+          "total_return": 0.003543789493163141,
+          "max_drawdown": 0.01291212239127959
+        },
+        {
+          "seed": 20261311,
+          "count": 1,
+          "avg_r": -1.1553481160065302,
+          "gross_avg_r": -0.9686398816981807,
+          "total_return": -0.011553481160065271,
+          "max_drawdown": 0.011553481160065271
+        },
+        {
+          "seed": 20261312,
+          "count": 1,
+          "avg_r": 8.615161551933056,
+          "gross_avg_r": 8.943814495067286,
+          "total_return": 0.08615161551933048,
+          "max_drawdown": 0.015249623555379732
+        },
+        {
+          "seed": 20261313,
+          "count": 1,
+          "avg_r": -1.2176158054750659,
+          "gross_avg_r": -0.9561900775007514,
+          "total_return": -0.012176158054750696,
+          "max_drawdown": 0.0187612195967084
+        }
+      ],
+      "methodology": "均匀抽同月1h入场时间，非重叠单仓且等N；同0.1%低点缓冲、同因果Fib/阻力三目标、同成本/保本/资金费。随机时点没有跌破/回踩事件，低点参考改为此前6根完整1h最低价，因此并非完全相同形态止损；未匹配风险距离，结果仅描述。200种子为20261114至20261313；不筛RR/趋势/量/跳过。"
+    }
+  },
+  "viewer_bytes": 1362210,
+  "runtime_seconds": 18.10895458399318
+}

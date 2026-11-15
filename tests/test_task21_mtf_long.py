@@ -167,3 +167,17 @@ def test_funding_during_missing_minutes_settles_at_next_observed_open():
     t,_=simulate_trade(b,candidate(b),funding=funding,risk=dict(fee_rate=0,slippage_rate=0))
     assert t['funding']==pytest.approx(.102)
     assert t['missing_minutes']==1
+
+
+def test_cli_window_override_keeps_defaults_and_cap():
+    from scripts.run_task21 import parse_args, START, END, CAP, ROOT
+    defaults= parse_args([])
+    assert (defaults.start,defaults.end,defaults.cap)==(START,END,CAP)
+    assert defaults.output==ROOT/'reports/mtf_long_v1'
+    args=parse_args(['--start','2018-07-01','--end','2018-08-01','--out','reports/example'])
+    assert args.start==pd.Timestamp('2018-07-01',tz='UTC')
+    assert args.end==pd.Timestamp('2018-08-01',tz='UTC')
+    assert args.cap==pd.Timestamp('2018-08-31',tz='UTC')
+    assert str(args.output)=='reports/example'
+    with pytest.raises(SystemExit):
+        parse_args(['--start','2022-03-01','--end','2022-02-01'])
