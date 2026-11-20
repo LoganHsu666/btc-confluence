@@ -1,0 +1,2208 @@
+{
+  "case_id": "247712_t0161",
+  "t_open_utc": "2024-01-23T03:00:00+00:00",
+  "t_close_utc": "2024-01-23T03:59:59.999000+00:00",
+  "ray_right_is_anchor": false,
+  "reference_horizontal": [
+    {
+      "line_id": "H1",
+      "type": "horizontal",
+      "labeled_price": 43385.4,
+      "mapped_price": 43351.4,
+      "y": 208.0,
+      "y_err": 2.0,
+      "role": "reference_axis_label",
+      "note": "轴标签价，不是某根 K 线的 OHLC，也不是光标价"
+    },
+    {
+      "line_id": "H2",
+      "type": "horizontal",
+      "labeled_price": 40774.1,
+      "mapped_price": 40764.6,
+      "y": 312.0,
+      "y_err": 2.0,
+      "role": "reference_axis_label",
+      "note": "轴标签价，不是某根 K 线的 OHLC，也不是光标价"
+    }
+  ],
+  "reference_trend_endpoints": {
+    "line_id": "L1",
+    "type": "downtrend_line",
+    "equation_px": {
+      "m": 0.2537313432835821,
+      "c": 130.1044776119403,
+      "form": "y = m*x + c"
+    },
+    "left": {
+      "id": "A",
+      "role": "visible_left_endpoint",
+      "x": 293.0,
+      "y": 204.0,
+      "mapped_price": 43451.0,
+      "mapped_time_utc": "2024-01-16T10:21:10.298097605+00:00",
+      "time_uncertainty_hours": 4.0,
+      "labels_v1_time": null,
+      "is_historical_anchor": false,
+      "note": "对齐文件给的是约 ±3–4 小时的时间窗，不是一根已锁定的 K 线"
+    },
+    "right": {
+      "id": "B",
+      "role": "future_ray_extent_not_anchor",
+      "x": 826.0,
+      "y": 340.0,
+      "mapped_price": 40068.0,
+      "mapped_time_utc": "2024-01-27T04:57:22.391406271+00:00",
+      "labels_v1_time": null,
+      "is_historical_anchor": false,
+      "note": "右端是穿过当前 K 线后的射线延长，晚于截止，不能当作历史第二锚"
+    }
+  },
+  "reference_trend_samples": [
+    {
+      "open_utc": "2024-01-16T11:00:00+00:00",
+      "x": 294.3338005756576,
+      "price": 43431.31040340753,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T12:00:00+00:00",
+      "x": 296.3948720232244,
+      "price": 43418.30286618983,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T13:00:00+00:00",
+      "x": 298.4559434707912,
+      "price": 43405.29532897212,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T14:00:00+00:00",
+      "x": 300.51701491835803,
+      "price": 43392.28779175442,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T15:00:00+00:00",
+      "x": 302.57808636592483,
+      "price": 43379.28025453671,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T16:00:00+00:00",
+      "x": 304.6391578134917,
+      "price": 43366.272717319,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T17:00:00+00:00",
+      "x": 306.7002292610585,
+      "price": 43353.2651801013,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T18:00:00+00:00",
+      "x": 308.7613007086253,
+      "price": 43340.25764288359,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T19:00:00+00:00",
+      "x": 310.8223721561921,
+      "price": 43327.25010566588,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T20:00:00+00:00",
+      "x": 312.8834436037589,
+      "price": 43314.24256844818,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T21:00:00+00:00",
+      "x": 314.94451505132577,
+      "price": 43301.23503123047,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T22:00:00+00:00",
+      "x": 317.00558649889257,
+      "price": 43288.22749401276,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-16T23:00:00+00:00",
+      "x": 319.0666579464594,
+      "price": 43275.21995679506,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T00:00:00+00:00",
+      "x": 321.1277293940262,
+      "price": 43262.21241957735,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T01:00:00+00:00",
+      "x": 323.188800841593,
+      "price": 43249.20488235964,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T02:00:00+00:00",
+      "x": 325.24987228915984,
+      "price": 43236.19734514194,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T03:00:00+00:00",
+      "x": 327.31094373672664,
+      "price": 43223.18980792423,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T04:00:00+00:00",
+      "x": 329.37201518429345,
+      "price": 43210.18227070652,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T05:00:00+00:00",
+      "x": 331.43308663186025,
+      "price": 43197.17473348882,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T06:00:00+00:00",
+      "x": 333.4941580794271,
+      "price": 43184.16719627111,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T07:00:00+00:00",
+      "x": 335.5552295269939,
+      "price": 43171.1596590534,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T08:00:00+00:00",
+      "x": 337.6163009745607,
+      "price": 43158.1521218357,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T09:00:00+00:00",
+      "x": 339.6773724221275,
+      "price": 43145.14458461799,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T10:00:00+00:00",
+      "x": 341.7384438696943,
+      "price": 43132.13704740028,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T11:00:00+00:00",
+      "x": 343.7995153172612,
+      "price": 43119.12951018258,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T12:00:00+00:00",
+      "x": 345.860586764828,
+      "price": 43106.12197296487,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T13:00:00+00:00",
+      "x": 347.9216582123948,
+      "price": 43093.114435747164,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T14:00:00+00:00",
+      "x": 349.9827296599616,
+      "price": 43080.10689852946,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T15:00:00+00:00",
+      "x": 352.0438011075284,
+      "price": 43067.09936131175,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T16:00:00+00:00",
+      "x": 354.10487255509526,
+      "price": 43054.09182409405,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T17:00:00+00:00",
+      "x": 356.16594400266206,
+      "price": 43041.08428687634,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T18:00:00+00:00",
+      "x": 358.22701545022886,
+      "price": 43028.076749658634,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T19:00:00+00:00",
+      "x": 360.28808689779567,
+      "price": 43015.06921244093,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T20:00:00+00:00",
+      "x": 362.34915834536247,
+      "price": 43002.06167522322,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T21:00:00+00:00",
+      "x": 364.41022979292933,
+      "price": 42989.054138005515,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T22:00:00+00:00",
+      "x": 366.47130124049613,
+      "price": 42976.04660078781,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-17T23:00:00+00:00",
+      "x": 368.53237268806294,
+      "price": 42963.039063570104,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T00:00:00+00:00",
+      "x": 370.59344413562974,
+      "price": 42950.031526352395,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T01:00:00+00:00",
+      "x": 372.6545155831966,
+      "price": 42937.023989134694,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T02:00:00+00:00",
+      "x": 374.7155870307634,
+      "price": 42924.016451916985,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T03:00:00+00:00",
+      "x": 376.7766584783302,
+      "price": 42911.008914699276,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T04:00:00+00:00",
+      "x": 378.837729925897,
+      "price": 42898.001377481574,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T05:00:00+00:00",
+      "x": 380.8988013734638,
+      "price": 42884.993840263865,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T06:00:00+00:00",
+      "x": 382.9598728210307,
+      "price": 42871.98630304616,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T07:00:00+00:00",
+      "x": 385.0209442685975,
+      "price": 42858.978765828455,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T08:00:00+00:00",
+      "x": 387.0820157161643,
+      "price": 42845.971228610746,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T09:00:00+00:00",
+      "x": 389.1430871637311,
+      "price": 42832.963691393044,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T10:00:00+00:00",
+      "x": 391.2041586112979,
+      "price": 42819.956154175336,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T11:00:00+00:00",
+      "x": 393.26523005886474,
+      "price": 42806.94861695763,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T12:00:00+00:00",
+      "x": 395.32630150643155,
+      "price": 42793.94107973992,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T13:00:00+00:00",
+      "x": 397.38737295399835,
+      "price": 42780.933542522216,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T14:00:00+00:00",
+      "x": 399.44844440156515,
+      "price": 42767.92600530451,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T15:00:00+00:00",
+      "x": 401.50951584913196,
+      "price": 42754.918468086806,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T16:00:00+00:00",
+      "x": 403.5705872966988,
+      "price": 42741.9109308691,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T17:00:00+00:00",
+      "x": 405.6316587442656,
+      "price": 42728.90339365139,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T18:00:00+00:00",
+      "x": 407.6927301918324,
+      "price": 42715.89585643368,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T19:00:00+00:00",
+      "x": 409.7538016393992,
+      "price": 42702.88831921598,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T20:00:00+00:00",
+      "x": 411.81487308696603,
+      "price": 42689.88078199827,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T21:00:00+00:00",
+      "x": 413.8759445345329,
+      "price": 42676.87324478057,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T22:00:00+00:00",
+      "x": 415.9370159820997,
+      "price": 42663.86570756286,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-18T23:00:00+00:00",
+      "x": 417.9980874296665,
+      "price": 42650.85817034515,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T00:00:00+00:00",
+      "x": 420.0591588772333,
+      "price": 42637.85063312745,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T01:00:00+00:00",
+      "x": 422.12023032480016,
+      "price": 42624.84309590974,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T02:00:00+00:00",
+      "x": 424.18130177236696,
+      "price": 42611.83555869203,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T03:00:00+00:00",
+      "x": 426.24237321993377,
+      "price": 42598.82802147433,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T04:00:00+00:00",
+      "x": 428.30344466750057,
+      "price": 42585.82048425662,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T05:00:00+00:00",
+      "x": 430.3645161150674,
+      "price": 42572.81294703891,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T06:00:00+00:00",
+      "x": 432.42558756263423,
+      "price": 42559.80540982121,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T07:00:00+00:00",
+      "x": 434.48665901020104,
+      "price": 42546.7978726035,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T08:00:00+00:00",
+      "x": 436.54773045776784,
+      "price": 42533.7903353858,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T09:00:00+00:00",
+      "x": 438.60880190533464,
+      "price": 42520.78279816809,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T10:00:00+00:00",
+      "x": 440.66987335290145,
+      "price": 42507.77526095038,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T11:00:00+00:00",
+      "x": 442.7309448004683,
+      "price": 42494.76772373267,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T12:00:00+00:00",
+      "x": 444.7920162480351,
+      "price": 42481.76018651497,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T13:00:00+00:00",
+      "x": 446.8530876956019,
+      "price": 42468.75264929726,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T14:00:00+00:00",
+      "x": 448.9141591431687,
+      "price": 42455.74511207956,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T15:00:00+00:00",
+      "x": 450.9752305907355,
+      "price": 42442.73757486185,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T16:00:00+00:00",
+      "x": 453.0363020383024,
+      "price": 42429.73003764414,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T17:00:00+00:00",
+      "x": 455.0973734858692,
+      "price": 42416.72250042643,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T18:00:00+00:00",
+      "x": 457.158444933436,
+      "price": 42403.71496320873,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T19:00:00+00:00",
+      "x": 459.2195163810028,
+      "price": 42390.70742599102,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T20:00:00+00:00",
+      "x": 461.28058782856965,
+      "price": 42377.69988877332,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T21:00:00+00:00",
+      "x": 463.34165927613645,
+      "price": 42364.69235155561,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T22:00:00+00:00",
+      "x": 465.40273072370326,
+      "price": 42351.6848143379,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-19T23:00:00+00:00",
+      "x": 467.46380217127006,
+      "price": 42338.6772771202,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T00:00:00+00:00",
+      "x": 469.52487361883686,
+      "price": 42325.66973990249,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T01:00:00+00:00",
+      "x": 471.5859450664037,
+      "price": 42312.66220268478,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T02:00:00+00:00",
+      "x": 473.6470165139705,
+      "price": 42299.65466546708,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T03:00:00+00:00",
+      "x": 475.70808796153733,
+      "price": 42286.64712824937,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T04:00:00+00:00",
+      "x": 477.76915940910413,
+      "price": 42273.639591031664,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T05:00:00+00:00",
+      "x": 479.83023085667094,
+      "price": 42260.63205381396,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T06:00:00+00:00",
+      "x": 481.8913023042378,
+      "price": 42247.624516596254,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T07:00:00+00:00",
+      "x": 483.9523737518046,
+      "price": 42234.616979378545,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T08:00:00+00:00",
+      "x": 486.0134451993714,
+      "price": 42221.60944216084,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T09:00:00+00:00",
+      "x": 488.0745166469382,
+      "price": 42208.601904943134,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T10:00:00+00:00",
+      "x": 490.135588094505,
+      "price": 42195.594367725425,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T11:00:00+00:00",
+      "x": 492.19665954207187,
+      "price": 42182.586830507724,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T12:00:00+00:00",
+      "x": 494.2577309896387,
+      "price": 42169.579293290015,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T13:00:00+00:00",
+      "x": 496.3188024372055,
+      "price": 42156.571756072306,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T14:00:00+00:00",
+      "x": 498.3798738847723,
+      "price": 42143.564218854604,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T15:00:00+00:00",
+      "x": 500.4409453323391,
+      "price": 42130.556681636896,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T16:00:00+00:00",
+      "x": 502.50201677990594,
+      "price": 42117.549144419194,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T17:00:00+00:00",
+      "x": 504.56308822747275,
+      "price": 42104.541607201485,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T18:00:00+00:00",
+      "x": 506.62415967503955,
+      "price": 42091.534069983776,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T19:00:00+00:00",
+      "x": 508.68523112260635,
+      "price": 42078.526532766075,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T20:00:00+00:00",
+      "x": 510.7463025701732,
+      "price": 42065.518995548366,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T21:00:00+00:00",
+      "x": 512.80737401774,
+      "price": 42052.51145833066,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T22:00:00+00:00",
+      "x": 514.8684454653068,
+      "price": 42039.503921112955,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-20T23:00:00+00:00",
+      "x": 516.9295169128736,
+      "price": 42026.496383895246,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T00:00:00+00:00",
+      "x": 518.9905883604405,
+      "price": 42013.48884667754,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T01:00:00+00:00",
+      "x": 521.0516598080072,
+      "price": 42000.481309459836,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T02:00:00+00:00",
+      "x": 523.1127312555741,
+      "price": 41987.47377224213,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T03:00:00+00:00",
+      "x": 525.173802703141,
+      "price": 41974.46623502442,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T04:00:00+00:00",
+      "x": 527.2348741507077,
+      "price": 41961.45869780672,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T05:00:00+00:00",
+      "x": 529.2959455982746,
+      "price": 41948.45116058901,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T06:00:00+00:00",
+      "x": 531.3570170458413,
+      "price": 41935.4436233713,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T07:00:00+00:00",
+      "x": 533.4180884934082,
+      "price": 41922.4360861536,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T08:00:00+00:00",
+      "x": 535.479159940975,
+      "price": 41909.42854893589,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T09:00:00+00:00",
+      "x": 537.5402313885418,
+      "price": 41896.42101171818,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T10:00:00+00:00",
+      "x": 539.6013028361086,
+      "price": 41883.41347450048,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T11:00:00+00:00",
+      "x": 541.6623742836754,
+      "price": 41870.40593728277,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T12:00:00+00:00",
+      "x": 543.7234457312422,
+      "price": 41857.39840006507,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T13:00:00+00:00",
+      "x": 545.7845171788091,
+      "price": 41844.39086284736,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T14:00:00+00:00",
+      "x": 547.8455886263758,
+      "price": 41831.38332562965,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T15:00:00+00:00",
+      "x": 549.9066600739427,
+      "price": 41818.37578841194,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T16:00:00+00:00",
+      "x": 551.9677315215094,
+      "price": 41805.36825119424,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T17:00:00+00:00",
+      "x": 554.0288029690763,
+      "price": 41792.36071397653,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T18:00:00+00:00",
+      "x": 556.0898744166432,
+      "price": 41779.35317675883,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T19:00:00+00:00",
+      "x": 558.1509458642099,
+      "price": 41766.34563954112,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T20:00:00+00:00",
+      "x": 560.2120173117768,
+      "price": 41753.33810232341,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T21:00:00+00:00",
+      "x": 562.2730887593435,
+      "price": 41740.33056510571,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T22:00:00+00:00",
+      "x": 564.3341602069104,
+      "price": 41727.323027888,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-21T23:00:00+00:00",
+      "x": 566.3952316544772,
+      "price": 41714.31549067029,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T00:00:00+00:00",
+      "x": 568.456303102044,
+      "price": 41701.30795345259,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T01:00:00+00:00",
+      "x": 570.5173745496108,
+      "price": 41688.30041623488,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T02:00:00+00:00",
+      "x": 572.5784459971776,
+      "price": 41675.29287901717,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T03:00:00+00:00",
+      "x": 574.6395174447445,
+      "price": 41662.28534179947,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T04:00:00+00:00",
+      "x": 576.7005888923113,
+      "price": 41649.27780458176,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T05:00:00+00:00",
+      "x": 578.7616603398781,
+      "price": 41636.27026736405,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T06:00:00+00:00",
+      "x": 580.8227317874449,
+      "price": 41623.26273014635,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T07:00:00+00:00",
+      "x": 582.8838032350117,
+      "price": 41610.25519292864,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T08:00:00+00:00",
+      "x": 584.9448746825785,
+      "price": 41597.24765571093,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T09:00:00+00:00",
+      "x": 587.0059461301454,
+      "price": 41584.24011849323,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T10:00:00+00:00",
+      "x": 589.0670175777121,
+      "price": 41571.23258127552,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T11:00:00+00:00",
+      "x": 591.128089025279,
+      "price": 41558.22504405782,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T12:00:00+00:00",
+      "x": 593.1891604728457,
+      "price": 41545.21750684011,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T13:00:00+00:00",
+      "x": 595.2502319204126,
+      "price": 41532.2099696224,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T14:00:00+00:00",
+      "x": 597.3113033679795,
+      "price": 41519.202432404694,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T15:00:00+00:00",
+      "x": 599.3723748155462,
+      "price": 41506.19489518699,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T16:00:00+00:00",
+      "x": 601.4334462631131,
+      "price": 41493.187357969284,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T17:00:00+00:00",
+      "x": 603.4945177106798,
+      "price": 41480.17982075158,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T18:00:00+00:00",
+      "x": 605.5555891582467,
+      "price": 41467.17228353387,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T19:00:00+00:00",
+      "x": 607.6166606058135,
+      "price": 41454.164746316164,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T20:00:00+00:00",
+      "x": 609.6777320533803,
+      "price": 41441.157209098455,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T21:00:00+00:00",
+      "x": 611.7388035009471,
+      "price": 41428.149671880754,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T22:00:00+00:00",
+      "x": 613.799874948514,
+      "price": 41415.142134663045,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-22T23:00:00+00:00",
+      "x": 615.8609463960807,
+      "price": 41402.13459744534,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-23T00:00:00+00:00",
+      "x": 617.9220178436476,
+      "price": 41389.127060227635,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-23T01:00:00+00:00",
+      "x": 619.9830892912144,
+      "price": 41376.119523009926,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-23T02:00:00+00:00",
+      "x": 622.0441607387812,
+      "price": 41363.111985792224,
+      "span": "visible_stroke_through_t"
+    },
+    {
+      "open_utc": "2024-01-23T03:00:00+00:00",
+      "x": 624.1052321863481,
+      "price": 41350.104448574515,
+      "span": "visible_stroke_through_t"
+    }
+  ],
+  "baseline_pool": [
+    {
+      "side": "down",
+      "anchor_a_time": "2024-01-22T06:00:00+00:00",
+      "anchor_a_pos": 1254,
+      "anchor_a_price": 41334.9,
+      "anchor_b_time": "2024-01-22T13:00:00+00:00",
+      "anchor_b_pos": 1261,
+      "anchor_b_price": 41253.7,
+      "slope_per_bar": -11.600000000000623,
+      "extra_touches": 0,
+      "confirm_time": "2024-01-22T15:00:00+00:00",
+      "anchors_are_consecutive_same_kind": true,
+      "anchor_count": 2,
+      "selected": true,
+      "selection_rank": 0,
+      "price_at_t": 41091.29999999999,
+      "weight_published": 2.0,
+      "selection_reason": "keep_per_tf 按最新第二锚排序后入选"
+    },
+    {
+      "side": "down",
+      "anchor_a_time": "2024-01-19T20:00:00+00:00",
+      "anchor_a_pos": 1196,
+      "anchor_a_price": 42197.0,
+      "anchor_b_time": "2024-01-22T06:00:00+00:00",
+      "anchor_b_pos": 1254,
+      "anchor_b_price": 41334.9,
+      "slope_per_bar": -14.86379310344825,
+      "extra_touches": 1,
+      "confirm_time": "2024-01-22T09:00:00+00:00",
+      "anchors_are_consecutive_same_kind": true,
+      "anchor_count": 2,
+      "selected": false,
+      "selection_rank": 1,
+      "price_at_t": 41022.76034482759,
+      "weight_published": 3.0,
+      "selection_reason": "未入选：keep_per_tf 只保留更新的第二锚（触点只在第二锚相同时比较）"
+    }
+  ],
+  "display_zigzag": {
+    "hypothesis": {
+      "swing": "zigzag_3atr",
+      "anchor": "wick",
+      "tol_atr": 0.25,
+      "status": "hypothesis",
+      "not_a_yanchi_rule": true,
+      "ids": [
+        "H-T1",
+        "H-T2",
+        "H-T3",
+        "H-T4",
+        "H-T6",
+        "H-T7",
+        "H-T8",
+        "H-T9"
+      ],
+      "invalidation": "close_cross"
+    },
+    "down": {
+      "top": [
+        {
+          "kind": "high",
+          "direction": "down",
+          "fit": "two_point",
+          "anchor_pos": 1196,
+          "anchor_price": 42197.0,
+          "slope_per_bar": -14.512307692307736,
+          "price_at_t": 41050.52769230769,
+          "swing_touches": 3,
+          "bar_episodes": 9,
+          "left_pos": 1196,
+          "left_time": "2024-01-19T20:00:00+00:00",
+          "left_price": 42197.0,
+          "left_in_segment": false,
+          "segment_start_pos": 1254,
+          "touches": [
+            {
+              "time": "2024-01-19T20:00:00+00:00",
+              "price": 42197.0,
+              "pivot_pos": 1196,
+              "confirm_time": "2024-01-22T04:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T06:00:00+00:00",
+              "price": 41334.9,
+              "pivot_pos": 1254,
+              "confirm_time": "2024-01-22T09:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T13:00:00+00:00",
+              "price": 41253.7,
+              "pivot_pos": 1261,
+              "confirm_time": "2024-01-22T15:00:00+00:00"
+            }
+          ],
+          "directional_breach": false,
+          "directional_breach_then_retest": false,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 0,
+          "id": "down-0-two_point-1196",
+          "preferred": true,
+          "prefer_reason": "摆动触点 3 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+        },
+        {
+          "kind": "high",
+          "direction": "down",
+          "fit": "two_point",
+          "anchor_pos": 1125,
+          "anchor_price": 43589.0,
+          "slope_per_bar": -17.473643410852702,
+          "price_at_t": 40967.95348837209,
+          "swing_touches": 3,
+          "bar_episodes": 8,
+          "left_pos": 1125,
+          "left_time": "2024-01-16T21:00:00+00:00",
+          "left_price": 43589.0,
+          "left_in_segment": false,
+          "segment_start_pos": 1254,
+          "touches": [
+            {
+              "time": "2024-01-16T21:00:00+00:00",
+              "price": 43589.0,
+              "pivot_pos": 1125,
+              "confirm_time": "2024-01-17T08:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T06:00:00+00:00",
+              "price": 41334.9,
+              "pivot_pos": 1254,
+              "confirm_time": "2024-01-22T09:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T13:00:00+00:00",
+              "price": 41253.7,
+              "pivot_pos": 1261,
+              "confirm_time": "2024-01-22T15:00:00+00:00"
+            }
+          ],
+          "directional_breach": false,
+          "directional_breach_then_retest": false,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 1,
+          "id": "down-1-two_point-1125",
+          "preferred": false,
+          "prefer_reason": "未标为当前更采用"
+        },
+        {
+          "kind": "high",
+          "direction": "down",
+          "fit": "ols_touches",
+          "anchor_pos": 1125,
+          "anchor_price": 43587.9448274882,
+          "slope_per_bar": -17.306545216847674,
+          "price_at_t": 40991.96304496105,
+          "swing_touches": 3,
+          "bar_episodes": 8,
+          "left_pos": 1125,
+          "left_time": "2024-01-16T21:00:00+00:00",
+          "left_price": 43589.0,
+          "left_in_segment": false,
+          "segment_start_pos": 1254,
+          "touches": [
+            {
+              "time": "2024-01-16T21:00:00+00:00",
+              "price": 43589.0,
+              "pivot_pos": 1125,
+              "confirm_time": "2024-01-17T08:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T06:00:00+00:00",
+              "price": 41334.9,
+              "pivot_pos": 1254,
+              "confirm_time": "2024-01-22T09:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T13:00:00+00:00",
+              "price": 41253.7,
+              "pivot_pos": 1261,
+              "confirm_time": "2024-01-22T15:00:00+00:00"
+            }
+          ],
+          "directional_breach": false,
+          "directional_breach_then_retest": false,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 2,
+          "id": "down-2-ols_touches-1125",
+          "preferred": false,
+          "prefer_reason": "未标为当前更采用"
+        }
+      ],
+      "preferred_id": "down-0-two_point-1196",
+      "reason": "摆动触点 3 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    "up": {
+      "top": [],
+      "preferred_id": null,
+      "reason": "该方向没有候选"
+    },
+    "offscreen_anchors_excluded": 43,
+    "swing_count": 8,
+    "pool_size": 9,
+    "segment_start_time": "2024-01-22T06:00:00+00:00"
+  },
+  "display_fractal": {
+    "hypothesis": {
+      "swing": "fractal_3",
+      "anchor": "wick",
+      "tol_atr": 0.25,
+      "status": "hypothesis",
+      "not_a_yanchi_rule": true,
+      "ids": [
+        "H-T1",
+        "H-T2",
+        "H-T3",
+        "H-T4",
+        "H-T6",
+        "H-T7",
+        "H-T8",
+        "H-T9"
+      ],
+      "invalidation": "close_cross"
+    },
+    "down": {
+      "top": [
+        {
+          "kind": "high",
+          "direction": "down",
+          "fit": "two_point",
+          "anchor_pos": 1039,
+          "anchor_price": 43265.1,
+          "slope_per_bar": -8.831547619047601,
+          "price_at_t": 41180.85476190477,
+          "swing_touches": 9,
+          "bar_episodes": 19,
+          "left_pos": 1039,
+          "left_time": "2024-01-13T07:00:00+00:00",
+          "left_price": 43265.1,
+          "left_in_segment": false,
+          "segment_start_pos": 1258,
+          "touches": [
+            {
+              "time": "2024-01-13T07:00:00+00:00",
+              "price": 43265.1,
+              "pivot_pos": 1039,
+              "confirm_time": "2024-01-13T10:00:00+00:00"
+            },
+            {
+              "time": "2024-01-13T15:00:00+00:00",
+              "price": 43273.4,
+              "pivot_pos": 1047,
+              "confirm_time": "2024-01-13T18:00:00+00:00"
+            },
+            {
+              "time": "2024-01-13T22:00:00+00:00",
+              "price": 43067.7,
+              "pivot_pos": 1054,
+              "confirm_time": "2024-01-14T01:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T09:00:00+00:00",
+              "price": 43096.1,
+              "pivot_pos": 1065,
+              "confirm_time": "2024-01-14T12:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T17:00:00+00:00",
+              "price": 43019.1,
+              "pivot_pos": 1073,
+              "confirm_time": "2024-01-14T20:00:00+00:00"
+            },
+            {
+              "time": "2024-01-15T05:00:00+00:00",
+              "price": 42829.8,
+              "pivot_pos": 1085,
+              "confirm_time": "2024-01-15T08:00:00+00:00"
+            },
+            {
+              "time": "2024-01-20T07:00:00+00:00",
+              "price": 41781.4,
+              "pivot_pos": 1207,
+              "confirm_time": "2024-01-20T10:00:00+00:00"
+            },
+            {
+              "time": "2024-01-20T12:00:00+00:00",
+              "price": 41706.5,
+              "pivot_pos": 1212,
+              "confirm_time": "2024-01-20T15:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T13:00:00+00:00",
+              "price": 41253.7,
+              "pivot_pos": 1261,
+              "confirm_time": "2024-01-22T16:00:00+00:00"
+            }
+          ],
+          "directional_breach": false,
+          "directional_breach_then_retest": false,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 0,
+          "id": "down-0-two_point-1039",
+          "preferred": true,
+          "prefer_reason": "摆动触点 9 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+        },
+        {
+          "kind": "high",
+          "direction": "down",
+          "fit": "ols_touches",
+          "anchor_pos": 1039,
+          "anchor_price": 43288.52240774454,
+          "slope_per_bar": -9.109684493787555,
+          "price_at_t": 41138.63686721068,
+          "swing_touches": 9,
+          "bar_episodes": 15,
+          "left_pos": 1039,
+          "left_time": "2024-01-13T07:00:00+00:00",
+          "left_price": 43265.1,
+          "left_in_segment": false,
+          "segment_start_pos": 1258,
+          "touches": [
+            {
+              "time": "2024-01-13T07:00:00+00:00",
+              "price": 43265.1,
+              "pivot_pos": 1039,
+              "confirm_time": "2024-01-13T10:00:00+00:00"
+            },
+            {
+              "time": "2024-01-13T15:00:00+00:00",
+              "price": 43273.4,
+              "pivot_pos": 1047,
+              "confirm_time": "2024-01-13T18:00:00+00:00"
+            },
+            {
+              "time": "2024-01-13T22:00:00+00:00",
+              "price": 43067.7,
+              "pivot_pos": 1054,
+              "confirm_time": "2024-01-14T01:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T09:00:00+00:00",
+              "price": 43096.1,
+              "pivot_pos": 1065,
+              "confirm_time": "2024-01-14T12:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T17:00:00+00:00",
+              "price": 43019.1,
+              "pivot_pos": 1073,
+              "confirm_time": "2024-01-14T20:00:00+00:00"
+            },
+            {
+              "time": "2024-01-15T05:00:00+00:00",
+              "price": 42829.8,
+              "pivot_pos": 1085,
+              "confirm_time": "2024-01-15T08:00:00+00:00"
+            },
+            {
+              "time": "2024-01-20T07:00:00+00:00",
+              "price": 41781.4,
+              "pivot_pos": 1207,
+              "confirm_time": "2024-01-20T10:00:00+00:00"
+            },
+            {
+              "time": "2024-01-20T12:00:00+00:00",
+              "price": 41706.5,
+              "pivot_pos": 1212,
+              "confirm_time": "2024-01-20T15:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T13:00:00+00:00",
+              "price": 41253.7,
+              "pivot_pos": 1261,
+              "confirm_time": "2024-01-22T16:00:00+00:00"
+            }
+          ],
+          "directional_breach": false,
+          "directional_breach_then_retest": false,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 1,
+          "id": "down-1-ols_touches-1039",
+          "preferred": false,
+          "prefer_reason": "未标为当前更采用"
+        },
+        {
+          "kind": "high",
+          "direction": "down",
+          "fit": "two_point",
+          "anchor_pos": 1065,
+          "anchor_price": 43096.1,
+          "slope_per_bar": -9.625,
+          "price_at_t": 41074.85,
+          "swing_touches": 8,
+          "bar_episodes": 18,
+          "left_pos": 1039,
+          "left_time": "2024-01-13T07:00:00+00:00",
+          "left_price": 43265.1,
+          "left_in_segment": false,
+          "segment_start_pos": 1258,
+          "touches": [
+            {
+              "time": "2024-01-13T07:00:00+00:00",
+              "price": 43265.1,
+              "pivot_pos": 1039,
+              "confirm_time": "2024-01-13T10:00:00+00:00"
+            },
+            {
+              "time": "2024-01-13T15:00:00+00:00",
+              "price": 43273.4,
+              "pivot_pos": 1047,
+              "confirm_time": "2024-01-13T18:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T09:00:00+00:00",
+              "price": 43096.1,
+              "pivot_pos": 1065,
+              "confirm_time": "2024-01-14T12:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T17:00:00+00:00",
+              "price": 43019.1,
+              "pivot_pos": 1073,
+              "confirm_time": "2024-01-14T20:00:00+00:00"
+            },
+            {
+              "time": "2024-01-15T05:00:00+00:00",
+              "price": 42829.8,
+              "pivot_pos": 1085,
+              "confirm_time": "2024-01-15T08:00:00+00:00"
+            },
+            {
+              "time": "2024-01-20T07:00:00+00:00",
+              "price": 41781.4,
+              "pivot_pos": 1207,
+              "confirm_time": "2024-01-20T10:00:00+00:00"
+            },
+            {
+              "time": "2024-01-20T12:00:00+00:00",
+              "price": 41706.5,
+              "pivot_pos": 1212,
+              "confirm_time": "2024-01-20T15:00:00+00:00"
+            },
+            {
+              "time": "2024-01-22T13:00:00+00:00",
+              "price": 41253.7,
+              "pivot_pos": 1261,
+              "confirm_time": "2024-01-22T16:00:00+00:00"
+            }
+          ],
+          "directional_breach": false,
+          "directional_breach_then_retest": false,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 2,
+          "id": "down-2-two_point-1039",
+          "preferred": false,
+          "prefer_reason": "未标为当前更采用"
+        }
+      ],
+      "preferred_id": "down-0-two_point-1039",
+      "reason": "摆动触点 9 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    "up": {
+      "top": [
+        {
+          "kind": "low",
+          "direction": "up",
+          "fit": "two_point",
+          "anchor_pos": 1079,
+          "anchor_price": 41713.5,
+          "slope_per_bar": 10.288732394366198,
+          "price_at_t": 43730.09154929577,
+          "swing_touches": 5,
+          "bar_episodes": 9,
+          "left_pos": 1030,
+          "left_time": "2024-01-12T22:00:00+00:00",
+          "left_price": 41370.0,
+          "left_in_segment": false,
+          "segment_start_pos": 1258,
+          "touches": [
+            {
+              "time": "2024-01-12T22:00:00+00:00",
+              "price": 41370.0,
+              "pivot_pos": 1030,
+              "confirm_time": "2024-01-13T01:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T23:00:00+00:00",
+              "price": 41713.5,
+              "pivot_pos": 1079,
+              "confirm_time": "2024-01-15T02:00:00+00:00"
+            },
+            {
+              "time": "2024-01-16T14:00:00+00:00",
+              "price": 42050.0,
+              "pivot_pos": 1118,
+              "confirm_time": "2024-01-16T17:00:00+00:00"
+            },
+            {
+              "time": "2024-01-17T12:00:00+00:00",
+              "price": 42355.5,
+              "pivot_pos": 1140,
+              "confirm_time": "2024-01-17T15:00:00+00:00"
+            },
+            {
+              "time": "2024-01-17T22:00:00+00:00",
+              "price": 42444.0,
+              "pivot_pos": 1150,
+              "confirm_time": "2024-01-18T01:00:00+00:00"
+            }
+          ],
+          "directional_breach": true,
+          "directional_breach_then_retest": true,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 0,
+          "id": "up-0-two_point-1030",
+          "preferred": true,
+          "prefer_reason": "摆动触点 5 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；前几条都已触发该失效假设，仍按触点保留并标记，不删除；失效假设 close_cross，不是颜驰规则"
+        },
+        {
+          "kind": "low",
+          "direction": "up",
+          "fit": "two_point",
+          "anchor_pos": 1079,
+          "anchor_price": 41713.5,
+          "slope_per_bar": 10.524590163934427,
+          "price_at_t": 43776.31967213115,
+          "swing_touches": 5,
+          "bar_episodes": 9,
+          "left_pos": 1030,
+          "left_time": "2024-01-12T22:00:00+00:00",
+          "left_price": 41370.0,
+          "left_in_segment": false,
+          "segment_start_pos": 1258,
+          "touches": [
+            {
+              "time": "2024-01-12T22:00:00+00:00",
+              "price": 41370.0,
+              "pivot_pos": 1030,
+              "confirm_time": "2024-01-13T01:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T23:00:00+00:00",
+              "price": 41713.5,
+              "pivot_pos": 1079,
+              "confirm_time": "2024-01-15T02:00:00+00:00"
+            },
+            {
+              "time": "2024-01-16T14:00:00+00:00",
+              "price": 42050.0,
+              "pivot_pos": 1118,
+              "confirm_time": "2024-01-16T17:00:00+00:00"
+            },
+            {
+              "time": "2024-01-17T12:00:00+00:00",
+              "price": 42355.5,
+              "pivot_pos": 1140,
+              "confirm_time": "2024-01-17T15:00:00+00:00"
+            },
+            {
+              "time": "2024-01-17T22:00:00+00:00",
+              "price": 42444.0,
+              "pivot_pos": 1150,
+              "confirm_time": "2024-01-18T01:00:00+00:00"
+            }
+          ],
+          "directional_breach": true,
+          "directional_breach_then_retest": true,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 1,
+          "id": "up-1-two_point-1030",
+          "preferred": false,
+          "prefer_reason": "未标为当前更采用"
+        },
+        {
+          "kind": "low",
+          "direction": "up",
+          "fit": "ols_touches",
+          "anchor_pos": 1030,
+          "anchor_price": 41323.73536138126,
+          "slope_per_bar": 9.030853387176474,
+          "price_at_t": 43536.29444123949,
+          "swing_touches": 5,
+          "bar_episodes": 7,
+          "left_pos": 1030,
+          "left_time": "2024-01-12T22:00:00+00:00",
+          "left_price": 41370.0,
+          "left_in_segment": false,
+          "segment_start_pos": 1258,
+          "touches": [
+            {
+              "time": "2024-01-12T22:00:00+00:00",
+              "price": 41370.0,
+              "pivot_pos": 1030,
+              "confirm_time": "2024-01-13T01:00:00+00:00"
+            },
+            {
+              "time": "2024-01-14T23:00:00+00:00",
+              "price": 41713.5,
+              "pivot_pos": 1079,
+              "confirm_time": "2024-01-15T02:00:00+00:00"
+            },
+            {
+              "time": "2024-01-16T14:00:00+00:00",
+              "price": 42050.0,
+              "pivot_pos": 1118,
+              "confirm_time": "2024-01-16T17:00:00+00:00"
+            },
+            {
+              "time": "2024-01-17T12:00:00+00:00",
+              "price": 42355.5,
+              "pivot_pos": 1140,
+              "confirm_time": "2024-01-17T15:00:00+00:00"
+            },
+            {
+              "time": "2024-01-17T22:00:00+00:00",
+              "price": 42444.0,
+              "pivot_pos": 1150,
+              "confirm_time": "2024-01-18T01:00:00+00:00"
+            }
+          ],
+          "directional_breach": true,
+          "directional_breach_then_retest": false,
+          "fell_through_other_side": true,
+          "status": "hypothesis",
+          "rank": 2,
+          "id": "up-2-ols_touches-1030",
+          "preferred": false,
+          "prefer_reason": "未标为当前更采用"
+        }
+      ],
+      "preferred_id": "up-0-two_point-1030",
+      "reason": "摆动触点 5 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；前几条都已触发该失效假设，仍按触点保留并标记，不删除；失效假设 close_cross，不是颜驰规则"
+    },
+    "offscreen_anchors_excluded": 200,
+    "swing_count": 62,
+    "pool_size": 881,
+    "segment_start_time": "2024-01-22T10:00:00+00:00"
+  },
+  "display_horizontal": [
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "bands": [
+        {
+          "lo": 42796.603780448,
+          "hi": 42993.796219551994,
+          "center": 42895.2,
+          "members": 8,
+          "stall_episodes": 18,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-13T04:00:00+00:00",
+            "2024-01-13T09:00:00+00:00",
+            "2024-01-13T13:00:00+00:00",
+            "2024-01-14T05:00:00+00:00",
+            "2024-01-15T05:00:00+00:00",
+            "2024-01-15T13:00:00+00:00",
+            "2024-01-15T18:00:00+00:00",
+            "2024-01-16T03:00:00+00:00",
+            "2024-01-16T08:00:00+00:00",
+            "2024-01-16T18:00:00+00:00",
+            "2024-01-17T01:00:00+00:00"
+          ],
+          "touch_bar_count": 83,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 42533.053780448005,
+          "hi": 42730.246219552,
+          "center": 42631.65,
+          "members": 5,
+          "stall_episodes": 16,
+          "role": "support",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-13T01:00:00+00:00",
+            "2024-01-13T10:00:00+00:00",
+            "2024-01-13T18:00:00+00:00",
+            "2024-01-13T20:00:00+00:00",
+            "2024-01-14T00:00:00+00:00",
+            "2024-01-14T12:00:00+00:00",
+            "2024-01-14T19:00:00+00:00",
+            "2024-01-15T03:00:00+00:00",
+            "2024-01-15T16:00:00+00:00",
+            "2024-01-15T21:00:00+00:00",
+            "2024-01-16T06:00:00+00:00"
+          ],
+          "touch_bar_count": 83,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 42326.953780448006,
+          "hi": 42524.146219552,
+          "center": 42425.55,
+          "members": 6,
+          "stall_episodes": 14,
+          "role": "support",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-13T01:00:00+00:00",
+            "2024-01-13T03:00:00+00:00",
+            "2024-01-13T11:00:00+00:00",
+            "2024-01-14T20:00:00+00:00",
+            "2024-01-15T07:00:00+00:00",
+            "2024-01-15T14:00:00+00:00",
+            "2024-01-15T22:00:00+00:00",
+            "2024-01-16T14:00:00+00:00",
+            "2024-01-17T12:00:00+00:00",
+            "2024-01-17T22:00:00+00:00",
+            "2024-01-18T01:00:00+00:00"
+          ],
+          "touch_bar_count": 39,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 42959.003780448,
+          "hi": 43156.196219551995,
+          "center": 43057.6,
+          "members": 3,
+          "stall_episodes": 13,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-13T05:00:00+00:00",
+            "2024-01-13T14:00:00+00:00",
+            "2024-01-13T19:00:00+00:00",
+            "2024-01-13T21:00:00+00:00",
+            "2024-01-14T06:00:00+00:00",
+            "2024-01-14T14:00:00+00:00",
+            "2024-01-15T13:00:00+00:00",
+            "2024-01-15T18:00:00+00:00",
+            "2024-01-16T08:00:00+00:00",
+            "2024-01-16T12:00:00+00:00",
+            "2024-01-16T15:00:00+00:00"
+          ],
+          "touch_bar_count": 47,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 41417.353780448,
+          "hi": 41614.546219551994,
+          "center": 41515.95,
+          "members": 7,
+          "stall_episodes": 11,
+          "role": "support",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-18T17:00:00+00:00",
+            "2024-01-19T06:00:00+00:00",
+            "2024-01-19T09:00:00+00:00",
+            "2024-01-19T18:00:00+00:00",
+            "2024-01-20T00:00:00+00:00",
+            "2024-01-20T08:00:00+00:00",
+            "2024-01-21T06:00:00+00:00",
+            "2024-01-21T15:00:00+00:00",
+            "2024-01-21T21:00:00+00:00",
+            "2024-01-21T23:00:00+00:00"
+          ],
+          "touch_bar_count": 45,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 41696.403780448,
+          "hi": 41893.596219552,
+          "center": 41795.0,
+          "members": 7,
+          "stall_episodes": 11,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-14T23:00:00+00:00",
+            "2024-01-18T16:00:00+00:00",
+            "2024-01-19T18:00:00+00:00",
+            "2024-01-20T01:00:00+00:00",
+            "2024-01-20T06:00:00+00:00",
+            "2024-01-20T12:00:00+00:00",
+            "2024-01-20T20:00:00+00:00",
+            "2024-01-21T05:00:00+00:00",
+            "2024-01-21T08:00:00+00:00",
+            "2024-01-21T17:00:00+00:00"
+          ],
+          "touch_bar_count": 39,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 41214.253780448,
+          "hi": 41411.446219551995,
+          "center": 41312.85,
+          "members": 3,
+          "stall_episodes": 7,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-18T18:00:00+00:00",
+            "2024-01-19T04:00:00+00:00",
+            "2024-01-19T17:00:00+00:00",
+            "2024-01-22T01:00:00+00:00",
+            "2024-01-22T06:00:00+00:00",
+            "2024-01-22T13:00:00+00:00"
+          ],
+          "touch_bar_count": 29,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 42026.403780448,
+          "hi": 42223.596219552,
+          "center": 42125.0,
+          "members": 4,
+          "stall_episodes": 7,
+          "role": "support",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-14T20:00:00+00:00",
+            "2024-01-15T14:00:00+00:00",
+            "2024-01-16T14:00:00+00:00",
+            "2024-01-17T17:00:00+00:00",
+            "2024-01-18T16:00:00+00:00",
+            "2024-01-19T20:00:00+00:00"
+          ],
+          "touch_bar_count": 15,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 43199.953780448006,
+          "hi": 43397.146219552,
+          "center": 43298.55,
+          "members": 4,
+          "stall_episodes": 7,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-12T16:00:00+00:00",
+            "2024-01-12T21:00:00+00:00",
+            "2024-01-13T07:00:00+00:00",
+            "2024-01-13T15:00:00+00:00",
+            "2024-01-15T18:00:00+00:00",
+            "2024-01-16T15:00:00+00:00",
+            "2024-01-16T20:00:00+00:00"
+          ],
+          "touch_bar_count": 17,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 40604.203780448006,
+          "hi": 40801.396219552,
+          "center": 40702.8,
+          "members": 3,
+          "stall_episodes": 6,
+          "role": "support",
+          "episode_times": [
+            "2024-01-18T20:00:00+00:00",
+            "2024-01-19T03:00:00+00:00",
+            "2024-01-19T15:00:00+00:00",
+            "2024-01-22T04:00:00+00:00",
+            "2024-01-22T08:00:00+00:00",
+            "2024-01-22T14:00:00+00:00"
+          ],
+          "touch_bar_count": 18,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 40228.253780448,
+          "hi": 40425.446219551995,
+          "center": 40326.85,
+          "members": 2,
+          "stall_episodes": 4,
+          "role": "support",
+          "episode_times": [
+            "2024-01-19T16:00:00+00:00",
+            "2024-01-22T10:00:00+00:00",
+            "2024-01-22T15:00:00+00:00",
+            "2024-01-22T18:00:00+00:00"
+          ],
+          "touch_bar_count": 8,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 43420.903780448,
+          "hi": 43618.096219552,
+          "center": 43519.5,
+          "members": 2,
+          "stall_episodes": 3,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-12T16:00:00+00:00",
+            "2024-01-16T16:00:00+00:00",
+            "2024-01-16T21:00:00+00:00"
+          ],
+          "touch_bar_count": 10,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 43901.403780448,
+          "hi": 44098.596219552,
+          "center": 44000.0,
+          "members": 1,
+          "stall_episodes": 3,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-12T16:00:00+00:00",
+            "2024-01-12T18:00:00+00:00",
+            "2024-01-12T20:00:00+00:00"
+          ],
+          "touch_bar_count": 3,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 45465.153780448,
+          "hi": 45662.346219552,
+          "center": 45563.75,
+          "members": 2,
+          "stall_episodes": 3,
+          "role": "support",
+          "episode_times": [
+            "2024-01-11T17:00:00+00:00",
+            "2024-01-12T08:00:00+00:00",
+            "2024-01-12T12:00:00+00:00"
+          ],
+          "touch_bar_count": 7,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 46231.403780448,
+          "hi": 46428.596219552,
+          "center": 46330.0,
+          "members": 2,
+          "stall_episodes": 3,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-11T16:00:00+00:00",
+            "2024-01-12T06:00:00+00:00",
+            "2024-01-12T11:00:00+00:00"
+          ],
+          "touch_bar_count": 13,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 39303.403780448,
+          "hi": 39500.596219552,
+          "center": 39402.0,
+          "members": 1,
+          "stall_episodes": 2,
+          "role": "support",
+          "episode_times": [
+            "2024-01-22T19:00:00+00:00",
+            "2024-01-22T22:00:00+00:00"
+          ],
+          "touch_bar_count": 3,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 46875.203780448006,
+          "hi": 47072.396219552,
+          "center": 46973.8,
+          "members": 1,
+          "stall_episodes": 2,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-11T16:00:00+00:00",
+            "2024-01-11T20:00:00+00:00"
+          ],
+          "touch_bar_count": 2,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        }
+      ]
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "bands": [
+        {
+          "lo": 41213.253780448,
+          "hi": 41410.446219551995,
+          "center": 41311.85,
+          "members": 3,
+          "stall_episodes": 7,
+          "role": "resistance",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-18T18:00:00+00:00",
+            "2024-01-19T04:00:00+00:00",
+            "2024-01-19T17:00:00+00:00",
+            "2024-01-22T01:00:00+00:00",
+            "2024-01-22T06:00:00+00:00",
+            "2024-01-22T13:00:00+00:00"
+          ],
+          "touch_bar_count": 29,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 42098.403780448,
+          "hi": 42295.596219552,
+          "center": 42197.0,
+          "members": 1,
+          "stall_episodes": 7,
+          "role": "support",
+          "episode_times": [
+            "2024-01-12T22:00:00+00:00",
+            "2024-01-14T20:00:00+00:00",
+            "2024-01-15T14:00:00+00:00",
+            "2024-01-16T14:00:00+00:00",
+            "2024-01-17T16:00:00+00:00",
+            "2024-01-18T16:00:00+00:00",
+            "2024-01-19T20:00:00+00:00"
+          ],
+          "touch_bar_count": 18,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 40567.403780448,
+          "hi": 40764.596219552,
+          "center": 40666.0,
+          "members": 1,
+          "stall_episodes": 6,
+          "role": "support",
+          "episode_times": [
+            "2024-01-18T20:00:00+00:00",
+            "2024-01-19T03:00:00+00:00",
+            "2024-01-19T15:00:00+00:00",
+            "2024-01-22T04:00:00+00:00",
+            "2024-01-22T08:00:00+00:00",
+            "2024-01-22T14:00:00+00:00"
+          ],
+          "touch_bar_count": 19,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 40228.253780448,
+          "hi": 40425.446219551995,
+          "center": 40326.85,
+          "members": 2,
+          "stall_episodes": 4,
+          "role": "support",
+          "episode_times": [
+            "2024-01-19T16:00:00+00:00",
+            "2024-01-22T10:00:00+00:00",
+            "2024-01-22T15:00:00+00:00",
+            "2024-01-22T18:00:00+00:00"
+          ],
+          "touch_bar_count": 8,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        },
+        {
+          "lo": 43490.403780448,
+          "hi": 43687.596219552,
+          "center": 43589.0,
+          "members": 1,
+          "stall_episodes": 2,
+          "role": "undecided",
+          "episode_times": [
+            "2024-01-12T16:00:00+00:00",
+            "2024-01-16T21:00:00+00:00"
+          ],
+          "touch_bar_count": 8,
+          "bandwidth_atr": 0.5,
+          "stall": "wick",
+          "min_stalls": 2,
+          "status": "hypothesis",
+          "source": "horizontal_aggregation"
+        }
+      ]
+    }
+  ]
+}

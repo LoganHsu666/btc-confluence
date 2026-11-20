@@ -1,0 +1,135 @@
+{
+  "summary": {
+    "published_down": 1,
+    "published_up": 0,
+    "pool_down": 2,
+    "pool_up": 0,
+    "rejected_count": 47,
+    "min_anchors_other_than_two_raises": true,
+    "trendline_config": {
+      "min_anchors": 2,
+      "max_anchor_gap_bars": 120,
+      "slope_min_atr_per_bar": 0.0,
+      "slope_max_atr_per_bar": 0.5,
+      "touch_tol_atr": 0.25,
+      "invalidate_close_atr": 0.5,
+      "band_half_width_atr": 0.15,
+      "keep_per_tf": 1,
+      "tf": "1h"
+    },
+    "pivot_method": "zigzag",
+    "down_dropped_higher_touch": {
+      "observed": true,
+      "selected_anchor_b": "2024-01-22T13:00:00+00:00",
+      "selected_extra_touches": 0,
+      "dropped": [
+        {
+          "anchor_b": "2024-01-22T06:00:00+00:00",
+          "extra_touches": 1,
+          "reason": "未入选：keep_per_tf 只保留更新的第二锚（触点只在第二锚相同时比较）"
+        }
+      ]
+    },
+    "up_dropped_higher_touch": {
+      "observed": false,
+      "detail": "no up line"
+    },
+    "called_yanchi_rule": false
+  },
+  "published": [
+    {
+      "price": 41091.29999999999,
+      "lo": 41032.14226826879,
+      "hi": 41150.457731731185,
+      "label": "1h:TL:down",
+      "weight": 2.0,
+      "tf": "1h",
+      "layer": "trendline"
+    }
+  ],
+  "down_pool": [
+    {
+      "side": "down",
+      "anchor_a_time": "2024-01-22T06:00:00+00:00",
+      "anchor_a_pos": 1254,
+      "anchor_a_price": 41334.9,
+      "anchor_b_time": "2024-01-22T13:00:00+00:00",
+      "anchor_b_pos": 1261,
+      "anchor_b_price": 41253.7,
+      "slope_per_bar": -11.600000000000623,
+      "extra_touches": 0,
+      "confirm_time": "2024-01-22T15:00:00+00:00",
+      "anchors_are_consecutive_same_kind": true,
+      "anchor_count": 2,
+      "selected": true,
+      "selection_rank": 0,
+      "price_at_t": 41091.29999999999,
+      "weight_published": 2.0,
+      "selection_reason": "keep_per_tf 按最新第二锚排序后入选"
+    },
+    {
+      "side": "down",
+      "anchor_a_time": "2024-01-19T20:00:00+00:00",
+      "anchor_a_pos": 1196,
+      "anchor_a_price": 42197.0,
+      "anchor_b_time": "2024-01-22T06:00:00+00:00",
+      "anchor_b_pos": 1254,
+      "anchor_b_price": 41334.9,
+      "slope_per_bar": -14.86379310344825,
+      "extra_touches": 1,
+      "confirm_time": "2024-01-22T09:00:00+00:00",
+      "anchors_are_consecutive_same_kind": true,
+      "anchor_count": 2,
+      "selected": false,
+      "selection_rank": 1,
+      "price_at_t": 41022.76034482759,
+      "weight_published": 3.0,
+      "selection_reason": "未入选：keep_per_tf 只保留更新的第二锚（触点只在第二锚相同时比较）"
+    }
+  ],
+  "up_pool": [],
+  "swing_bands": [
+    {
+      "price": 39402.0,
+      "lo": 39402.0,
+      "hi": 39402.0,
+      "label": "A:swing_low",
+      "weight": 0.9940011626989165
+    },
+    {
+      "price": 40353.7,
+      "lo": 40353.7,
+      "hi": 40353.7,
+      "label": "A:swing_low",
+      "weight": 0.9832937952891507
+    },
+    {
+      "price": 40666.0,
+      "lo": 40666.0,
+      "hi": 40666.0,
+      "label": "A:swing_low",
+      "weight": 0.9773951757920463
+    },
+    {
+      "price": 41253.7,
+      "lo": 41253.7,
+      "hi": 41253.7,
+      "label": "A:swing_high",
+      "weight": 0.9868500405024568
+    },
+    {
+      "price": 41529.91576438,
+      "lo": 41516.0,
+      "hi": 41544.0,
+      "label": "A:swing_low",
+      "weight": 1.9129378519328954
+    },
+    {
+      "price": 41829.869510959354,
+      "lo": 41735.0,
+      "hi": 41883.5,
+      "label": "A:swing_high",
+      "weight": 3.8157026024061187
+    }
+  ]
+}

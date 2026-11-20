@@ -1,0 +1,18 @@
+{
+  "symbol": "BTCUSDT",
+  "venue": "binance_um_futures",
+  "contract": "BTCUSDT.P",
+  "timeframe": "1h",
+  "source": "https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/1h/",
+  "verified_at_utc": "2026-11-20T08:10:00Z",
+  "note": "data_alignment.md 记录的 SHA256 是官方月度 zip 校验和。本目录 CSV 与该 zip 内成员字节相同。CSV 本身没有品种列，品种由文件名、官方路径和校验和共同确定。不是现货。",
+  "zip_sha256": {
+    "BTCUSDT-1h-2023-12.zip": "5377bec9e6dc04027717836cc1c2a3789da4e4122d57e8395265a0414b766b7c",
+    "BTCUSDT-1h-2024-01.zip": "bf673f3d10804a951e8bac56dd2473486f113025971d43ebe5258ec40f9bfeb3"
+  },
+  "csv_sha256": {
+    "BTCUSDT-1h-2023-12.csv": "d0ae55800192da8aee28b0001da12386d9797b0c42d23817cb0fd375af0eb863",
+    "BTCUSDT-1h-2024-01.csv": "ac2f326bd322c623e6060233597646ba40ce609d86dc4faeabe2196dc36f20c0"
+  },
+  "frozen_not_fetched": ["346692", "887678", "307859"]
+}
