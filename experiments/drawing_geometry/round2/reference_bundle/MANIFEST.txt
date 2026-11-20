@@ -1,0 +1,16 @@
+# MANIFEST: absolute path on the audit machine -> path inside this bundle
+# All declared images were checked to exist before packing.
+# After extract, read files relative to round2_reference_bundle/.
+
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/24771276725697/stills_0555_0590/src0571.5.png -> originals/24771276725697_src0571.5.png  sha256=7d3a6a10eff36250db2305c0139c0dffe5041f49d75a0435c3819d39378436e4  bytes=442779
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/frames/47990523414610_c01/47990523414610_c01_in28.5s_src5287.5s.jpg -> originals/47990523414610_c01_in28.5s_src5287.5s.jpg  sha256=8b8ba2a774b1c53dc41a30acc73a4d3cd6f33e0950944814536d55cf61253c0f  bytes=239790
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/24771276725697/stills_0555_0590/src0573.0.png -> comparisons/24771276725697_src0573.0.png  sha256=dddfc2336f88e36966bfa87c9c3af58ab71ce6834946c355d19a9047ce19487b  bytes=440949
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/24771276725697/stills_0555_0590/src0568.5.png -> comparisons/24771276725697_src0568.5.png  sha256=32dc90264ece125a45c8305dfa0d58d8245690ca4888d0c89c4404897d803080  bytes=431139
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/reference_labels_r2/annotated/247712_doge_src0571.5_annotated.png -> annotated/247712_doge_src0571.5_annotated.png  sha256=c113ca8714159fab423d0ada4305dc1a6b29ce23d3b06694e6dc846322495c8c  bytes=509286
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/reference_labels_r2/annotated/479905_c01_in28.5s_src5287.5s_annotated.jpg -> annotated/479905_c01_in28.5s_src5287.5s_annotated.jpg  sha256=eff5d8ed4119dd25a50347c908bb9b4e1ace9a5e499835882125f47f9786de86  bytes=417208
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/reference_labels_r2/labels.json -> labels.json  sha256=cbb4dfd5c01221fb7f2449bd1e0a4f00da71a096586f385e4276d5be937417d4  bytes=27162
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/reference_labels_r2/labels.csv -> labels.csv  sha256=30ea09278173b4f0930da4b5cb3ceb718105c0d310bf4d226f0da7dfb36f3bb8  bytes=3993
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/reference_labels_r2/README.md -> README.md  sha256=22bfb2b74cb726b8b87256de0d5cae3906dfce700a80dcf5b7f55703acfcbef0  bytes=3501
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/round2_preregister.md -> round2_preregister.md  sha256=75c649a222e1ddf75968d8d979e07b8e79bd92e4cfeb810d98b9d55c2333febf  bytes=7192
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/machine_spec_candidate_v3.md -> machine_spec_candidate_v3.md  sha256=a8f1e4d0ccd94905936c136e16d517d29a7d5a9a56439aca83e6da2fbf701f75  bytes=7602
+/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/round2_evidence.md -> round2_evidence.md  sha256=2865612ee2c6deb9a1d9d9e1aef94b4afd9560a4e86707c196ca98aba8ba4291  bytes=12426
