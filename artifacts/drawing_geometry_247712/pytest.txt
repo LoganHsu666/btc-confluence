@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace
+configfile: pytest.ini
+collecting ... collected 15 items
+
+tests/experiments/test_drawing_geometry_247712.py::test_frozen_and_other_cases_are_refused PASSED [  6%]
+tests/experiments/test_drawing_geometry_247712.py::test_source_name_and_hash_and_cutoff PASSED [ 13%]
+tests/experiments/test_drawing_geometry_247712.py::test_alignment_milliseconds_disagree_with_the_clock_by_two_hours PASSED [ 20%]
+tests/experiments/test_drawing_geometry_247712.py::test_reference_overrides_labels_playhead_and_ray PASSED [ 26%]
+tests/experiments/test_drawing_geometry_247712.py::test_baseline_matches_tracker_and_keep_rule PASSED [ 33%]
+tests/experiments/test_drawing_geometry_247712.py::test_future_perturbation_does_not_change_geometry PASSED [ 40%]
+tests/experiments/test_drawing_geometry_247712.py::test_fractal_and_zigzag_confirmation_delay PASSED [ 46%]
+tests/experiments/test_drawing_geometry_247712.py::test_more_touches_rank_ahead_of_two_point_seed PASSED [ 53%]
+tests/experiments/test_drawing_geometry_247712.py::test_payload_scope_and_report_language PASSED [ 60%]
+tests/levels/test_trendline.py::test_confirmation_projection_prefix_and_selection PASSED [ 66%]
+tests/levels/test_trendline.py::test_permanent_close_invalidation_and_confirmation_delay PASSED [ 73%]
+tests/levels/test_trendline.py::test_slope_bounds[0.0-0.49] PASSED       [ 80%]
+tests/levels/test_trendline.py::test_slope_bounds[0.51-1.0] PASSED       [ 86%]
+tests/levels/test_trendline.py::test_downtrend_mirror_gap_and_atr_anchor PASSED [ 93%]
+tests/levels/test_trendline.py::test_touches_and_current_atr_band_width PASSED [100%]
+
+============================= 15 passed in 17.53s ==============================

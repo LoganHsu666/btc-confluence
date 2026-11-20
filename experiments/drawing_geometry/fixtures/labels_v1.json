@@ -1,0 +1,542 @@
+{
+  "dataset_id": "reference_labels_v1",
+  "created_pt": "2026-11-19 23:50 PST",
+  "timezone_for_document": "America/Los_Angeles",
+  "purpose": "Digitize lines actually drawn on already-reviewed teaching images. Development sample only. Not a frozen validation set, not an accuracy report, not an optimized algorithm.",
+  "disclaimer": "人工图像坐标标注，非程序画线结果",
+  "reading_method": {
+    "coordinate_system": "original image pixels, origin at top-left, x right, y down",
+    "resolution": "All x,y in labels are in the native pixel grid of source_path (see image_w, image_h). Annotated files append a legend below; the original pixels occupy y=0..image_h-1 unchanged.",
+    "how_endpoints_were_read": [
+      "Read the original full-resolution image and 3× nearest-neighbor zooms of endpoints.",
+      "Trace the anti-aliased stroke (color threshold + line fit) and then visually confirm the visible cap, not a theoretically extended line.",
+      "Do not treat crosshair / last-price / watchlist live quotes as anchor prices.",
+      "Do not invent a unique wick when an arrow points at a cluster of bars.",
+      "Error bars are the painted stroke half-width plus placement uncertainty. They are not statistical confidence intervals and are not more precise than 1 px."
+    ],
+    "price_time_mapping": "When the axis scale can be confirmed, prices are mapped by a linear fit to round-number ticks (p = a + b*y). Horizontal lines may also carry the chart's own axis label as labeled_price, which is not a cursor. Times are mapped only when date ticks can be aligned; otherwise null with a reason."
+  },
+  "cases": [
+    {
+      "case_id": "134040_fig3",
+      "post_id": "134040",
+      "post_url": "https://www.binance.com/zh-CN/square/post/134040",
+      "post_time_pt": "2022-12-24 08:09 PST",
+      "source_path": "/workspace/yanchibit/media/keyframes/134040/fig3_btc_luna_uptrend.jpg",
+      "source_kind": "article_figure",
+      "source_time_offset": null,
+      "source_time_offset_note": "静态图文，无视频时间轴。图注以 2021 年后的 LUNA 反弹为例；横轴可见 2022 年 5–10 月。",
+      "image_w": 1920,
+      "image_h": 937,
+      "symbol_on_chart": "BTCUSDT",
+      "venue_on_chart": "OKX",
+      "contract_note": "图头写作 Bitcoin/Tether · 4小时 · OKX · TradingView。未写 .P，不能断定为永续还是现货。",
+      "timeframe": "4h",
+      "timezone_on_chart": "UTC+8",
+      "axis_scale": "linear",
+      "axis_scale_confidence": "high",
+      "axis_scale_evidence": "log 按钮可见但未高亮；28000 至 6000 的整数刻度与三条黄线标签（20776.0/19574.6/18686.6）同属一条线性关系，残差约 1–2 像素。",
+      "plot_area": {
+        "x0": 70,
+        "y0": 78,
+        "x1": 1136,
+        "y1": 690,
+        "note": "主图价格窗大致范围，含成交量叠加；MACD 在其下。边界约 ±8 px。"
+      },
+      "price_fit": {
+        "a": 31975.881069407387,
+        "b": -39.387181597216184,
+        "resid_max": 24.060920520409127,
+        "resid_std": 13.45330536643735,
+        "n": 10,
+        "unit": "USD per pixel (p = a + b*y)",
+        "tick_pairs": [
+          [
+            101,
+            28000
+          ],
+          [
+            152,
+            26000
+          ],
+          [
+            202,
+            24000
+          ],
+          [
+            253,
+            22000
+          ],
+          [
+            355,
+            18000
+          ],
+          [
+            457,
+            14000
+          ],
+          [
+            507,
+            12000
+          ],
+          [
+            558,
+            10000
+          ],
+          [
+            609,
+            8000
+          ],
+          [
+            659,
+            6000
+          ]
+        ]
+      },
+      "time_fit": {
+        "sec_per_px": 13427.70530197116,
+        "px_per_day": 6.434457567914948,
+        "resid_hours_max": 3.6703753454817667,
+        "uncertainty_hours": 12,
+        "note": "用月份/日期标签中心拟合；标签中心相对刻度可能有数像素偏移。映射时间不确定度取 ±12 小时（约 2–3 根 4h K 线），不编造到分钟。"
+      },
+      "data_cutoff": {
+        "t_chart_last_visible_bar_utc8": "2022-10-01 前后（10月刻度约在 x=1114；最右侧可见实体约在 1092–1116）",
+        "t_for_no_lookahead": "只用到图中最右侧可见 4 小时 K 线为止，约 2022-10-01 00:00 UTC+8（2022-09-30 09:00 PDT）",
+        "do_not_use": "轴上红框 16828.7 与 03:51:03 视为截图时的现价/十字光标，不是图中最右历史 K 线的收盘；发帖日 2022-12-24 的行情更不能用来补点。",
+        "spot_coverage": "本地 Binance 现货 BTCUSDT 1 分钟覆盖该时段，但图是 OKX 的 BTCUSDT，不能把现货数据伪装成图中序列。本例若做程序对照，只可把轴上读出的价/时当图面坐标，或声明为不同交易所的近似。"
+      },
+      "ohlc_mapping_status": "chart_axis_ok_exchange_mismatch",
+      "geometry_only_if_no_matching_ohlc": true,
+      "lines": [
+        {
+          "line_id": "L1",
+          "type": "uptrend_line",
+          "color": "white",
+          "equation_px": {
+            "m": -0.319672131147541,
+            "c": 509.0983606557377,
+            "form": "y = m*x + c",
+            "fit_note": "沿反走样白线描点后拟合，中段残差中位约 0.5 px。"
+          },
+          "points": [
+            {
+              "id": "A",
+              "role": "visible_left_endpoint_and_contact",
+              "x": 448,
+              "y": 366,
+              "x_err": 2,
+              "y_err": 2,
+              "visibility": "高。白线在此有清晰端帽，与标注「A点/止跌起始点」的低点相接，未见再向左延伸。",
+              "labeled_price": null,
+              "mapped_price": 17560.0,
+              "mapped_time_utc8": "2022-06-19T11:58:56.222980+08:00",
+              "mapped_note": "价由线性刻度映射，不确定度约 ±2 px ≈ ±80 USD，再加刻度残差，合计约 ±150 USD。时间约 2022-06-19 12:00 UTC+8，不确定度 ±12 小时。"
+            },
+            {
+              "id": "B",
+              "role": "visible_right_endpoint",
+              "x": 928,
+              "y": 213,
+              "x_err": 2,
+              "y_err": 2,
+              "visibility": "高。白线在空白处干净收尾，未画到主图右缘；3x 放大可见端帽，x=929 起不再有笔画。",
+              "labeled_price": null,
+              "mapped_price": 23586.0,
+              "mapped_time_utc8": "2022-09-02T02:20:34.767926+08:00",
+              "mapped_note": "约 2022-09-02 02:00 UTC+8 ±12 小时。价格约 23600 ±150 USD。这是画出的线段右端，不是某一根必须作为锚点的 K 线。"
+            }
+          ],
+          "contacts": [
+            {
+              "id": "C-A",
+              "same_as": "A",
+              "note": "接触点 A 与左端点是同一位置。"
+            },
+            {
+              "id": "C-B",
+              "role": "arrow_indicated_contact",
+              "x": null,
+              "y": null,
+              "visibility": "中。青箭头指向白线附近一簇回踩低点（二次测试），无法在不重新推断的前提下指定唯一一根 K 线。",
+              "mapped_price": null,
+              "mapped_time_utc8": null,
+              "reason_null": "箭头指向一组低点，不是单一可重复像素。"
+            },
+            {
+              "id": "C-other",
+              "role": "arrow_indicated_contact",
+              "x": null,
+              "y": null,
+              "visibility": "中。标注「其他接触点」，箭头指向稍后一次贴近白线的回踩，唯一 K 线不能确定。",
+              "mapped_price": null,
+              "mapped_time_utc8": null,
+              "reason_null": "非唯一锚点，不编造坐标。"
+            }
+          ]
+        },
+        {
+          "line_id": "H1",
+          "type": "horizontal",
+          "color": "yellow",
+          "y": 284.5,
+          "y_err": 1,
+          "x_left": 70,
+          "x_right": 1136,
+          "x_err": 8,
+          "visibility": "高。约 2 px 粗的黄线横贯主图；轴上黄标签 20776.0 是该水平线的图面标价，不是移动光标。",
+          "labeled_price": 20776.0,
+          "labeled_price_source": "tradingview_axis_label_of_this_drawn_horizontal",
+          "mapped_price": 20770.2
+        },
+        {
+          "line_id": "H2",
+          "type": "horizontal",
+          "color": "yellow",
+          "y": 314.5,
+          "y_err": 1,
+          "x_left": 70,
+          "x_right": 1136,
+          "x_err": 8,
+          "visibility": "高。轴上黄标签 19574.6。",
+          "labeled_price": 19574.6,
+          "labeled_price_source": "tradingview_axis_label_of_this_drawn_horizontal",
+          "mapped_price": 19588.6
+        },
+        {
+          "line_id": "H3",
+          "type": "horizontal",
+          "color": "yellow",
+          "y": 337.5,
+          "y_err": 1,
+          "x_left": 70,
+          "x_right": 1136,
+          "x_err": 8,
+          "visibility": "高。轴上黄标签 18686.6。",
+          "labeled_price": 18686.6,
+          "labeled_price_source": "tradingview_axis_label_of_this_drawn_horizontal",
+          "mapped_price": 18682.7
+        }
+      ],
+      "excluded_cursor_or_live_values": [
+        "16828.7 与 03:51:03：现价/十字光标，不作锚点价或截止时间",
+        "20097.8 青框：未确认为他画的水平线，不用作锚点"
+      ]
+    },
+    {
+      "case_id": "247712_t0161",
+      "post_id": "24771276725697",
+      "post_url": "https://www.binance.com/zh-CN/square/post/24771276725697",
+      "post_time_pt": "2025-05-26 08:16 PDT",
+      "source_path": "/workspace/yanchibit/media/keyframes/24771276725697/t0161.jpg",
+      "source_kind": "video_keyframe",
+      "source_time_offset": "00:02:41",
+      "source_time_offset_note": "文件名 t0161.jpg，对应原片约 161 秒。这是 TradingView 回放教学，不是录制当天的实时盘。",
+      "image_w": 1280,
+      "image_h": 720,
+      "symbol_on_chart": "BTCUSDT.P",
+      "venue_on_chart": "BINANCE",
+      "contract_note": "图头与水印均为 BTCUSDT.P，1小时，BINANCE 永续。",
+      "timeframe": "1h",
+      "timezone_on_chart": "UTC+8",
+      "axis_scale": "linear",
+      "axis_scale_confidence": "medium_high",
+      "axis_scale_evidence": "本帧底部 log 按钮被字幕挡住，未能直接看到是否高亮。36,000 至 46,000 的 1000 刻度间距稳定约 40 px，与线性相符。对数在此区间会有可辨的不等距，未见。",
+      "plot_area": {
+        "x0": 50,
+        "y0": 70,
+        "x1": 990,
+        "y1": 500,
+        "note": "主图价格窗大致范围，下方为成交量。边界约 ±8 px。右侧被自选表与持仓框挤压。"
+      },
+      "price_fit": {
+        "a": 48524.95423293201,
+        "b": -24.87298520545983,
+        "resid_max": 31.352677746173867,
+        "resid_std": 12.84123326370237,
+        "n": 9,
+        "unit": "USD per pixel (p = a + b*y)",
+        "tick_pairs": [
+          [
+            101,
+            46000
+          ],
+          [
+            142,
+            45000
+          ],
+          [
+            182,
+            44000
+          ],
+          [
+            222,
+            43000
+          ],
+          [
+            262,
+            42000
+          ],
+          [
+            344,
+            40000
+          ],
+          [
+            383,
+            39000
+          ],
+          [
+            423,
+            38000
+          ],
+          [
+            503,
+            36000
+          ]
+        ]
+      },
+      "time_fit": {
+        "note": "日期标签 12–31 为 2024-01。回放轴高亮「周三 2024-01-24 10:00」（UTC+8）。未把标签中心拟合成很高精度的时间函数，避免编造。",
+        "playhead_utc8": "2024-01-24T10:00:00+08:00",
+        "uncertainty": "高亮盒较宽，覆盖约 24–25 日区域；把 10:00 当作被点选/当前回放 K 线，不确定度不少于 ±2 小时。右侧仍印有 26–31 日刻度，是否还有已完成 K 线存在歧义。"
+      },
+      "data_cutoff": {
+        "t_for_no_lookahead": "优先用回放高亮 2024-01-24 10:00 UTC+8（2024-01-23 18:00 PST）作为当时 t；其之后的日期刻度不得默认可用。",
+        "header_ohlc": "开=40059.0 高=40121.2 低=39972.5 收=40000.1，与该 1 小时 K 线一致，不是录制当日现价。",
+        "do_not_use": "自选表 109,674.5 是录制时（约 2025-05）的市价，严禁当作回放轴价格或锚点。",
+        "spot_coverage": "本地 Binance 现货 BTCUSDT 1 分钟覆盖 2024-01。图是 BINANCE 永续，不能把现货伪装成永续。几何比较不受此限。"
+      },
+      "ohlc_mapping_status": "chart_axis_ok_perp_vs_spot",
+      "geometry_only_if_no_matching_ohlc": true,
+      "lines": [
+        {
+          "line_id": "H1",
+          "type": "horizontal",
+          "color": "black",
+          "y": 208,
+          "y_err": 2,
+          "x_left": 119,
+          "x_right": 900,
+          "x_err": 8,
+          "visibility": "高。较粗的黑色水平线，左侧大红箭头所指；轴上绿色标签 43,385.4 的 y 与该线一致。",
+          "labeled_price": 43385.4,
+          "labeled_price_source": "tradingview_axis_label_aligned_with_this_line",
+          "mapped_price": 43351.4
+        },
+        {
+          "line_id": "H2",
+          "type": "horizontal",
+          "color": "black",
+          "y": 312,
+          "y_err": 2,
+          "x_left": 80,
+          "x_right": 899,
+          "x_err": 8,
+          "visibility": "高。第二条黑色水平线。轴上 40,774.1 与该 y 吻合。近旁还有 40,796.4 标签，相差约 1 px，不能分成两条可分辨的线。",
+          "labeled_price": 40774.1,
+          "labeled_price_source": "tradingview_axis_label_aligned_with_this_line; 40796.4 is a second nearby label, not a separately resolvable line",
+          "mapped_price": 40764.6
+        },
+        {
+          "line_id": "L1",
+          "type": "downtrend_line",
+          "color": "black",
+          "equation_px": {
+            "m": 0.2537313432835821,
+            "c": 130.1044776119403,
+            "form": "y = m*x + c"
+          },
+          "points": [
+            {
+              "id": "A",
+              "role": "visible_left_endpoint",
+              "x": 293,
+              "y": 204,
+              "x_err": 3,
+              "y_err": 3,
+              "visibility": "高到中。斜线从与 H1 交会的摆动高点一带画出，3x 放大可见相交；线较粗，端点取笔画中心，误差 ±3 px。",
+              "labeled_price": null,
+              "mapped_price": 43451.0,
+              "mapped_time_utc8": null,
+              "mapped_note": "价格约 43480 ±150 USD。时间未单独映射到分钟，此点在回放窗口 2024-01 上旬至中旬，不编造日期。",
+              "reason_time_null": "该点没有单独的日期刻度对齐，且不应用事后走势回推。"
+            },
+            {
+              "id": "B",
+              "role": "visible_right_extent",
+              "x": 826,
+              "y": 340,
+              "x_err": 8,
+              "y_err": 6,
+              "visibility": "中到低。右端进入半透明持仓框，笔画被遮挡，不能看成干净端帽。坐标是尚未完全消失的最后可追踪像素，误差放大。",
+              "labeled_price": null,
+              "mapped_price": 40068.0,
+              "mapped_time_utc8": null,
+              "mapped_note": "价格约 40100，靠近当时回放现价 40000，与字幕「突破趋势线」方向一致，但右端被遮挡，不作精确锚点。",
+              "reason_time_null": "右端被持仓框遮挡，且靠近回放当前棒，不另推时间。"
+            }
+          ]
+        }
+      ],
+      "excluded_cursor_or_live_values": [
+        "109674.5 录制时现价",
+        "40000.1 为回放当前价/收盘，可用作当时盘面现价，但不是某条已画线的锚点",
+        "41666.9 带加号：更像持仓均价，不纳入他的支阻/趋势线样本",
+        "39390.3 红框：未确认为教学画线",
+        "持仓框内的目标/止损文字不是趋势线端点"
+      ]
+    },
+    {
+      "case_id": "479905_c01_in28.5_src5287.5",
+      "post_id": "47990523414610",
+      "post_url": "https://www.binance.com/zh-CN/square/post/47990523414610",
+      "post_time_pt": "2026-11-02 04:31 PST",
+      "source_path": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/frames/47990523414610_c01/47990523414610_c01_in28.5s_src5287.5s.jpg",
+      "source_kind": "video_frame",
+      "source_time_offset": "01:28:07.5",
+      "source_time_offset_note": "短片内 28.5 秒，原片 5287.5 秒。画面是直播当时的 1 小时图，不是回放轴。",
+      "image_w": 1920,
+      "image_h": 1080,
+      "letterbox": {
+        "content_y0": 132,
+        "content_y1": 949,
+        "note": "上下黑边。坐标仍相对整张 1920x1080 原图。"
+      },
+      "symbol_on_chart": "BTCUSDT.P",
+      "venue_on_chart": "Binance",
+      "contract_note": "图头 BTCUSDT.P · 1小时 · Binance，永续。",
+      "timeframe": "1h",
+      "timezone_on_chart": "UTC+8",
+      "axis_scale": "linear",
+      "axis_scale_confidence": "high",
+      "axis_scale_evidence": "本帧未清晰见到 log 按钮（布局右侧只有 21:59:46 UTC+8）。但 92,000 至 71,000 的 1000 刻度几乎严格每 31 px 一档，线性残差很小。",
+      "plot_area": {
+        "x0": 80,
+        "y0": 200,
+        "x1": 1448,
+        "y1": 880,
+        "note": "主图大致范围，含成交量叠加。边界约 ±8 px。"
+      },
+      "price_fit": {
+        "a": 99055.34599886173,
+        "b": -32.175041366295,
+        "resid_max": 20.590098239365034,
+        "resid_std": 10.78319678044538,
+        "n": 20,
+        "unit": "USD per pixel (p = a + b*y)"
+      },
+      "time_fit": {
+        "note": "横轴为 2026-10-20 至 11-12 的日期刻度。高亮「周一 2026-11-03 15:00」落在 11 月 2 日之后的空白未来区，不是当时最后一根 K 线。",
+        "clock_utc8": "21:59:46",
+        "last_completed_1h_bar": "2026-11-02 20:00 UTC+8 那根（21:00 UTC+8 / 05:00 PST 收盘）。截帧时刻约 21:59 UTC+8，21:00 那根 1 小时 K 可能尚未收盘。"
+      },
+      "data_cutoff": {
+        "t_for_no_lookahead": "2026-11-02 20:00 UTC+8 已收盘的 1 小时 K 线（2026-11-02 04:00 PST 开盘、05:00 PST 收盘）。不要使用 2026-11-03 15:00 高亮。",
+        "header_ohlc": "开=77779.3 高=78236.4 低=77580.0 收=77936.6，更像正在走的那根，不作已收盘截止。",
+        "do_not_use": "80,287.1 轴标签不能唯一归属到两条粉线或那条水平线（其 y 与两条斜线在右缘的 y 都不重合），不得当作锚点价。77936.6 是当时现价，不是画线锚点。",
+        "spot_coverage": "本地 Binance 现货 1 分钟覆盖此时段，但图是永续，不能把现货伪装成永续。几何比较不受此限。"
+      },
+      "ohlc_mapping_status": "chart_axis_ok_perp_vs_spot",
+      "geometry_only_if_no_matching_ohlc": true,
+      "lines": [
+        {
+          "line_id": "L1",
+          "type": "downtrend_line",
+          "color": "pink",
+          "which": "upper_flatter",
+          "equation_px": {
+            "m": 0.07207207207207207,
+            "c": 435.94594594594594,
+            "form": "y = m*x + c"
+          },
+          "points": [
+            {
+              "id": "A",
+              "role": "visible_left_extent",
+              "x": 82,
+              "y": 442,
+              "x_err": 6,
+              "y_err": 4,
+              "visibility": "中。上斜线可追到主图左缘附近的高点区，与黑箭头所指结构相邻；左侧还有指标/绘图手柄，端点不是极干净的单像素帽。",
+              "labeled_price": null,
+              "mapped_price": 84839.0,
+              "mapped_time_utc8": null,
+              "reason_time_null": "左端在 10 月下旬高点一带，未与某一根已标日期刻度精确对齐，不编造到小时。"
+            },
+            {
+              "id": "B",
+              "role": "visible_right_extent",
+              "x": 1450,
+              "y": 540,
+              "x_err": 6,
+              "y_err": 3,
+              "visibility": "高到中。粉线向右延伸到价格轴附近，像射线而不是短线段。右端取主图右缘附近仍可见的笔画，不是历史锚点。",
+              "labeled_price": null,
+              "mapped_price": 81666.0,
+              "mapped_time_utc8": null,
+              "reason_time_null": "右端是延伸到轴附近的射线，不是接触点。"
+            }
+          ]
+        },
+        {
+          "line_id": "L2",
+          "type": "downtrend_line",
+          "color": "pink",
+          "which": "lower_steeper",
+          "equation_px": {
+            "m": 0.1746641074856046,
+            "c": 414.4856046065259,
+            "form": "y = m*x + c"
+          },
+          "points": [
+            {
+              "id": "A",
+              "role": "visible_left_extent",
+              "x": 175,
+              "y": 445,
+              "x_err": 6,
+              "y_err": 4,
+              "visibility": "中。下斜线左端比上斜线更靠右，落在同一组左侧高点之后；与 L1 起点不是同一个像素。",
+              "labeled_price": null,
+              "mapped_price": 84736.0,
+              "mapped_time_utc8": null,
+              "reason_time_null": "同 L1，不编造到小时。"
+            },
+            {
+              "id": "B",
+              "role": "visible_right_extent",
+              "x": 1450,
+              "y": 668,
+              "x_err": 6,
+              "y_err": 3,
+              "visibility": "高到中。向右延伸到现价标签附近，是射线右缘，不是历史锚点。",
+              "labeled_price": null,
+              "mapped_price": 77571.0,
+              "mapped_time_utc8": null,
+              "reason_time_null": "右端是射线延伸，不是接触点。"
+            }
+          ]
+        },
+        {
+          "line_id": "H1",
+          "type": "horizontal",
+          "color": "black",
+          "y": 607.5,
+          "y_err": 2,
+          "x_left": 80,
+          "x_right": 1449,
+          "x_err": 8,
+          "visibility": "高。黑色水平线横贯主图，轴上青标签 79,620.2。线的像素 y（606–609）与按刻度反推 79620 的 y 相差约 3–4 px，标价仍采用轴标签，映射价另报。",
+          "labeled_price": 79620.2,
+          "labeled_price_source": "tradingview_axis_label_of_this_drawn_horizontal",
+          "mapped_price": 79509.0
+        }
+      ],
+      "excluded_cursor_or_live_values": [
+        "80287.1：可见轴标签，但不能唯一归属已描的两条粉线或这条水平线，不作锚点价",
+        "77936.6 / 77936.7：当时现价，不作锚点",
+        "2026-11-03 15:00 高亮：未来空白轴，不作 t"
+      ]
+    }
+  ]
+}

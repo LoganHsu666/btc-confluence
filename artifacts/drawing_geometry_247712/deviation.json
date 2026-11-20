@@ -1,0 +1,3715 @@
+{
+  "noise_floor_usd": {
+    "trendline": 150.1490249961313,
+    "horizontal": 81.09864815709352,
+    "trendline_parts": {
+      "price_resid_max": 31.352677746173867,
+      "stroke_3px": 74.6189556163795,
+      "time_bias_7px": 44.17739163357791
+    },
+    "note": "低于该地板的价格差不能解释成画法改进或锚点命中"
+  },
+  "l1a_resolution": {
+    "window_start_utc": "2024-01-16T06:21:10.298097605+00:00",
+    "window_end_utc": "2024-01-16T14:21:10.298097605+00:00",
+    "mapped_price": 43451.0,
+    "bars_inside_price_floor": [],
+    "resolved_to_one_bar": false,
+    "resolved": false,
+    "nearest_visible_high": {
+      "open_utc": "2024-01-16T16:00:00+00:00",
+      "high": 43450.0,
+      "hours_from_point_estimate": 5.647139417331945,
+      "inside_stated_window": false
+    },
+    "note": "时间窗里不能唯一对应一根 K 线时，不得把更接近的窗外高点改写成左锚"
+  },
+  "display_versus_baseline": {
+    "baseline_max_abs_usd": 484.0104034074393,
+    "display_max_abs_usd": 299.5767562668261,
+    "absolute_difference_usd": 184.43364714061317,
+    "difference_exceeds_noise_floor": true,
+    "noise_floor_usd": 150.1490249961313,
+    "note": "差小于地板时，不能声称候选画法更好。本帧也没有用来挑选假设。"
+  },
+  "baseline_down": {
+    "selected": [
+      {
+        "id": "baseline-1261",
+        "left_time": "2024-01-22T06:00:00+00:00",
+        "left_price": 41334.9,
+        "swing_touches": 2,
+        "fit": "consecutive_two_anchor",
+        "price_at_t": 41091.29999999999,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 371.40742599098303,
+          "max_abs_usd": 484.0104034074393,
+          "mad_px": 14.932161255395108,
+          "max_abs_px": 19.45928079839789,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 22,
+          "mad_usd": 274.2873579692896,
+          "max_abs_usd": 288.36273014634935,
+          "mad_px": 11.027520649555212,
+          "max_abs_px": 11.59341059243067,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 530.4104034074408,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 484.0104034074393,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 437.61040340743784,
+            "n": 161
+          }
+        ]
+      }
+    ],
+    "pool": [
+      {
+        "id": "baseline-1261",
+        "left_time": "2024-01-22T06:00:00+00:00",
+        "left_price": 41334.9,
+        "swing_touches": 2,
+        "fit": "consecutive_two_anchor",
+        "price_at_t": 41091.29999999999,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 371.40742599098303,
+          "max_abs_usd": 484.0104034074393,
+          "mad_px": 14.932161255395108,
+          "max_abs_px": 19.45928079839789,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 22,
+          "mad_usd": 274.2873579692896,
+          "max_abs_usd": 288.36273014634935,
+          "mad_px": 11.027520649555212,
+          "max_abs_px": 11.59341059243067,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 530.4104034074408,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 484.0104034074393,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 437.61040340743784,
+            "n": 161
+          }
+        ]
+      },
+      {
+        "id": "baseline-1254",
+        "left_time": "2024-01-19T20:00:00+00:00",
+        "left_price": 42197.0,
+        "swing_touches": 3,
+        "fit": "consecutive_two_anchor",
+        "price_at_t": 41022.76034482759,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 178.84363288757595,
+          "max_abs_usd": 327.3441037469238,
+          "mad_px": 7.190276173537797,
+          "max_abs_px": 13.160627927968573,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 80,
+          "mad_usd": 254.95012420299463,
+          "max_abs_usd": 327.3441037469238,
+          "mad_px": 10.250081447683687,
+          "max_abs_px": 13.160627927968573,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 379.37425261775206,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 327.3441037469238,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 267.88893133313104,
+            "n": 161
+          }
+        ]
+      }
+    ]
+  },
+  "hypothesis_grid_preferred_down": [
+    {
+      "swing": "fractal_3",
+      "anchor": "wick",
+      "tol_atr": 0.15,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43265.1,
+        "swing_touches": 7,
+        "fit": "two_point",
+        "price_at_t": 41124.32857142857,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 527.1135484400002,
+          "max_abs_usd": 828.4512197340518,
+          "mad_px": 21.192210910184368,
+          "max_abs_px": 33.30726942868924,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 527.1135484400002,
+          "max_abs_usd": 828.4512197340518,
+          "mad_px": 21.192210910184368,
+          "max_abs_px": 33.30726942868924,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 865.414485040179,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 828.4512197340518,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 791.487954427932,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 7 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "wick",
+      "tol_atr": 0.15,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43265.1,
+        "swing_touches": 7,
+        "fit": "two_point",
+        "price_at_t": 41124.32857142857,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 527.1135484400002,
+          "max_abs_usd": 828.4512197340518,
+          "mad_px": 21.192210910184368,
+          "max_abs_px": 33.30726942868924,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 527.1135484400002,
+          "max_abs_usd": 828.4512197340518,
+          "mad_px": 21.192210910184368,
+          "max_abs_px": 33.30726942868924,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 865.414485040179,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 828.4512197340518,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 791.487954427932,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 7 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "wick",
+      "tol_atr": 0.25,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43265.1,
+        "swing_touches": 9,
+        "fit": "two_point",
+        "price_at_t": 41180.85476190477,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 503.32885456245276,
+          "max_abs_usd": 837.4080224551508,
+          "mad_px": 20.235964859254924,
+          "max_abs_px": 33.66737106695712,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 503.32885456245276,
+          "max_abs_usd": 837.4080224551508,
+          "mad_px": 20.235964859254924,
+          "max_abs_px": 33.66737106695712,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 872.7342129313402,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 837.4080224551508,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 802.0818319789614,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 9 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "wick",
+      "tol_atr": 0.25,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43265.1,
+        "swing_touches": 9,
+        "fit": "two_point",
+        "price_at_t": 41180.85476190477,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 503.32885456245276,
+          "max_abs_usd": 837.4080224551508,
+          "mad_px": 20.235964859254924,
+          "max_abs_px": 33.66737106695712,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 503.32885456245276,
+          "max_abs_usd": 837.4080224551508,
+          "mad_px": 20.235964859254924,
+          "max_abs_px": 33.66737106695712,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 872.7342129313402,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 837.4080224551508,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 802.0818319789614,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 9 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "wick",
+      "tol_atr": 0.5,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-ols_touches-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43265.1,
+        "swing_touches": 11,
+        "fit": "ols_touches",
+        "price_at_t": 41553.74173737374,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 256.83962801122107,
+          "max_abs_usd": 717.316544821675,
+          "mad_px": 10.326047552781988,
+          "max_abs_px": 28.83918190343385,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 256.83962801122107,
+          "max_abs_usd": 717.316544821675,
+          "mad_px": 10.326047552781988,
+          "max_abs_px": 28.83918190343385,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 746.3228478519741,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 717.316544821675,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 688.3102417913688,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 11 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 ols_touches；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "wick",
+      "tol_atr": 0.5,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-ols_touches-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43265.1,
+        "swing_touches": 11,
+        "fit": "ols_touches",
+        "price_at_t": 41553.74173737374,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 256.83962801122107,
+          "max_abs_usd": 717.316544821675,
+          "mad_px": 10.326047552781988,
+          "max_abs_px": 28.83918190343385,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 256.83962801122107,
+          "max_abs_usd": 717.316544821675,
+          "mad_px": 10.326047552781988,
+          "max_abs_px": 28.83918190343385,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 746.3228478519741,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 717.316544821675,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 688.3102417913688,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 11 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 ols_touches；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "body",
+      "tol_atr": 0.15,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-ols_touches-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43159.7,
+        "swing_touches": 6,
+        "fit": "ols_touches",
+        "price_at_t": 41091.99262767355,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 602.7573435722152,
+          "max_abs_usd": 947.4028662434648,
+          "mad_px": 24.233413826013326,
+          "max_abs_px": 38.08963252370294,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 602.7573435722152,
+          "max_abs_usd": 947.4028662434648,
+          "mad_px": 24.233413826013326,
+          "max_abs_px": 38.08963252370294,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 982.2007389807259,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 947.4028662434648,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 912.6049935061965,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 6 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 ols_touches；前几条都已触发该失效假设，仍按触点保留并标记，不删除；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "body",
+      "tol_atr": 0.15,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-1-ols_touches-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43159.7,
+        "swing_touches": 6,
+        "fit": "ols_touches",
+        "price_at_t": 41072.00934337372,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 598.5968027203999,
+          "max_abs_usd": 919.0985002400121,
+          "mad_px": 24.066142353874067,
+          "max_abs_px": 36.951676392999346,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 598.5968027203999,
+          "max_abs_usd": 919.0985002400121,
+          "mad_px": 24.066142353874067,
+          "max_abs_px": 36.951676392999346,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 955.1035642348506,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 919.0985002400121,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 883.0934362451662,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 6 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 ols_touches；触点更多但已按该失效假设排除的线仍留在前 3 条里；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "body",
+      "tol_atr": 0.25,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43159.7,
+        "swing_touches": 7,
+        "fit": "two_point",
+        "price_at_t": 41107.54697986577,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 563.1067548500869,
+          "max_abs_usd": 883.6560409914237,
+          "mad_px": 22.6392911907687,
+          "max_abs_px": 35.526738495283375,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 563.1067548500869,
+          "max_abs_usd": 883.6560409914237,
+          "mad_px": 22.6392911907687,
+          "max_abs_px": 35.526738495283375,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 919.6587255551858,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 883.6560409914237,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 847.6533564276688,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 7 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；前几条都已触发该失效假设，仍按触点保留并标记，不删除；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "body",
+      "tol_atr": 0.25,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1039",
+        "left_time": "2024-01-13T07:00:00+00:00",
+        "left_price": 43159.7,
+        "swing_touches": 7,
+        "fit": "two_point",
+        "price_at_t": 41107.54697986577,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 563.1067548500869,
+          "max_abs_usd": 883.6560409914237,
+          "mad_px": 22.6392911907687,
+          "max_abs_px": 35.526738495283375,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 563.1067548500869,
+          "max_abs_usd": 883.6560409914237,
+          "mad_px": 22.6392911907687,
+          "max_abs_px": 35.526738495283375,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 919.6587255551858,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 883.6560409914237,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 847.6533564276688,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 7 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；前几条都已触发该失效假设，仍按触点保留并标记，不删除；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "body",
+      "tol_atr": 0.5,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-ols_touches-1028",
+        "left_time": "2024-01-12T20:00:00+00:00",
+        "left_price": 43686.8,
+        "swing_touches": 11,
+        "fit": "ols_touches",
+        "price_at_t": 40900.92764115324,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 664.9042491630171,
+          "max_abs_usd": 880.63169090476,
+          "mad_px": 26.731984266089018,
+          "max_abs_px": 35.405146733712286,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 664.9042491630171,
+          "max_abs_usd": 880.63169090476,
+          "mad_px": 26.731984266089018,
+          "max_abs_px": 35.405146733712286,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 921.8754676885001,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 880.63169090476,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 839.38791412102,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 11 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 ols_touches；触点更多但已按该失效假设排除的线仍留在前 3 条里；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "fractal_3",
+      "anchor": "body",
+      "tol_atr": 0.5,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-ols_touches-1028",
+        "left_time": "2024-01-12T20:00:00+00:00",
+        "left_price": 43686.8,
+        "swing_touches": 11,
+        "fit": "ols_touches",
+        "price_at_t": 40900.92764115324,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 664.9042491630171,
+          "max_abs_usd": 880.63169090476,
+          "mad_px": 26.731984266089018,
+          "max_abs_px": 35.405146733712286,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 161,
+          "mad_usd": 664.9042491630171,
+          "max_abs_usd": 880.63169090476,
+          "mad_px": 26.731984266089018,
+          "max_abs_px": 35.405146733712286,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": false,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 921.8754676885001,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 880.63169090476,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 839.38791412102,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 11 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 ols_touches；触点更多但已按该失效假设排除的线仍留在前 3 条里；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "wick",
+      "tol_atr": 0.15,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1196",
+        "left_time": "2024-01-19T20:00:00+00:00",
+        "left_price": 42197.0,
+        "swing_touches": 3,
+        "fit": "two_point",
+        "price_at_t": 41050.52769230769,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 179.19511829871772,
+          "max_abs_usd": 299.5767562668261,
+          "mad_px": 7.204407384899778,
+          "max_abs_px": 12.044262230376212,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 80,
+          "mad_usd": 240.8907077573749,
+          "max_abs_usd": 299.5767562668261,
+          "mad_px": 9.684832993206516,
+          "max_abs_px": 12.044262230376212,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 351.6069051376544,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 299.5767562668261,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 241.52752549759316,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 3 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "wick",
+      "tol_atr": 0.15,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1196",
+        "left_time": "2024-01-19T20:00:00+00:00",
+        "left_price": 42197.0,
+        "swing_touches": 3,
+        "fit": "two_point",
+        "price_at_t": 41050.52769230769,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 179.19511829871772,
+          "max_abs_usd": 299.5767562668261,
+          "mad_px": 7.204407384899778,
+          "max_abs_px": 12.044262230376212,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 80,
+          "mad_usd": 240.8907077573749,
+          "max_abs_usd": 299.5767562668261,
+          "mad_px": 9.684832993206516,
+          "max_abs_px": 12.044262230376212,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 351.6069051376544,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 299.5767562668261,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 241.52752549759316,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 3 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "wick",
+      "tol_atr": 0.25,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1196",
+        "left_time": "2024-01-19T20:00:00+00:00",
+        "left_price": 42197.0,
+        "swing_touches": 3,
+        "fit": "two_point",
+        "price_at_t": 41050.52769230769,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 179.19511829871772,
+          "max_abs_usd": 299.5767562668261,
+          "mad_px": 7.204407384899778,
+          "max_abs_px": 12.044262230376212,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 80,
+          "mad_usd": 240.8907077573749,
+          "max_abs_usd": 299.5767562668261,
+          "mad_px": 9.684832993206516,
+          "max_abs_px": 12.044262230376212,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 351.6069051376544,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 299.5767562668261,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 241.52752549759316,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 3 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "wick",
+      "tol_atr": 0.25,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1196",
+        "left_time": "2024-01-19T20:00:00+00:00",
+        "left_price": 42197.0,
+        "swing_touches": 3,
+        "fit": "two_point",
+        "price_at_t": 41050.52769230769,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 179.19511829871772,
+          "max_abs_usd": 299.5767562668261,
+          "mad_px": 7.204407384899778,
+          "max_abs_px": 12.044262230376212,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 80,
+          "mad_usd": 240.8907077573749,
+          "max_abs_usd": 299.5767562668261,
+          "mad_px": 9.684832993206516,
+          "max_abs_px": 12.044262230376212,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 351.6069051376544,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 299.5767562668261,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 241.52752549759316,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 3 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "wick",
+      "tol_atr": 0.5,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1125",
+        "left_time": "2024-01-16T21:00:00+00:00",
+        "left_price": 43589.0,
+        "swing_touches": 4,
+        "fit": "two_point",
+        "price_at_t": 40967.95348837209,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 180.57842013402114,
+          "max_abs_usd": 382.15096020242345,
+          "mad_px": 7.260022013537107,
+          "max_abs_px": 15.364097113624226,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 151,
+          "mad_usd": 167.7778629313907,
+          "max_abs_usd": 382.15096020242345,
+          "mad_px": 6.745385065181563,
+          "max_abs_px": 15.364097113624226,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 434.1811090732517,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 382.15096020242345,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 402.3206043444079,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 4 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "wick",
+      "tol_atr": 0.5,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1125",
+        "left_time": "2024-01-16T21:00:00+00:00",
+        "left_price": 43589.0,
+        "swing_touches": 4,
+        "fit": "two_point",
+        "price_at_t": 40967.95348837209,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 180.57842013402114,
+          "max_abs_usd": 382.15096020242345,
+          "mad_px": 7.260022013537107,
+          "max_abs_px": 15.364097113624226,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 151,
+          "mad_usd": 167.7778629313907,
+          "max_abs_usd": 382.15096020242345,
+          "mad_px": 6.745385065181563,
+          "max_abs_px": 15.364097113624226,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 434.1811090732517,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 382.15096020242345,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 402.3206043444079,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 4 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 two_point；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "body",
+      "tol_atr": 0.15,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1254",
+        "left_time": "2024-01-22T06:00:00+00:00",
+        "left_price": 41201.3,
+        "swing_touches": 2,
+        "fit": "two_point",
+        "price_at_t": 40423.1,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 996.9640025804183,
+          "max_abs_usd": 2920.9324537353605,
+          "mad_px": 40.08220140627014,
+          "max_abs_px": 117.43393201931352,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 22,
+          "mad_usd": 686.5083921801561,
+          "max_abs_usd": 927.0044485745166,
+          "mad_px": 27.600562880142817,
+          "max_abs_px": 37.26952920677295,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 2772.703882306785,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 2920.9324537353605,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 3069.1610251639286,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 2 个；左锚在当前段；拟合 two_point；触点更多但已按该失效假设排除的线仍留在前 3 条里；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "body",
+      "tol_atr": 0.15,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1254",
+        "left_time": "2024-01-22T06:00:00+00:00",
+        "left_price": 41201.3,
+        "swing_touches": 2,
+        "fit": "two_point",
+        "price_at_t": 40423.1,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 996.9640025804183,
+          "max_abs_usd": 2920.9324537353605,
+          "mad_px": 40.08220140627014,
+          "max_abs_px": 117.43393201931352,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 22,
+          "mad_usd": 686.5083921801561,
+          "max_abs_usd": 927.0044485745166,
+          "mad_px": 27.600562880142817,
+          "max_abs_px": 37.26952920677295,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 2772.703882306785,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 2920.9324537353605,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 3069.1610251639286,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 2 个；左锚在当前段；拟合 two_point；触点更多但已按该失效假设排除的线仍留在前 3 条里；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "body",
+      "tol_atr": 0.25,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1254",
+        "left_time": "2024-01-22T06:00:00+00:00",
+        "left_price": 41201.3,
+        "swing_touches": 2,
+        "fit": "two_point",
+        "price_at_t": 40423.1,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 996.9640025804183,
+          "max_abs_usd": 2920.9324537353605,
+          "mad_px": 40.08220140627014,
+          "max_abs_px": 117.43393201931352,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 22,
+          "mad_usd": 686.5083921801561,
+          "max_abs_usd": 927.0044485745166,
+          "mad_px": 27.600562880142817,
+          "max_abs_px": 37.26952920677295,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 2772.703882306785,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 2920.9324537353605,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 3069.1610251639286,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 2 个；左锚在当前段；拟合 two_point；触点更多但已按该失效假设排除的线仍留在前 3 条里；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "body",
+      "tol_atr": 0.25,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-two_point-1254",
+        "left_time": "2024-01-22T06:00:00+00:00",
+        "left_price": 41201.3,
+        "swing_touches": 2,
+        "fit": "two_point",
+        "price_at_t": 40423.1,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 996.9640025804183,
+          "max_abs_usd": 2920.9324537353605,
+          "mad_px": 40.08220140627014,
+          "max_abs_px": 117.43393201931352,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 22,
+          "mad_usd": 686.5083921801561,
+          "max_abs_usd": 927.0044485745166,
+          "mad_px": 27.600562880142817,
+          "max_abs_px": 37.26952920677295,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 2772.703882306785,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 2920.9324537353605,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 3069.1610251639286,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 2 个；左锚在当前段；拟合 two_point；触点更多但已按该失效假设排除的线仍留在前 3 条里；失效假设 close_cross_and_retest，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "body",
+      "tol_atr": 0.5,
+      "invalidation": "close_cross",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-ols_touches-1125",
+        "left_time": "2024-01-16T21:00:00+00:00",
+        "left_price": 43427.5,
+        "swing_touches": 3,
+        "fit": "ols_touches",
+        "price_at_t": 40757.96025123628,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 207.09560879100172,
+          "max_abs_usd": 592.1441973382316,
+          "mad_px": 8.326125998963024,
+          "max_abs_px": 23.806720120118552,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 151,
+          "mad_usd": 231.16114557520632,
+          "max_abs_usd": 592.1441973382316,
+          "mad_px": 9.293663131535354,
+          "max_abs_px": 23.806720120118552,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 644.1743462090599,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 592.1441973382316,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 520.8616190400498,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 3 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 ols_touches；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross，不是颜驰规则"
+    },
+    {
+      "swing": "zigzag_3atr",
+      "anchor": "body",
+      "tol_atr": 0.5,
+      "invalidation": "close_cross_and_retest",
+      "status": "hypothesis",
+      "preferred_down": {
+        "id": "down-0-ols_touches-1125",
+        "left_time": "2024-01-16T21:00:00+00:00",
+        "left_price": 43427.5,
+        "swing_touches": 3,
+        "fit": "ols_touches",
+        "price_at_t": 40757.96025123628,
+        "deviation_on_reference_span": {
+          "n": 161,
+          "mad_usd": 207.09560879100172,
+          "max_abs_usd": 592.1441973382316,
+          "mad_px": 8.326125998963024,
+          "max_abs_px": 23.806720120118552,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "deviation_on_own_span": {
+          "n": 151,
+          "mad_usd": 231.16114557520632,
+          "max_abs_usd": 592.1441973382316,
+          "mad_px": 9.293663131535354,
+          "max_abs_px": 23.806720120118552,
+          "noise_floor_usd": 150.1490249961313,
+          "exceeds_noise_floor": true,
+          "note": "超过地板只表示本帧几何差大于标注不确定度，不是复现成功率"
+        },
+        "evaluated_before_left_anchor": true,
+        "time_shift_sensitivity": [
+          {
+            "shift_hours": -4,
+            "max_abs_usd": 644.1743462090599,
+            "n": 157
+          },
+          {
+            "shift_hours": 0,
+            "max_abs_usd": 592.1441973382316,
+            "n": 161
+          },
+          {
+            "shift_hours": 4,
+            "max_abs_usd": 520.8616190400498,
+            "n": 161
+          }
+        ]
+      },
+      "reason": "摆动触点 3 个；左锚早于当前段假设，次关键字降权后仍可能入选；拟合 ols_touches；按触点个数优先，两点线若触点更少则排在后面；失效假设 close_cross_and_retest，不是颜驰规则"
+    }
+  ],
+  "horizontal_grid": [
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 27.599999999998545,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43363.701890224,
+            "hi": 43462.298109776,
+            "center": 43413.0,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 22.00189022399718,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40653.501890224004,
+            "hi": 40752.098109776,
+            "center": 40702.8,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 27.599999999998545,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43363.701890224,
+            "hi": 43462.298109776,
+            "center": 43413.0,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 22.00189022399718,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40653.501890224004,
+            "hi": 40752.098109776,
+            "center": 40702.8,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 27.599999999998545,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43363.701890224,
+            "hi": 43462.298109776,
+            "center": 43413.0,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 22.00189022399718,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40653.501890224004,
+            "hi": 40752.098109776,
+            "center": 40702.8,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 27.599999999998545,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43363.701890224,
+            "hi": 43462.298109776,
+            "center": 43413.0,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 22.00189022399718,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40653.501890224004,
+            "hi": 40752.098109776,
+            "center": 40702.8,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 88.851890224003,
+          "distance_to_center_usd": 138.15000000000146,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43197.951890224,
+            "hi": 43296.548109776,
+            "center": 43247.25,
+            "stall_episodes": 2,
+            "role": "undecided",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 22.00189022399718,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40653.501890224004,
+            "hi": 40752.098109776,
+            "center": 40702.8,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 88.851890224003,
+          "distance_to_center_usd": 138.15000000000146,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43197.951890224,
+            "hi": 43296.548109776,
+            "center": 43247.25,
+            "stall_episodes": 2,
+            "role": "undecided",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 22.00189022399718,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40653.501890224004,
+            "hi": 40752.098109776,
+            "center": 40702.8,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 254.20189022400882,
+          "distance_to_center_usd": 303.5000000000073,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43032.601890223996,
+            "hi": 43131.19810977599,
+            "center": 43081.899999999994,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 22.00189022399718,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40653.501890224004,
+            "hi": 40752.098109776,
+            "center": 40702.8,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 254.20189022400882,
+          "distance_to_center_usd": 303.5000000000073,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43032.601890223996,
+            "hi": 43131.19810977599,
+            "center": 43081.899999999994,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 22.00189022399718,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40653.501890224004,
+            "hi": 40752.098109776,
+            "center": 40702.8,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 86.84999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43199.953780448006,
+            "hi": 43397.146219552,
+            "center": 43298.55,
+            "stall_episodes": 7,
+            "role": "resistance",
+            "members": 4
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40604.203780448006,
+            "hi": 40801.396219552,
+            "center": 40702.8,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 86.84999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43199.953780448006,
+            "hi": 43397.146219552,
+            "center": 43298.55,
+            "stall_episodes": 7,
+            "role": "resistance",
+            "members": 4
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40604.203780448006,
+            "hi": 40801.396219552,
+            "center": 40702.8,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 86.84999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43199.953780448006,
+            "hi": 43397.146219552,
+            "center": 43298.55,
+            "stall_episodes": 7,
+            "role": "resistance",
+            "members": 4
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40604.203780448006,
+            "hi": 40801.396219552,
+            "center": 40702.8,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 86.84999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43199.953780448006,
+            "hi": 43397.146219552,
+            "center": 43298.55,
+            "stall_episodes": 7,
+            "role": "resistance",
+            "members": 4
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40604.203780448006,
+            "hi": 40801.396219552,
+            "center": 40702.8,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 86.84999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43199.953780448006,
+            "hi": 43397.146219552,
+            "center": 43298.55,
+            "stall_episodes": 2,
+            "role": "resistance",
+            "members": 4
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40604.203780448006,
+            "hi": 40801.396219552,
+            "center": 40702.8,
+            "stall_episodes": 4,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 86.84999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43199.953780448006,
+            "hi": 43397.146219552,
+            "center": 43298.55,
+            "stall_episodes": 2,
+            "role": "resistance",
+            "members": 4
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40604.203780448006,
+            "hi": 40801.396219552,
+            "center": 40702.8,
+            "stall_episodes": 4,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 35.503780448001635,
+          "distance_to_center_usd": 134.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43420.903780448,
+            "hi": 43618.096219552,
+            "center": 43519.5,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40604.203780448006,
+            "hi": 40801.396219552,
+            "center": 40702.8,
+            "stall_episodes": 4,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 35.503780448001635,
+          "distance_to_center_usd": 134.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43420.903780448,
+            "hi": 43618.096219552,
+            "center": 43519.5,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 71.29999999999563,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40604.203780448006,
+            "hi": 40801.396219552,
+            "center": 40702.8,
+            "stall_episodes": 4,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 97.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43285.307560896,
+            "hi": 43679.692439104,
+            "center": 43482.5,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 34.5,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40542.407560896,
+            "hi": 40936.792439104,
+            "center": 40739.6,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 97.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43285.307560896,
+            "hi": 43679.692439104,
+            "center": 43482.5,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 34.5,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40542.407560896,
+            "hi": 40936.792439104,
+            "center": 40739.6,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 97.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43285.307560896,
+            "hi": 43679.692439104,
+            "center": 43482.5,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 34.5,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40542.407560896,
+            "hi": 40936.792439104,
+            "center": 40739.6,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 97.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43285.307560896,
+            "hi": 43679.692439104,
+            "center": 43482.5,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 34.5,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40542.407560896,
+            "hi": 40936.792439104,
+            "center": 40739.6,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 97.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43285.307560896,
+            "hi": 43679.692439104,
+            "center": 43482.5,
+            "stall_episodes": 4,
+            "role": "undecided",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 34.5,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40542.407560896,
+            "hi": 40936.792439104,
+            "center": 40739.6,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 97.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43285.307560896,
+            "hi": 43679.692439104,
+            "center": 43482.5,
+            "stall_episodes": 4,
+            "role": "undecided",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 34.5,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40542.407560896,
+            "hi": 40936.792439104,
+            "center": 40739.6,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 97.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43285.307560896,
+            "hi": 43679.692439104,
+            "center": 43482.5,
+            "stall_episodes": 4,
+            "role": "undecided",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 34.5,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40542.407560896,
+            "hi": 40936.792439104,
+            "center": 40739.6,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "fractal_3_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 97.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43285.307560896,
+            "hi": 43679.692439104,
+            "center": 43482.5,
+            "stall_episodes": 4,
+            "role": "undecided",
+            "members": 3
+          }
+        },
+        "H2": {
+          "distance_usd": 0.0,
+          "distance_to_center_usd": 34.5,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40542.407560896,
+            "hi": 40936.792439104,
+            "center": 40739.6,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 154.3018902240001,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43539.701890224,
+            "hi": 43638.298109776,
+            "center": 43589.0,
+            "stall_episodes": 2,
+            "role": "undecided",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 58.80189022400009,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40616.701890224,
+            "hi": 40715.298109776,
+            "center": 40666.0,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 154.3018902240001,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43539.701890224,
+            "hi": 43638.298109776,
+            "center": 43589.0,
+            "stall_episodes": 2,
+            "role": "undecided",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 58.80189022400009,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40616.701890224,
+            "hi": 40715.298109776,
+            "center": 40666.0,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1139.101890224003,
+          "distance_to_center_usd": 1188.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 42147.701890224,
+            "hi": 42246.298109776,
+            "center": 42197.0,
+            "stall_episodes": 7,
+            "role": "support",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 58.80189022400009,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40616.701890224,
+            "hi": 40715.298109776,
+            "center": 40666.0,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1139.101890224003,
+          "distance_to_center_usd": 1188.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 42147.701890224,
+            "hi": 42246.298109776,
+            "center": 42197.0,
+            "stall_episodes": 7,
+            "role": "support",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 58.80189022400009,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40616.701890224,
+            "hi": 40715.298109776,
+            "center": 40666.0,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1966.101890224003,
+          "distance_to_center_usd": 2015.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 41320.701890224,
+            "hi": 41419.298109776,
+            "center": 41370.0,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 58.80189022400009,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40616.701890224,
+            "hi": 40715.298109776,
+            "center": 40666.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1966.101890224003,
+          "distance_to_center_usd": 2015.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 41320.701890224,
+            "hi": 41419.298109776,
+            "center": 41370.0,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 58.80189022400009,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40616.701890224,
+            "hi": 40715.298109776,
+            "center": 40666.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1966.101890224003,
+          "distance_to_center_usd": 2015.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 41320.701890224,
+            "hi": 41419.298109776,
+            "center": 41370.0,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 58.80189022400009,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40616.701890224,
+            "hi": 40715.298109776,
+            "center": 40666.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.25,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1966.101890224003,
+          "distance_to_center_usd": 2015.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 41320.701890224,
+            "hi": 41419.298109776,
+            "center": 41370.0,
+            "stall_episodes": 4,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 58.80189022400009,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40616.701890224,
+            "hi": 40715.298109776,
+            "center": 40666.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 105.00378044800163,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43490.403780448,
+            "hi": 43687.596219552,
+            "center": 43589.0,
+            "stall_episodes": 2,
+            "role": "undecided",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 9.503780448001635,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40567.403780448,
+            "hi": 40764.596219552,
+            "center": 40666.0,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 105.00378044800163,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43490.403780448,
+            "hi": 43687.596219552,
+            "center": 43589.0,
+            "stall_episodes": 2,
+            "role": "undecided",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 9.503780448001635,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40567.403780448,
+            "hi": 40764.596219552,
+            "center": 40666.0,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1089.8037804480045,
+          "distance_to_center_usd": 1188.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 42098.403780448,
+            "hi": 42295.596219552,
+            "center": 42197.0,
+            "stall_episodes": 7,
+            "role": "support",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 9.503780448001635,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40567.403780448,
+            "hi": 40764.596219552,
+            "center": 40666.0,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1089.8037804480045,
+          "distance_to_center_usd": 1188.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 42098.403780448,
+            "hi": 42295.596219552,
+            "center": 42197.0,
+            "stall_episodes": 7,
+            "role": "support",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 9.503780448001635,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40567.403780448,
+            "hi": 40764.596219552,
+            "center": 40666.0,
+            "stall_episodes": 6,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 105.00378044800163,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43490.403780448,
+            "hi": 43687.596219552,
+            "center": 43589.0,
+            "stall_episodes": 2,
+            "role": "undecided",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 9.503780448001635,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40567.403780448,
+            "hi": 40764.596219552,
+            "center": 40666.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 105.00378044800163,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 43490.403780448,
+            "hi": 43687.596219552,
+            "center": 43589.0,
+            "stall_episodes": 2,
+            "role": "undecided",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 9.503780448001635,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40567.403780448,
+            "hi": 40764.596219552,
+            "center": 40666.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1089.8037804480045,
+          "distance_to_center_usd": 1188.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 42098.403780448,
+            "hi": 42295.596219552,
+            "center": 42197.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 9.503780448001635,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40567.403780448,
+            "hi": 40764.596219552,
+            "center": 40666.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 0.5,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 1089.8037804480045,
+          "distance_to_center_usd": 1188.4000000000015,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 42098.403780448,
+            "hi": 42295.596219552,
+            "center": 42197.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 2
+          }
+        },
+        "H2": {
+          "distance_usd": 9.503780448001635,
+          "distance_to_center_usd": 108.09999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 40567.403780448,
+            "hi": 40764.596219552,
+            "center": 40666.0,
+            "stall_episodes": 3,
+            "role": "support",
+            "members": 1
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 6.407560895997449,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43391.807560896,
+            "hi": 43786.192439104,
+            "center": 43589.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 93.90756089599745,
+          "distance_to_center_usd": 291.09999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 40285.807560896,
+            "hi": 40680.192439104,
+            "center": 40483.0,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "wick",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 6.407560895997449,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43391.807560896,
+            "hi": 43786.192439104,
+            "center": 43589.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 93.90756089599745,
+          "distance_to_center_usd": 291.09999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 40285.807560896,
+            "hi": 40680.192439104,
+            "center": 40483.0,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 6.407560895997449,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43391.807560896,
+            "hi": 43786.192439104,
+            "center": 43589.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 93.90756089599745,
+          "distance_to_center_usd": 291.09999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 40285.807560896,
+            "hi": 40680.192439104,
+            "center": 40483.0,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "wick",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 6.407560895997449,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43391.807560896,
+            "hi": 43786.192439104,
+            "center": 43589.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 93.90756089599745,
+          "distance_to_center_usd": 291.09999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 40285.807560896,
+            "hi": 40680.192439104,
+            "center": 40483.0,
+            "stall_episodes": 5,
+            "role": "support",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 6.407560895997449,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43391.807560896,
+            "hi": 43786.192439104,
+            "center": 43589.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 93.90756089599745,
+          "distance_to_center_usd": 291.09999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 40285.807560896,
+            "hi": 40680.192439104,
+            "center": 40483.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "close",
+        "min_stalls": 2,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 6.407560895997449,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43391.807560896,
+            "hi": 43786.192439104,
+            "center": 43589.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 93.90756089599745,
+          "distance_to_center_usd": 291.09999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 40285.807560896,
+            "hi": 40680.192439104,
+            "center": 40483.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": false,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 6.407560895997449,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43391.807560896,
+            "hi": 43786.192439104,
+            "center": 43589.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 93.90756089599745,
+          "distance_to_center_usd": 291.09999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 40285.807560896,
+            "hi": 40680.192439104,
+            "center": 40483.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 3
+          }
+        }
+      }
+    },
+    {
+      "hypothesis": {
+        "anchor": "zigzag_3atr_wick",
+        "bandwidth_atr": 1.0,
+        "stall": "close",
+        "min_stalls": 3,
+        "merge_slope_touches": true,
+        "status": "hypothesis",
+        "not_a_yanchi_rule": true,
+        "ids": [
+          "H-H1",
+          "H-H2",
+          "H-H3",
+          "H-H4"
+        ]
+      },
+      "levels": {
+        "H1": {
+          "distance_usd": 6.407560895997449,
+          "distance_to_center_usd": 203.59999999999854,
+          "within_noise_floor": true,
+          "band": {
+            "lo": 43391.807560896,
+            "hi": 43786.192439104,
+            "center": 43589.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 1
+          }
+        },
+        "H2": {
+          "distance_usd": 93.90756089599745,
+          "distance_to_center_usd": 291.09999999999854,
+          "within_noise_floor": false,
+          "band": {
+            "lo": 40285.807560896,
+            "hi": 40680.192439104,
+            "center": 40483.0,
+            "stall_episodes": 3,
+            "role": "resistance",
+            "members": 3
+          }
+        }
+      }
+    }
+  ],
+  "repository_swing_bands": [
+    {
+      "label": "A:swing_low",
+      "lo": 39402.0,
+      "hi": 39402.0,
+      "price": 39402.0,
+      "distances": {
+        "H1": 3983.4000000000015,
+        "H2": 1372.0999999999985
+      }
+    },
+    {
+      "label": "A:swing_low",
+      "lo": 40353.7,
+      "hi": 40353.7,
+      "price": 40353.7,
+      "distances": {
+        "H1": 3031.7000000000044,
+        "H2": 420.40000000000146
+      }
+    },
+    {
+      "label": "A:swing_low",
+      "lo": 40666.0,
+      "hi": 40666.0,
+      "price": 40666.0,
+      "distances": {
+        "H1": 2719.4000000000015,
+        "H2": 108.09999999999854
+      }
+    },
+    {
+      "label": "A:swing_high",
+      "lo": 41253.7,
+      "hi": 41253.7,
+      "price": 41253.7,
+      "distances": {
+        "H1": 2131.7000000000044,
+        "H2": 479.59999999999854
+      }
+    },
+    {
+      "label": "A:swing_low",
+      "lo": 41516.0,
+      "hi": 41544.0,
+      "price": 41529.91576438,
+      "distances": {
+        "H1": 1841.4000000000015,
+        "H2": 741.9000000000015
+      }
+    },
+    {
+      "label": "A:swing_high",
+      "lo": 41735.0,
+      "hi": 41883.5,
+      "price": 41829.869510959354,
+      "distances": {
+        "H1": 1501.9000000000015,
+        "H2": 960.9000000000015
+      }
+    }
+  ],
+  "failures": [
+    "L1-A 的时间窗和映射价不能同时落到唯一一根已完成 K 线。实验停止在这个不确定度上，没有改锚。",
+    "L1 右端映射到 2024-01-27T04:57:22.391406271+00:00，晚于截止。它只画成射线延长，不进入候选锚点。",
+    "轴上高亮 2024-01-24 10:00 UTC+8 位于未来空白，实验使用的 t 是 2024-01-23 03:00 UTC 开盘的已完成柱。",
+    "展示组合和基线相对参考曲线的最大偏差之差大于映射地板。这只记录本帧几何差，没有据此改参数，也不能写成画法已改进。",
+    "fractal_3_wick 对 H1 的区间距离落在水平标注地板内。地板内的重合不能写成已经复现该水平线。",
+    "fractal_3_wick 对 H2 的区间距离落在水平标注地板内。地板内的重合不能写成已经复现该水平线。",
+    "zigzag_3atr_wick 在事先指定的 0.5 ATR 影线假设下，H1 轴标签距最近带 105.0 USD，超出水平地板。实验没有为了盖住这个标签去改带宽。",
+    "zigzag_3atr_wick 对 H2 的区间距离落在水平标注地板内。地板内的重合不能写成已经复现该水平线。",
+    "data_alignment.md 第 3 节把开盘毫秒写成 1705986000000、收盘毫秒写成 1705989599999，比同一格里的 03:00 / 03:59:59.999 UTC 以及官方 K 线各晚 2 小时。实验采用钟点和官方 OHLC 命中的那根，没有改用那两个整数。",
+    "冻结验证编号 346692、887678、307859 未获取、未打开、未调参。",
+    "当前无法唯一定位左锚。候选与基线在参考笔画截止前的比较区间上，最大绝对偏差都高于斜线误差地板，两者都不算复现。",
+    "本实验不报告复现准确率，也不报告交易是否有效。pytest 的通过数只表示列出的测试函数没有抛错。"
+  ]
+}

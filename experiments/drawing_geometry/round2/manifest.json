@@ -1,0 +1,113 @@
+{
+  "experiment_id": "R2-E1",
+  "written_before_first_metric_run": true,
+  "status": "preregistered_choices",
+  "not_a_yanchi_rule": true,
+  "source_document_sha256": {
+    "machine_spec_candidate_v3.md": "a8f1e4d0ccd94905936c136e16d517d29a7d5a9a56439aca83e6da2fbf701f75",
+    "round2_preregister.md": "75c649a222e1ddf75968d8d979e07b8e79bd92e4cfeb810d98b9d55c2333febf",
+    "round2_evidence.md": "2865612ee2c6deb9a1d9d9e1aef94b4afd9560a4e86707c196ca98aba8ba4291",
+    "data_alignment_errata.md": "93f57fb44a566ef3515d1f8ef8c337c706d927dd04fabcafd21e45a30667f439",
+    "README.md": "c2d4c00d24dc3857cec32c48eed5ff487d1eb5c1f770853e66b777b407a3d302"
+  },
+  "frozen_ids_not_opened": ["346692", "887678", "307859"],
+  "cand_s1": "qualitative_rule_evaluate_only",
+  "cand_r1": "qualitative_rule_touch_count_orders_the_set",
+  "cand_r2": "ordered_set_unique_selected_only_when_touch_count_is_strict",
+  "cand_s2_two_segment_detector": "disabled",
+  "cand_s2_reason": "No numeric two-segment detector is locked. Human boxes are external evaluation bins, not algorithm inputs. A later-region candidate is not called an automatic match.",
+  "cand_a1_acceleration_line": "disabled",
+  "new_price_thresholds": "none",
+  "btc_247712_mapping_floor_usd": 150.1490249961313,
+  "btc_247712_floor_retuned": false,
+  "apply_btc_floor_to_other_symbols": false,
+  "in_set_policy": "unknown",
+  "in_set_reason": "No numeric hit threshold was declared before this run, and the kept-line endpoints are not unique bars. Continuous distances are reported. unknown is not a pass.",
+  "top1_accuracy": "not_computed",
+  "twelve_hour_market_score": "not_computed",
+  "twelve_hour_reason": "12h cutoff is not uniquely identified. The 5319 still is not in the handoff archive. No bar-level 12h score.",
+  "pixel_mapping": "not_measured",
+  "pixel_mapping_reason": "src0568.5, src0571.5 and the 12h still were named in the request but are not files inside round2_handoff.tar.gz, and the declared workspace paths are absent. Coordinates are not invented from the chat preview, and algorithm error is not used to draw the reference line.",
+  "two_point_seeds_allowed": true,
+  "future_blank_endpoint_rejects_two_point": false,
+  "display_bundle": {
+    "swing": "zigzag_3atr",
+    "anchor": "wick",
+    "tol_atr": 0.25,
+    "invalidation": "close_cross",
+    "status": "hypothesis",
+    "source": "round-1 DISPLAY_SLOPE, unchanged"
+  },
+  "side_bundle": {
+    "swing": "fractal_3",
+    "anchor": "wick",
+    "tol_atr": 0.25,
+    "invalidation": "close_cross",
+    "status": "hypothesis",
+    "source": "round-1 fractal side-by-side, same tolerance, not a search"
+  },
+  "unique_selected_rule": "among down lines that are not directionally breached, a unique selected exists only when one line has a strictly higher swing_touch_count. Ties are uncertain. The older H-T7 left-anchor tie-break is reported separately and is not CAND-S1.",
+  "doge": {
+    "symbol": "DOGEUSDT",
+    "venue": "binance_spot",
+    "timeframe": "1h",
+    "csv_time_unit": "microseconds",
+    "ms_conversion": "divide open_time and close_time by 1000",
+    "forbid_um": true,
+    "last_completed_open_ms": 1742572800000,
+    "last_completed_close_ms": 1742576399999,
+    "forbid_open_ms_gte": 1742576400000,
+    "header_ohlc": [0.16551, 0.16761, 0.16508, 0.16743],
+    "um_same_hour_ohlc_not_for_use": [0.16541, 0.16753, 0.16498, 0.16731],
+    "evaluation_bins_not_algorithm_inputs": {
+      "far_hover_open_ms": 1737176400000,
+      "far_region_open_ms_lte": 1738299600000,
+      "later_region_open_ms_gte": 1739480400000,
+      "far_region_meaning": "2025-01-31 13:00 UTC+8 and earlier, the first-box end written in round2_evidence.md",
+      "later_region_meaning": "2025-02-14 05:00 UTC+8 and later, the second-box left edge written in round2_evidence.md",
+      "between_is": "ambiguous, not a current-segment hit"
+    }
+  },
+  "btc_479905": {
+    "symbol": "BTCUSDT",
+    "venue": "binance_um_futures",
+    "timeframe": "1h",
+    "csv_time_unit": "milliseconds",
+    "screenshot_clock_utc8": "2026-11-02 21:59:46",
+    "screenshot_epoch_ms": 1793627986000,
+    "closed_bar_rule": "include a bar only when close_time < screenshot_epoch_ms",
+    "readme_open_lte_rule": "rejected_as_default",
+    "readme_open_lte_reason": "open_time <= 1793624400000 includes the 21:00 UTC+8 bar, whose close_time 1793627999999 is after 21:59:46 UTC+8",
+    "incomplete_bar_open_ms": 1793624400000,
+    "incomplete_bar_close_ms": 1793627999999,
+    "official_ohlc_not_used_as_completed": [77779.3, 78236.4, 77580.0, 77904.2],
+    "screenshot_close_reads": [77936.6, 77936.7],
+    "close_discrepancy_usd": 32.4,
+    "close_discrepancy_not_added_to_line_error": true,
+    "kept_line_identity": "nonunique_80287.1_vs_79620.2",
+    "provisional_sensitivity": {
+      "enabled": true,
+      "label": "provisional",
+      "ohlc_from_screenshot_only": [77779.3, 78236.4, 77580.0, 77936.6],
+      "not_an_official_completed_bar": true
+    }
+  },
+  "btc_247712_consistency": {
+    "enabled": true,
+    "retune": false,
+    "purpose": "rerun the existing round-1 payload and record whether 299.6 and 484.0 are unchanged"
+  },
+  "csv_sha256": {
+    "SPOT-DOGEUSDT-1h-2025-01.csv": "ff61e53eec6bd135ad84b16d0bee33c05306814eba35aafcf3b4278f468a21af",
+    "SPOT-DOGEUSDT-1h-2025-02.csv": "24dd2d98a010dc841623db0c7334f459b97947548aabaec92fa86d60a0eadde1",
+    "SPOT-DOGEUSDT-1h-2025-03.csv": "080dc5650a8a4ce61a245b8d7737780fe88278e30faf4202233710743c2b2b07",
+    "DOGEUSDT-1h-2025-01.csv": "adc47587c65a5e5bc889fe399e2fce4bad7654f9e586de273e137f29bea21b5a",
+    "DOGEUSDT-1h-2025-02.csv": "b7c2574af29b0a66a3fbb583664ccb07450bfb9ebc556a227249c40dbce9d3c7",
+    "DOGEUSDT-1h-2025-03.csv": "4ab68fafe9c6bc5a1323fd9c525d587766213ec13898ed5c7ec7dd800a043bd9",
+    "BTCUSDT-1h-2026-10.csv": "28ba33f2e9ad8d648705a0d4eb55b57f6498a3ccae5d359db001bc418d188a7c",
+    "BTCUSDT-1h-2026-11-01.csv": "7cba3e462ea2b838f3bf7a4af15bda46cb857c0abfb2967b4ef75cfb127e9c72",
+    "BTCUSDT-1h-2026-11-02.csv": "75f07c68d5df6742c4f77c84aaefb9b77993883e9f77b348abb8dc87c0c6fbe2",
+    "BTCUSDT-1h-2026-11-03.csv": "e8f748bf2f3c2f6285e73921d801a6b88f39b0c6ca49efce6299d50562575cd6",
+    "BTCUSDT-1h-2026-11-04.csv": "443abcdc13c162096cf2742958d1913192832ae6e13140febc92c2d25dda82ee"
+  }
+}

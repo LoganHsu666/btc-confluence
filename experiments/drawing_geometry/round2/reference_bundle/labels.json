@@ -1,0 +1,522 @@
+{
+  "dataset_id": "reference_labels_r2",
+  "created_pt": "2026-11-20 07:40 PST",
+  "timezone_for_document": "America/Los_Angeles",
+  "purpose": "Digitize the downtrend ray actually drawn on 247712 DOGE src0571.5 and reuse the two 479905 1h pink lines already labeled in reference_labels_v1, so a later experiment can find the original stills on disk. Development sample only. Not a frozen validation set, not an accuracy report, not a new rule, not a parameter update.",
+  "disclaimer": "人工图像坐标标注，非程序画线结果",
+  "do_not_use_program_output_to_edit_labels": true,
+  "observed_program_result_not_used_for_labeling": "Round-2 experiment reported DOGE zigzag candidates with the most touches all in the far segment; those outputs were not used to choose or move this reference ray.",
+  "reading_method": {
+    "coordinate_system": "original image pixels, origin at top-left, x right, y down",
+    "resolution": "All x,y in labels are in the native pixel grid of the case source image (see image_w, image_h). Annotated files append a legend below; the original pixels occupy y=0..image_h-1 unchanged.",
+    "how_endpoints_were_read": [
+      "Read the original full-resolution still and 4× nearest-neighbor zooms of endpoints, plus already-saved neighbor stills at the same pan/zoom when needed (573, 568.5).",
+      "Trace the anti-aliased stroke and visually confirm the visible cap, not a theoretically extended or 'should-have-been' line.",
+      "Do not treat crosshair / last-price / watchlist live quotes as t or as anchor prices.",
+      "If the first visible end sits on a cluster of bars, record a range; do not invent a unique official wick.",
+      "A stroke end in empty / post-cutoff space is ray direction only, not a historical point, and does not invalidate two-point historical seeds.",
+      "Error bars are painted-stroke half-width plus placement uncertainty. They are not statistical confidence intervals, are not tighter than 1 px, and must not be replaced by an engineering tolerance from the failed first-round experiment.",
+      "Do not move or choose a reference line using program candidate locations."
+    ],
+    "price_time_mapping": "Prices are mapped by a linear fit to round-number axis ticks (p = a + b*y). Horizontal lines may also carry the chart's own axis label as labeled_price, which is not a cursor. Times are mapped only when date ticks or dated chips can be aligned; otherwise null with a reason. DOGE uses official Binance spot 1h; 479905 uses official Binance UM perp. Do not mix spot and perp. Do not use bars after the stated cutoff."
+  },
+  "cases": [
+    {
+      "case_id": "247712_doge_src0571.5",
+      "post_id": "24771276725697",
+      "post_url": "https://www.binance.com/zh-CN/square/post/24771276725697",
+      "post_time_pt": "2025-05-26 08:16 PDT",
+      "source_path": "originals/24771276725697_src0571.5.png",
+      "source_path_relative": "originals/24771276725697_src0571.5.png",
+      "source_kind": "video_frame_still",
+      "source_time_offset": "00:09:31.5",
+      "source_time_offset_note": "文件名 src0571.5.png，对应原片约 571.5 秒。短片 clips/24771276725697/24771276725697_c_t0555-0590_doge-current-segment.mp4。本标注只读静帧，未对视频做动态分析。同缩放对照帧 src0573.0.png（光标不在第一端）、src0568.5.png（远起点）只作读图对照，不是本条标注画布。",
+      "image_w": 1280,
+      "image_h": 720,
+      "symbol_on_chart": "DOGEUSDT",
+      "venue_on_chart": "BINANCE",
+      "contract_note": "图头为 DOGEUSDT - 1小时 - BINANCE，无 .P，水印 Dogecoin / TetherUS。必须用官方现货 1h，禁止用 UM 永续替代（同小时四价已验证均不等）。",
+      "timeframe": "1h",
+      "timezone_on_chart": "UTC+8",
+      "axis_scale": "linear",
+      "axis_scale_confidence": "high",
+      "axis_scale_evidence": "0.46 至 0.16 的 0.02 整数刻度标签中心间距稳定约 29.0–29.5 px，15 个刻度线性残差最大 0.00057。0.30 被矩形顶标 0.29737 挡住，未纳入拟合。未见对数不等距。",
+      "plot_area": {
+        "x0": 50,
+        "y0": 36,
+        "x1": 1024,
+        "y1": 555,
+        "note": "主图价格窗大致范围。第二段灰色矩形像素边框约 x=555..951、y=332..555（±1 px）。边界约 ±8 px。"
+      },
+      "price_fit": {
+        "a": 0.524170730373,
+        "b": -0.000681758586,
+        "resid_max": 0.0005701131370000334,
+        "resid_std": 0.00021087210297388693,
+        "n": 15,
+        "unit": "price per pixel (p = a + b*y)",
+        "tick_pairs": [
+          [
+            94.5,
+            0.46
+          ],
+          [
+            123.5,
+            0.44
+          ],
+          [
+            152.5,
+            0.42
+          ],
+          [
+            182.5,
+            0.4
+          ],
+          [
+            211.5,
+            0.38
+          ],
+          [
+            240.5,
+            0.36
+          ],
+          [
+            270.0,
+            0.34
+          ],
+          [
+            299.5,
+            0.32
+          ],
+          [
+            358.0,
+            0.28
+          ],
+          [
+            387.5,
+            0.26
+          ],
+          [
+            416.5,
+            0.24
+          ],
+          [
+            446.0,
+            0.22
+          ],
+          [
+            475.5,
+            0.2
+          ],
+          [
+            504.5,
+            0.18
+          ],
+          [
+            535.0,
+            0.16
+          ]
+        ],
+        "checks_not_in_fit": [
+          {
+            "what": "last_price_label_0.16743",
+            "y": 524.5,
+            "labeled": 0.16743,
+            "mapped": 0.166588,
+            "delta": -0.000842,
+            "note": "绿色 last 标签中心，用作轴检验，不是刻度，也不是画线锚点。官方现货该截止棒收盘正好是 0.16743。"
+          },
+          {
+            "what": "rectangle_top_label_0.29737",
+            "y": 332.5,
+            "labeled": 0.29737,
+            "mapped": 0.297486,
+            "delta": 0.000116,
+            "note": "第二段矩形顶边轴标，不是趋势线价。"
+          },
+          {
+            "what": "cursor_or_box_bottom_0.14570",
+            "y": 556,
+            "labeled": 0.1457,
+            "mapped": 0.145113,
+            "note": "黑色 0.14570 与右下蓝色十字光标一致，不作 t，不作锚点。"
+          }
+        ]
+      },
+      "time_fit": {
+        "epoch_utc8": "2025-01-01 00:00 UTC+8",
+        "seconds": {
+          "a": -1194223.6402570175,
+          "b": 9021.955959190707,
+          "form": "seconds_since_epoch = a + b*x"
+        },
+        "sec_per_px": 9021.955959190707,
+        "px_per_day": 9.576637304683794,
+        "resid_hours_max": 13.14286487782167,
+        "resid_hours_std": 5.869983705197008,
+        "n": 10,
+        "uncertainty_hours": 18,
+        "uncertainty_note": "日刻度只用 00:00，标签中心相对刻度可能有数像素偏差；左缘日期片中心 547.5 与矩形左缘 555 相差约 7.5 px（约 18 小时）。映射时间不确定度取 ±18 小时，不编造到单根 1h。573 秒悬停「2025-02-20 11:00」在约 x=615，落在第一端右侧，不能当作第一锚点。",
+        "tick_pairs": [
+          {
+            "x": 180.0,
+            "time_utc8": "2025-01-06 00:00 UTC+8",
+            "resid_hours": 0.631,
+            "note": "Jan 6 日刻度标签中心，视为 00:00 UTC+8"
+          },
+          {
+            "x": 278.5,
+            "time_utc8": "2025-01-16 00:00 UTC+8",
+            "resid_hours": -6.22,
+            "note": "Jan 16 日刻度标签中心"
+          },
+          {
+            "x": 374.5,
+            "time_utc8": "2025-01-26 00:00 UTC+8",
+            "resid_hours": -6.805,
+            "note": "Jan 26 日刻度标签中心"
+          },
+          {
+            "x": 424.0,
+            "time_utc8": "2025-02-01 00:00 UTC+8",
+            "resid_hours": 13.143,
+            "note": "2月 标签中心"
+          },
+          {
+            "x": 476.5,
+            "time_utc8": "2025-02-06 00:00 UTC+8",
+            "resid_hours": 1.573,
+            "note": "Feb 6 日刻度标签中心"
+          },
+          {
+            "x": 555.0,
+            "time_utc8": "2025-02-14 05:00 UTC+8",
+            "resid_hours": 1.844,
+            "note": "第二段矩形左缘 x=555，对齐日期片「周五 2025-02-14 05:00」（芯片中心约 547.5，约差 7.5 px）"
+          },
+          {
+            "x": 744.0,
+            "time_utc8": "2025-03-06 00:00 UTC+8",
+            "resid_hours": 3.191,
+            "note": "Mar 6 日刻度标签中心"
+          },
+          {
+            "x": 795.5,
+            "time_utc8": "2025-03-11 00:00 UTC+8",
+            "resid_hours": -5.873,
+            "note": "Mar 11 日刻度标签中心"
+          },
+          {
+            "x": 843.0,
+            "time_utc8": "2025-03-16 00:00 UTC+8",
+            "resid_hours": -4.913,
+            "note": "Mar 16 日刻度标签中心"
+          },
+          {
+            "x": 951.0,
+            "time_utc8": "2025-03-27 15:00 UTC+8",
+            "resid_hours": 3.429,
+            "note": "第二段矩形右缘 / 日期片「周四 2025-03-27 15:00」中心，晚于 t，只用于轴映射"
+          }
+        ]
+      },
+      "data_cutoff": {
+        "t_for_no_lookahead": "官方现货 DOGEUSDT 1h 在 2025-01..03 窗口内由图头四价唯一命中：open_time=1742572800000 = 2025-03-21 16:00:00.000 UTC = 2025-03-22 00:00:00 UTC+8，close_time=1742576399999。可用 open_time <= 1742572800000。禁止 open_time >= 1742576400000。",
+        "open_time_ms": 1742572800000,
+        "close_time_ms": 1742576399999,
+        "open_time_utc": "2025-03-21 16:00:00.000 UTC",
+        "open_time_utc8": "2025-03-22 00:00:00 UTC+8",
+        "header_ohlc": "开=0.16551 高=0.16761 低=0.16508 收=0.16743，与官方现货该棒精确相同，也与右侧 last 0.16743 一致。这是图头锁定的截止棒，不是光标。",
+        "do_not_use": "轴高亮/矩形右缘「周四 2025-03-27 15:00」晚于 t；「周日 2025-03-23 05:00」晚于 t；右侧自选表 0.22368 与时钟约 22:40 UTC+8 是录制会话；0.14570 是光标/矩形底；573 秒悬停 2025-02-20 11:00 不是 t，也不是第一锚点。禁止用 UM 永续同小时替代。",
+        "data_path": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/data/round2",
+        "venue_series": "binance_spot_DOGEUSDT_1h"
+      },
+      "ohlc_mapping_status": "official_spot_unique_header_match",
+      "geometry_only_if_no_matching_ohlc": false,
+      "unique_line_selection": "single_visible_downtrend_ray_in_current_segment",
+      "evaluation_note": "笔画与价格轴拟合较紧（线中段像素残差中位约 0.13 px，刻度残差最大 0.00057）。评测可报告连续像素距离与连续价格距离。第一历史端只能给簇，不能判「唯一官方 1h 命中」。不要用工程容差冒充本标注精度，也不要为本样本新设命中门槛。",
+      "lines": [
+        {
+          "line_id": "L1",
+          "type": "downtrend_ray",
+          "color": "black",
+          "stroke_px_nominal": 2,
+          "which": "current_second_segment_only",
+          "equation_px": {
+            "m": 0.47312395,
+            "c": 89.13441181,
+            "form": "y = m*x + c",
+            "fit_note": "在第二段矩形内，对距预拟合线 ≤2.5 px 的细黑笔画中点（x=563..931，366 个横坐标）做最小二乘。中段残差中位约 0.13 px，最大 1.57 px（左端与影线重叠处偏大）。这是画面上已画出的那一条下降射线，不是从远段或程序结果反推的线。"
+          },
+          "points": [
+            {
+              "id": "A",
+              "role": "visible_left_endpoint_on_high_cluster",
+              "x": 564,
+              "y": 356,
+              "x_err": 4,
+              "y_err": 3,
+              "visibility": "高到中。4x 放大可见黑线端帽落在第二段矩形内、紧挨左缘之后的第一组摆动高点上；2 px 笔画与上影重叠。x=563 已有与拟合线重合的细黑像素，x=555 矩形边框不是线端。573 秒同缩放、无灰框时，端帽仍在同一高点，不向左伸出远段。",
+              "labeled_price": null,
+              "mapped_price": 0.281465,
+              "mapped_time_utc8": null,
+              "reason_time_null": "第一端只能定位到簇，不能唯一对应某一根官方 1h，故不写单一 mapped_time。",
+              "mapped_note": "拟合价约 0.28146。±3 px 约 ±0.0020，再加刻度残差 0.00057，价格不确定度约 ±0.0026，不含「选错一根邻棒」的结构宽度。时间映射约 2025-02-15 01:42 UTC+8，不确定度不少于 ±18 小时。",
+              "first_anchor_cluster": {
+                "pixel_span_x": [
+                  560,
+                  575
+                ],
+                "pixel_span_y": [
+                  352,
+                  362
+                ],
+                "time_range_utc8": [
+                  "2025-02-14 05:00",
+                  "2025-02-15 18:00"
+                ],
+                "time_range_note": "矩形左缘日期是 2025-02-14 05:00；端帽在其右侧约 9 px（约一天量级）。官方现货在 2025-02-15 01:00 UTC+8 有窗口内最高点 0.28676，同日 10:00–11:00 还有 0.28328 / 0.28311。这些棒在时间轴上只差约 4 px，与端帽像素重叠，不能指定唯一一根。573 秒「取这一段」的光标约在 x=615、2025-02-20 11:00，位于第一端右侧，禁止当作本端点。",
+                "official_spot_highs_in_cluster_not_a_unique_choice": [
+                  {
+                    "open_time_ms": 1739545200000,
+                    "time_utc8": "2025-02-15 01:00 UTC+8",
+                    "high": 0.28676
+                  },
+                  {
+                    "open_time_ms": 1739577600000,
+                    "time_utc8": "2025-02-15 10:00 UTC+8",
+                    "high": 0.28328
+                  },
+                  {
+                    "open_time_ms": 1739581200000,
+                    "time_utc8": "2025-02-15 11:00 UTC+8",
+                    "high": 0.28311
+                  }
+                ],
+                "do_not_pick_one_bar_as_the_seed": true
+              }
+            },
+            {
+              "id": "B",
+              "role": "visible_right_extent_ray_direction_only",
+              "x": 931,
+              "y": 530,
+              "x_err": 3,
+              "y_err": 2,
+              "visibility": "高。黑线在矩形内、最后可见 K 线右侧的空白处有干净端帽；x=932 起不再有该笔画。端帽在截止棒映射位置（约 x=897–900）之后，属于射线方向/交互控制端，不是历史触点，也不是第二历史锚点。右下蓝色十字与 0.14570 不是线端。",
+              "labeled_price": null,
+              "mapped_price": 0.163105,
+              "mapped_time_utc8": null,
+              "reason_time_null": "右端落在 t 之后的未来空白（矩形右缘日期 2025-03-27 15:00 也晚于截止），只作射线方向，不写历史时间。",
+              "mapped_note": "拟合价约 0.16310（仅描述端帽高度）。时间映射若强行外推约 2025-03-25 09:26 UTC+8，已晚于 t=2025-03-22 00:00 UTC+8，不得当作历史点。"
+            }
+          ]
+        }
+      ],
+      "excluded_cursor_or_live_values": [
+        "0.14570 黑色光标价 / 矩形底",
+        "0.22368 自选表现价（录制会话）",
+        "时钟约 22:40 UTC+8（录制会话）",
+        "0.29737 第二段矩形顶标，不是趋势线",
+        "周四 2025-03-27 15:00、周日 2025-03-23 05:00：晚于 t",
+        "573 秒悬停 2025-02-20 11:00 及图头 0.25609/0.25687/0.25481/0.25579：不是 t，不是第一锚点",
+        "程序实验的 zigzag / 远段候选，不得用来改这条已画线的标注"
+      ],
+      "comparison_frames_not_the_canvas": [
+        {
+          "path": "comparisons/24771276725697_src0573.0.png",
+          "relative": "comparisons/24771276725697_src0573.0.png",
+          "note": "原片 573.0 秒，与 571.5 同一平移缩放。灰框已去掉，第一端帽仍在同一高点；蓝色十字约 x=615，对应「取这一段」的悬停，不在端帽上。",
+          "path_absolute": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/24771276725697/stills_0555_0590/src0573.0.png"
+        },
+        {
+          "path": "comparisons/24771276725697_src0568.5.png",
+          "relative": "comparisons/24771276725697_src0568.5.png",
+          "note": "原片 568.5 秒，他指向远左 2025-01-18 13:00 高峰并说「太远了」。该远起点不是本条已画线的端点，本标注不描那一峰。",
+          "path_absolute": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/24771276725697/stills_0555_0590/src0568.5.png"
+        }
+      ],
+      "annotated_path": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/reference_labels_r2/annotated/247712_doge_src0571.5_annotated.png",
+      "annotated_path_relative": "annotated/247712_doge_src0571.5_annotated.png",
+      "source_path_absolute": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/24771276725697/stills_0555_0590/src0571.5.png"
+    },
+    {
+      "case_id": "479905_c01_in28.5_src5287.5",
+      "post_id": "47990523414610",
+      "post_url": "https://www.binance.com/zh-CN/square/post/47990523414610",
+      "post_time_pt": "2026-11-02 04:31 PST",
+      "source_path": "originals/47990523414610_c01_in28.5s_src5287.5s.jpg",
+      "source_kind": "video_frame",
+      "source_time_offset": "01:28:07.5",
+      "source_time_offset_note": "短片内 28.5 秒，原片 5287.5 秒。画面是直播当时的 1 小时图，不是回放轴。 本轮像素坐标沿用 reference_labels_v1 的独立读图结果，不根据程序线位置改动。",
+      "image_w": 1920,
+      "image_h": 1080,
+      "letterbox": {
+        "content_y0": 132,
+        "content_y1": 949,
+        "note": "上下黑边。坐标仍相对整张 1920x1080 原图。"
+      },
+      "symbol_on_chart": "BTCUSDT.P",
+      "venue_on_chart": "Binance",
+      "contract_note": "图头 BTCUSDT.P · 1小时 · Binance，永续。",
+      "timeframe": "1h",
+      "timezone_on_chart": "UTC+8",
+      "axis_scale": "linear",
+      "axis_scale_confidence": "high",
+      "axis_scale_evidence": "本帧未清晰见到 log 按钮（布局右侧只有 21:59:46 UTC+8）。但 92,000 至 71,000 的 1000 刻度几乎严格每 31 px 一档，线性残差很小。",
+      "plot_area": {
+        "x0": 80,
+        "y0": 200,
+        "x1": 1448,
+        "y1": 880,
+        "note": "主图大致范围，含成交量叠加。边界约 ±8 px。"
+      },
+      "price_fit": {
+        "a": 99055.34599886173,
+        "b": -32.175041366295,
+        "resid_max": 20.590098239365034,
+        "resid_std": 10.78319678044538,
+        "n": 20,
+        "unit": "USD per pixel (p = a + b*y)"
+      },
+      "time_fit": {
+        "note": "横轴为 2026-10-20 至 11-12 的日期刻度。高亮「周一 2026-11-03 15:00」落在 11 月 2 日之后的空白未来区，不是当时最后一根 K 线。",
+        "clock_utc8": "21:59:46",
+        "last_completed_1h_bar": "2026-11-02 20:00 UTC+8 那根（21:00 UTC+8 / 05:00 PST 收盘）。截帧时刻约 21:59 UTC+8，21:00 那根 1 小时 K 可能尚未收盘。"
+      },
+      "data_cutoff": {
+        "t_for_no_lookahead": "默认已收盘截止为官方 UM 永续 BTCUSDT 1h open_time=1793620800000 = 2026-11-02 12:00:00.000 UTC = 2026-11-02 20:00:00 UTC+8，close_time=1793624399999。截图时钟 21:59:46 UTC+8，21:00 那根（open_time=1793624400000）尚未收盘，不得当作已完成柱，也不得使用其后的柱。轴高亮「周一 2026-11-03 15:00」不是 t。",
+        "open_time_ms": 1793620800000,
+        "close_time_ms": 1793624399999,
+        "open_time_utc": "2026-11-02 12:00:00.000 UTC",
+        "open_time_utc8": "2026-11-02 20:00:00 UTC+8",
+        "in_progress_bar_not_cutoff": {
+          "open_time_ms": 1793624400000,
+          "open_time_utc8": "2026-11-02 21:00:00 UTC+8",
+          "header_ohlc_read": "开=77779.3 高=78236.4 低=77580.0 收=77936.6（与 last 77936.7 接近）",
+          "official_ohlc": "开=77779.30 高=78236.40 低=77580.00 收=77904.20",
+          "note": "开高低与官方精确相同，官方收盘 77904.20 与图上收/last 约差 32.4 USD。这根是截图时未闭的 21 点柱，只作说明，不是默认截止。"
+        },
+        "header_ohlc": "图头四价属于未收盘的 21:00 UTC+8 柱，不作已收盘截止。",
+        "do_not_use": "80,287.1 轴标签不能唯一归属到两条粉线或黑色水平线，不得当作锚点价。77936.6 / 77936.7 是当时现价/未闭柱读数，不是画线锚点。2026-11-03 15:00 高亮是未来空白。不要用现货替代永续。",
+        "data_path": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/data/round2",
+        "venue_series": "binance_um_perp_BTCUSDT_1h"
+      },
+      "ohlc_mapping_status": "official_um_aligned_in_progress_close_discrepancy",
+      "geometry_only_if_no_matching_ohlc": false,
+      "lines": [
+        {
+          "line_id": "L1",
+          "type": "downtrend_line",
+          "color": "pink",
+          "which": "upper_flatter",
+          "equation_px": {
+            "m": 0.07207207207207207,
+            "c": 435.94594594594594,
+            "form": "y = m*x + c"
+          },
+          "points": [
+            {
+              "id": "A",
+              "role": "visible_left_extent",
+              "x": 82,
+              "y": 442,
+              "x_err": 6,
+              "y_err": 4,
+              "visibility": "中。上斜线可追到主图左缘附近的高点区，与黑箭头所指结构相邻；左侧还有指标/绘图手柄，端点不是极干净的单像素帽。",
+              "labeled_price": null,
+              "mapped_price": 84839.0,
+              "mapped_time_utc8": null,
+              "reason_time_null": "左端在 10 月下旬高点一带，未与某一根已标日期刻度精确对齐，不编造到小时。"
+            },
+            {
+              "id": "B",
+              "role": "visible_right_extent",
+              "x": 1450,
+              "y": 540,
+              "x_err": 6,
+              "y_err": 3,
+              "visibility": "高到中。粉线向右延伸到价格轴附近，像射线而不是短线段。右端取主图右缘附近仍可见的笔画，不是历史锚点。",
+              "labeled_price": null,
+              "mapped_price": 81666.0,
+              "mapped_time_utc8": null,
+              "reason_time_null": "右端是延伸到轴附近的射线，不是接触点。"
+            }
+          ],
+          "selected": null
+        },
+        {
+          "line_id": "L2",
+          "type": "downtrend_line",
+          "color": "pink",
+          "which": "lower_steeper",
+          "equation_px": {
+            "m": 0.1746641074856046,
+            "c": 414.4856046065259,
+            "form": "y = m*x + c"
+          },
+          "points": [
+            {
+              "id": "A",
+              "role": "visible_left_extent",
+              "x": 175,
+              "y": 445,
+              "x_err": 6,
+              "y_err": 4,
+              "visibility": "中。下斜线左端比上斜线更靠右，落在同一组左侧高点之后；与 L1 起点不是同一个像素。",
+              "labeled_price": null,
+              "mapped_price": 84736.0,
+              "mapped_time_utc8": null,
+              "reason_time_null": "同 L1，不编造到小时。"
+            },
+            {
+              "id": "B",
+              "role": "visible_right_extent",
+              "x": 1450,
+              "y": 668,
+              "x_err": 6,
+              "y_err": 3,
+              "visibility": "高到中。向右延伸到现价标签附近，是射线右缘，不是历史锚点。",
+              "labeled_price": null,
+              "mapped_price": 77571.0,
+              "mapped_time_utc8": null,
+              "reason_time_null": "右端是射线延伸，不是接触点。"
+            }
+          ],
+          "selected": null
+        },
+        {
+          "line_id": "H1",
+          "type": "horizontal",
+          "color": "black",
+          "y": 607.5,
+          "y_err": 2,
+          "x_left": 80,
+          "x_right": 1449,
+          "x_err": 8,
+          "visibility": "高。黑色水平线横贯主图，轴上青标签 79,620.2。线的像素 y（606–609）与按刻度反推 79620 的 y 相差约 3–4 px，标价仍采用轴标签，映射价另报。",
+          "labeled_price": 79620.2,
+          "labeled_price_source": "tradingview_axis_label_of_this_drawn_horizontal",
+          "mapped_price": 79509.0,
+          "selected": null
+        }
+      ],
+      "excluded_cursor_or_live_values": [
+        "80287.1：可见轴标签，但不能唯一归属已描的两条粉线或这条水平线，不作锚点价",
+        "77936.6 / 77936.7：当时现价，不作锚点",
+        "2026-11-03 15:00 高亮：未来空白轴，不作 t",
+        "截图时钟 21:59:46 UTC+8 与未闭的 21:00 柱，不作已收盘 t",
+        "不得因程序候选而改 L1/L2 像素或指定唯一入选线"
+      ],
+      "source_path_relative": "originals/47990523414610_c01_in28.5s_src5287.5s.jpg",
+      "unique_line_selection": null,
+      "unique_line_selection_note": "画面上有两条粉色下降射线（v1：L1 上/较平，L2 下/较陡）和一条黑色水平线（轴标 79,620.2）。原话有「目前我比较用的就是这一条 / 上面那条我就不用了」，但本静帧仍不能唯一认定 80,287.1 与 79,620.2 哪一条对应被选用或被弃用。两条粉线都作为已画几何参考，selected 保持 null。不要根据程序输出挑选其中一条。",
+      "evaluation_note": "沿用 v1 原图 1920×1080 像素坐标。价格轴线性残差最大约 20.6 USD（20 个刻度）；黑色水平线轴标 79,620.2 与按刻度映射约 79,509，相差约 111 USD（约 3–4 px）。再加未闭柱收盘差约 32.4 USD。因此本样本不够用来按新的工程容差宣判 in_set 命中/不命中，评测只应报告连续像素距离与连续价格距离，并把映射残差单列。两条粉线的左端时间仍为 null。",
+      "pixel_coordinates_inherited_from": "reference_labels_v1 / case 479905_c01_in28.5_src5287.5",
+      "annotated_path": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/reference_labels_r2/annotated/479905_c01_in28.5s_src5287.5s_annotated.jpg",
+      "annotated_path_relative": "annotated/479905_c01_in28.5s_src5287.5s_annotated.jpg",
+      "source_path_absolute": "/workspace/yanchibit/audits/2026-11-19_trendline_support_resistance/clips/frames/47990523414610_c01/47990523414610_c01_in28.5s_src5287.5s.jpg"
+    }
+  ],
+  "paths_are_relative_to": "the root of this extracted bundle (directory round2_reference_bundle/)"
+}
