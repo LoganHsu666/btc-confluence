@@ -1,0 +1,1 @@
+0244c417b437c8f268da022da2a7042040d09e424229c485a88493e05103d29d  /workspace/experiments/drawing_geometry/round2/manifest.json
