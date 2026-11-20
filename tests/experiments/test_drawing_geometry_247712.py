@@ -54,16 +54,38 @@ def test_alignment_milliseconds_disagree_with_the_clock_by_two_hours():
     from experiments.drawing_geometry.constants import (
         ALIGNMENT_CLOSE_MS_AS_WRITTEN,
         ALIGNMENT_OPEN_MS_AS_WRITTEN,
+        CUTOFF_CLOSE,
         HEADER_CLOSE_MS,
         HEADER_OPEN_MS,
     )
+    from experiments.drawing_geometry.data import assert_clock_and_ms_are_one_cutoff
     text = (FIXTURES / "data_alignment.md").read_text()
+    erratum = (FIXTURES / "ERRATUM_cutoff_ms.md").read_text()
     assert str(ALIGNMENT_OPEN_MS_AS_WRITTEN) in text
     assert str(ALIGNMENT_CLOSE_MS_AS_WRITTEN) in text
+    assert "1705986000000" in erratum and "1705978800000" in erratum
+    assert "原始文件保持原样" in erratum
+    assert_clock_and_ms_are_one_cutoff()
+    open_from_clock = pd.Timestamp("2024-01-23 03:00:00", tz="UTC")
+    close_from_clock = pd.Timestamp("2024-01-23 03:59:59.999000", tz="UTC")
+    open_from_ms = pd.to_datetime(HEADER_OPEN_MS, unit="ms", utc=True)
+    close_from_ms = pd.to_datetime(HEADER_CLOSE_MS, unit="ms", utc=True)
+    assert open_from_clock == open_from_ms == CUTOFF_OPEN
+    assert close_from_clock == close_from_ms == CUTOFF_CLOSE
+    written_open = pd.to_datetime(ALIGNMENT_OPEN_MS_AS_WRITTEN, unit="ms", utc=True)
+    written_close = pd.to_datetime(ALIGNMENT_CLOSE_MS_AS_WRITTEN, unit="ms", utc=True)
+    assert written_open == open_from_clock + pd.Timedelta(hours=2)
+    assert written_close == close_from_clock + pd.Timedelta(hours=2)
     raw = load_reviewed_months(FIXTURES)
     row = raw.loc[CUTOFF_OPEN]
     assert int(row.open_time) == HEADER_OPEN_MS
     assert int(row.close_time) == HEADER_CLOSE_MS
+    assert (float(row.open), float(row.high), float(row.low), float(row.close)) == HEADER_OHLC
+    wrong = raw.loc[written_open]
+    assert (float(wrong.open), float(wrong.high), float(wrong.low), float(wrong.close)) != HEADER_OHLC
+    kept = apply_cutoff(raw)
+    assert kept.index.max() == CUTOFF_OPEN
+    assert written_open not in kept.index
     assert ALIGNMENT_OPEN_MS_AS_WRITTEN - HEADER_OPEN_MS == 7_200_000
     assert ALIGNMENT_CLOSE_MS_AS_WRITTEN - HEADER_CLOSE_MS == 7_200_000
 
@@ -211,6 +233,11 @@ def test_payload_scope_and_report_language(tmp_path):
     report = Path(artifacts["report"]).read_text()
     assert "不给出复现准确率" in report
     assert "不称作颜驰规则" in report
+    assert "当前无法唯一定位左锚" in report
+    assert "都不算复现" in report
+    assert "15 passed" in report and "不表示画法成功" in report
+    assert "ERRATUM_cutoff_ms.md" in report
+    assert "484" in report and "299.6" in report
     assert "346692" in report
     text = Path(artifacts["segments"]).read_text()
     assert "future_ray_extent_not_anchor" in text

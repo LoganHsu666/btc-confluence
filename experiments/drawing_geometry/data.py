@@ -7,6 +7,8 @@ from pathlib import Path
 import pandas as pd
 
 from .constants import (
+    ALIGNMENT_CLOSE_MS_AS_WRITTEN,
+    ALIGNMENT_OPEN_MS_AS_WRITTEN,
     BARS_PER_MONTH,
     CSV_SHA256,
     CUTOFF_CLOSE,
@@ -26,6 +28,27 @@ class SourceError(ValueError):
 
 class CutoffError(ValueError):
     """Frame does not contain the required completed bar, or leaks later bars."""
+
+
+def assert_clock_and_ms_are_one_cutoff() -> None:
+    """Clock text and the official bar integers must be the same UTC instant.
+
+    The integers printed in data_alignment.md section 3.1 are two hours later
+    and must not replace this cutoff on a later run.
+    """
+    open_from_ms = pd.to_datetime(HEADER_OPEN_MS, unit="ms", utc=True)
+    close_from_ms = pd.to_datetime(HEADER_CLOSE_MS, unit="ms", utc=True)
+    if open_from_ms != CUTOFF_OPEN or close_from_ms != CUTOFF_CLOSE:
+        raise CutoffError(
+            "clock cutoff and official millisecond cutoff diverged; "
+            "refusing to guess which 247712 bar is t"
+        )
+    written_open = pd.to_datetime(ALIGNMENT_OPEN_MS_AS_WRITTEN, unit="ms", utc=True)
+    written_close = pd.to_datetime(ALIGNMENT_CLOSE_MS_AS_WRITTEN, unit="ms", utc=True)
+    if written_open - CUTOFF_OPEN != pd.Timedelta(hours=2) or written_close - CUTOFF_CLOSE != pd.Timedelta(hours=2):
+        raise CutoffError("alignment-note millisecond erratum is no longer a 2 hour shift")
+    if written_open == CUTOFF_OPEN or written_close == CUTOFF_CLOSE:
+        raise CutoffError("alignment-note integers must not be used as the cutoff")
 
 
 def sha256_file(path: Path) -> str:
@@ -98,8 +121,11 @@ def read_kline_csv(path: Path, *, check_hash: bool = True) -> pd.DataFrame:
 def load_reviewed_months(fixtures: Path, *, check_hash: bool = True) -> pd.DataFrame:
     """Both official months, including bars after the frame cutoff.
 
+    Every load checks that the clock cutoff and the official bar integers are one instant.
+
     Callers that select pivots must pass the result through ``apply_cutoff``.
     """
+    assert_clock_and_ms_are_one_cutoff()
     december = read_kline_csv(Path(fixtures) / "BTCUSDT-1h-2023-12.csv", check_hash=check_hash)
     january = read_kline_csv(Path(fixtures) / "BTCUSDT-1h-2024-01.csv", check_hash=check_hash)
     if int(january["open_time"].iloc[0] - december["open_time"].iloc[-1]) != INTERVAL_MS:

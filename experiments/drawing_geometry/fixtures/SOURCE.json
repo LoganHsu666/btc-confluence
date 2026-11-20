@@ -14,5 +14,10 @@
     "BTCUSDT-1h-2023-12.csv": "d0ae55800192da8aee28b0001da12386d9797b0c42d23817cb0fd375af0eb863",
     "BTCUSDT-1h-2024-01.csv": "ac2f326bd322c623e6060233597646ba40ce609d86dc4faeabe2196dc36f20c0"
   },
-  "frozen_not_fetched": ["346692", "887678", "307859"]
+  "frozen_not_fetched": ["346692", "887678", "307859"],
+  "cutoff_erratum": "/workspace/experiments/drawing_geometry/fixtures/ERRATUM_cutoff_ms.md",
+  "cutoff_open_ms_used": 1705978800000,
+  "cutoff_close_ms_used": 1705982399999,
+  "alignment_open_ms_not_used": 1705986000000,
+  "alignment_close_ms_not_used": 1705989599999
 }

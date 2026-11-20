@@ -113,7 +113,10 @@ def _failures(reference, comparison, horizontal_rows, visible_left, display_left
             "实验采用钟点和官方 OHLC 命中的那根，没有改用那两个整数。"
         )
     failures.append("冻结验证编号 346692、887678、307859 未获取、未打开、未调参。")
-    failures.append("本实验不报告复现准确率，也不报告交易是否有效。")
+    failures.append(
+        "当前无法唯一定位左锚。候选与基线在参考笔画截止前的比较区间上，最大绝对偏差都高于斜线误差地板，两者都不算复现。"
+    )
+    failures.append("本实验不报告复现准确率，也不报告交易是否有效。pytest 的通过数只表示列出的测试函数没有抛错。")
     return failures
 
 
@@ -225,7 +228,7 @@ def build_payload(fixtures: Path = FIXTURES) -> dict:
 
 
 def write_artifacts(payload: dict, out_dir: Path, pytest_text: str | None = None) -> dict:
-    out_dir = Path(out_dir)
+    out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     figures = write_figures(
         out_dir, payload["_bars"], payload["_reference"], payload["_baseline"], payload["_generated"], payload["comparison"]

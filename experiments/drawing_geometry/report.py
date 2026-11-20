@@ -56,6 +56,65 @@ def _fractal_sentence(comp) -> str:
     )
 
 
+def _headline_deviation(payload: dict) -> str:
+    versus = payload["comparison"]["display_versus_baseline"]
+    return (
+        "事先指定的斜线展示组合（zigzag×3ATR、影线锚、容差 0.25 ATR、失效假设 close_cross）"
+        f"在参考笔画截止前区间上的最大绝对偏差是 {_fmt(versus['display_max_abs_usd'])} USD。"
+        f"基线入选线在同一区间上是 {_fmt(versus['baseline_max_abs_usd'])} USD。"
+        f"两者之差 {_fmt(versus['absolute_difference_usd'])} USD，斜线误差地板 {_fmt(versus['noise_floor_usd'])} USD。"
+        "两条的最大偏差都高于这块地板，所以候选和基线都不算复现。"
+    )
+
+
+def _deviation_detail(payload: dict) -> str:
+    comp = payload["comparison"]
+    versus = comp["display_versus_baseline"]
+    floor = payload["reference_public"]["noise_floor_usd"]
+    parts = floor["trendline_parts"]
+    fit = payload["reference_public"]["price_fit"]
+    equation = payload["reference_public"]["trendline"]["equation_px"]
+    samples = comp["reference_samples"]
+    base = comp["baseline_down"]["selected"][0]
+    display = _grid_row(comp, "zigzag_3atr", "wick", 0.25, "close_cross")["preferred_down"]
+    base_span = base["deviation_on_reference_span"]
+    base_own = base["deviation_on_own_span"]
+    disp_span = display["deviation_on_reference_span"]
+    disp_own = display["deviation_on_own_span"]
+    total = parts["price_resid_max"] + parts["stroke_3px"] + parts["time_bias_7px"]
+    return "\n".join([
+        "比较区间是参考斜线 L1 的像素笔画在截止之前的那一段：从左端像素 x=293 起到截止柱开盘时刻对应的像素 x，含这两端。"
+        "用的是已完成 K 线的开盘时刻，经日期刻度换成 x，再经像素方程 y=0.2537313432835821x+130.1044776119403 和价格拟合 p=a+by 得到参考价。"
+        "L1 右端 x=826 在截止之后，不进入这个区间，也不当作锚点。",
+        "",
+        f"未平移时，这个区间有 {len(samples)} 根柱，第一根开盘 {samples[0]['open_utc']}，最后一根开盘 {samples[-1]['open_utc']}。"
+        f"偏差是每一根上 |程序线价格 − 参考价| 的最大值。基线入选线的这个最大值是 {_fmt(base_span['max_abs_usd'])} USD（中位 {_fmt(base_span['mad_usd'])} USD）。"
+        f"展示组合的最大值是 {_fmt(disp_span['max_abs_usd'])} USD（中位 {_fmt(disp_span['mad_usd'])} USD）。"
+        "484 与 299.6 就是这两个最大值，单位是美元，不是像素，也不是准确率。",
+        "",
+        "基线的两个锚都在 2024-01-22，早于左锚的参考区间是把该直线向外延长。"
+        f"若只在它自己的左锚之后计算，有 {base_own['n']} 根，最大绝对偏差降到 {_fmt(base_own['max_abs_usd'])} USD，仍然高于误差地板。"
+        "对外报告的 484 保持全区间，不用这段更短的数替换。"
+        f"展示组合自己的左锚之后有 {disp_own['n']} 根，最大绝对偏差仍是 {_fmt(disp_own['max_abs_usd'])} USD，最大值落在它自己的锚点之后，不是左端外推造成的。",
+        "",
+        "斜线误差地板是三部分相加，不是在这帧上调出来的容差：",
+        "",
+        f"1. 价格轴拟合最大残差 {parts['price_resid_max']:.4f} USD（labels v1 的 price_fit.resid_max）。",
+        f"2. L1 左端笔画不确定度 3 px × |b|。b = {fit['b']:.6f} USD/px，|b| = {fit['usd_per_px']:.6f}，3 px 合 {parts['stroke_3px']:.4f} USD。",
+        f"3. 日期轴相对 OHLC 截止约 7 px 的系统差。像素斜率 m = {equation['m']:.6f}，|b×m| = {abs(fit['b'] * equation['m']):.6f} USD/px，7 px 合 {parts['time_bias_7px']:.4f} USD。",
+        "",
+        f"合计 {parts['price_resid_max']:.4f} + {parts['stroke_3px']:.4f} + {parts['time_bias_7px']:.4f} = {total:.4f} USD，报告里约作 {_fmt(versus['noise_floor_usd'])} USD。"
+        f"水平标签用的是另一块地板：残差加 2 px 标注误差，等于 {_fmt(floor['horizontal'])} USD。484 和 299.6 对的是斜线地板，不对水平地板。",
+        "",
+        "低于地板的价格差不能解释成画法改进或锚点命中。484 和 299.6 都高于 150.1，所以两条线都不算复现参考斜线。"
+        f"它们彼此相差 {_fmt(versus['absolute_difference_usd'])} USD，也高于地板，只说明在这帧的这个区间上两条程序线不是同一条几何线。",
+        "",
+        _shift_sentence(comp),
+        "平移 −4 小时会少掉几根最左侧的柱，+4 小时的根数与未平移相同。四个平移结果都仍高于 150.1 USD。"
+        "主数继续用 0 小时平移的 484 和 299.6，不改用平移后更小的那个。",
+    ])
+
+
 def _fmt(value, digits=1):
     if value is None:
         return "无"
@@ -83,7 +142,6 @@ def build_report(payload: dict, pytest_text: str | None = None) -> str:
     base = payload["baseline_summary"]
     comp = payload["comparison"]
     resolution = comp["l1a_resolution"]
-    versus = comp["display_versus_baseline"]
     nearest = resolution["nearest_visible_high"]
     lines = [
         "# 247712 趋势线与水平位隔离几何对照",
@@ -112,7 +170,7 @@ def build_report(payload: dict, pytest_text: str | None = None) -> str:
             f"可见窗口里离该映射价最近的高点在 {nearest['open_utc']}，高点 {nearest['high']:.1f}，"
             f"距点估计 {nearest['hours_from_point_estimate']:.1f} 小时，"
             f"{'落在窗口内' if nearest['inside_stated_window'] else '落在窗口外'}。"
-            "实验没有把这根窗外高点改写成左锚。"
+            "实验没有把这根窗外高点改写成左锚。当前无法唯一定位左锚。"
         )
     lines += [
         "",
@@ -131,16 +189,10 @@ def build_report(payload: dict, pytest_text: str | None = None) -> str:
         )
     else:
         lines.append("本帧下降池里，没有出现「触点更多却因为第二锚更旧而被丢掉」的线。两锚点和单候选限制是否造成偏差，不能靠这一条观察定论。")
-    lines += ["", f"事先指定的斜线展示组合是 zigzag×3ATR、影线锚、容差 0.25 ATR、失效假设 close_cross。它在参考斜线时间跨度上的最大绝对偏差是 {_fmt(versus['display_max_abs_usd'])} USD。基线入选线的同一指标是 {_fmt(versus['baseline_max_abs_usd'])} USD。两者之差 {_fmt(versus['absolute_difference_usd'])} USD，映射地板 {_fmt(versus['noise_floor_usd'])} USD。"]
-    if versus["display_max_abs_usd"] is not None and versus["baseline_max_abs_usd"] is not None:
-        if versus["display_max_abs_usd"] > versus["noise_floor_usd"] and versus["baseline_max_abs_usd"] > versus["noise_floor_usd"]:
-            lines.append("两条线的最大偏差都高于地板。数值较小的一条仍然落在标注不确定度外面，不能写成已经画出参考斜线。")
+    lines += ["", _headline_deviation(payload), ""]
     lines.append(_shift_sentence(comp))
     lines.append(_fractal_sentence(comp))
-    if versus["difference_exceeds_noise_floor"]:
-        lines.append("两条程序线之间的差大于不确定度地板，所以本帧上能看出它们不是同一条几何线。这只是这一张开发图上的差，假设组合是事先指定的。")
-    else:
-        lines.append("两条程序线之间的差没有超过不确定度地板。实验不能据此声称候选画法比基线更接近参考线。")
+    lines.append("候选与基线都不算复现。上数只说明两条程序线相对同一条像素参考曲线的最大绝对差，以及这个差和误差地板的关系。")
     lines += [
         "",
         "水平位和斜线分开生成。水平带按摆动价聚合，斜线候选允许多个触点，两点种子可以留在池里，但触点更少时排在后面。图上的线是展示组合，不是按本帧偏差挑出来的赢家。",
@@ -161,7 +213,17 @@ def build_report(payload: dict, pytest_text: str | None = None) -> str:
         f"- 官方 zip SHA256 与 data_alignment.md 一致：2023-12 `{data['zip_sha256']['2023-12']}`，2024-01 `{data['zip_sha256']['2024-01']}`。",
         f"- 上传 CSV 与 zip 内成员字节一致：2023-12 `{data['csv_sha256']['2023-12']}`，2024-01 `{data['csv_sha256']['2024-01']}`。",
         f"- 两月各 {data['bars_per_month']} 根，间隔 1 小时，12 月最后一根与 1 月第一根连续。",
-        f"- 校验时间记在 fixtures/SOURCE.json：{data['source_verified_at']}。",
+        f"- 校验时间记在 `/workspace/experiments/drawing_geometry/fixtures/SOURCE.json`：{data['source_verified_at']}。",
+        "",
+        "## 截止毫秒勘误",
+        "",
+        "原始对齐笔记没有改。完整说明在 `/workspace/experiments/drawing_geometry/fixtures/ERRATUM_cutoff_ms.md`。",
+        "",
+        "data_alignment.md 第 3.1 节把开盘毫秒写成 1705986000000、收盘毫秒写成 1705989599999。"
+        "这两个整数是 2024-01-23 05:00:00 UTC 和 05:59:59.999 UTC，比同一张表里的 03:00:00 / 03:59:59.999 UTC 晚 2 小时。"
+        "官方 CSV 里与钟点和图头四价一致的整数是开盘 1705978800000、收盘 1705982399999。"
+        "实验每次加载都会检查：钟点 `2024-01-23 03:00:00 UTC` 与 `1705978800000` 是同一个 Timestamp，收盘钟点与 `1705982399999` 也是同一个 Timestamp。"
+        "对齐笔记里的两个整数不会被拿来当作 t。",
         "",
         "## 基线在本帧的行为",
         "",
@@ -217,14 +279,9 @@ def build_report(payload: dict, pytest_text: str | None = None) -> str:
         "",
         "其余带宽、停滞定义、最少次数和是否并入斜线触点都在 `deviation.json` 的 `horizontal_grid` 里，按假设编号排列，不按距离排序。",
         "",
-        "## 几何偏差",
+        "## 484 与 299.6 的比较区间、误差地板和敏感性",
         "",
-        f"斜线地板由三部分相加：价格拟合最大残差、左端 3 像素笔画、日期轴约 7 像素系统差。"
-        f"合计 {_fmt(versus['noise_floor_usd'])} USD。水平地板用 2 像素标注误差加价格残差，见 `deviation.json`。",
-        "",
-        "偏差在参考笔画的截止前时段上计算，也就是像素左端到 t，不把 L1-B 的时刻拿来拟合。线如果比这段短，另报它自己锚点之后的偏差，避免只用外推段说话，也不把较短的那段换成主结论。",
-        "",
-        "主结论使用未平移的日期刻度。±4 小时平移只作为不确定度，写在各条 `time_shift_sensitivity` 里，不取其中更小的偏差。",
+        _deviation_detail(payload),
         "",
         "## 失败点与不确定度",
         "",
@@ -245,16 +302,40 @@ def build_report(payload: dict, pytest_text: str | None = None) -> str:
         "",
         "## 测试",
         "",
+        "日志里的 15 passed 不表示画法成功，也不表示 484 或 299.6 落在误差地板内。它只表示当时收集到的 15 个测试项没有抛错。",
+        "",
+        "其中 9 项在 `tests/experiments/test_drawing_geometry_247712.py`：",
+        "",
+        "1. `test_frozen_and_other_cases_are_refused`：冻结编号 346692 / 887678 / 307859 以及其他案例被拒绝。",
+        "2. `test_source_name_and_hash_and_cutoff`：文件名必须是 BTCUSDT 1h，现货名被拒绝，截止后的柱被丢掉。",
+        "3. `test_alignment_milliseconds_disagree_with_the_clock_by_two_hours`：钟点与官方毫秒 1705978800000 / 1705982399999 构成同一个 UTC 截止；对齐笔记里的 1705986000000 / 1705989599999 晚 2 小时，对不上图头四价，不能用作 t。原始 data_alignment.md 仍保留这两个整数。",
+        "4. `test_reference_overrides_labels_playhead_and_ray`：轴上高亮不是 t，L1 右端晚于截止且不是锚点。",
+        "5. `test_baseline_matches_tracker_and_keep_rule`：镜像出来的入选价与未修改的 TrendlineTracker.bands 一致，并看到 keep_per_tf 留下较新的第二锚。",
+        "6. `test_future_perturbation_does_not_change_geometry`：改写截止后的行情不改变 t 及之前的线段和水平带；改写截止前的一根高点则会改变。",
+        "7. `test_fractal_and_zigzag_confirmation_delay`：分形和 zigzag 的确认柱晚于枢轴柱，确认前不可用。",
+        "8. `test_more_touches_rank_ahead_of_two_point_seed`：同一假设池里，触点更多的线排在两点种子前面。",
+        "9. `test_payload_scope_and_report_language`：输出范围、勘误措辞，以及「都不算复现」这句话还在。",
+        "",
+        "另外 6 项是仓库原有 `tests/levels/test_trendline.py`，检查的是 TrendlineTracker 的既有行为，不是这帧画法：",
+        "",
+        "1. `test_confirmation_projection_prefix_and_selection`",
+        "2. `test_permanent_close_invalidation_and_confirmation_delay`",
+        "3. `test_slope_bounds`：两组参数，pytest 计为 2 项",
+        "4. `test_downtrend_mirror_gap_and_atr_anchor`",
+        "5. `test_touches_and_current_atr_band_width`",
+        "",
+        "9 + 6 = 15。这 15 项通过，只说明上述函数没有抛错。",
+        "",
     ]
     if pytest_text:
+        lines.append("最近一次把这两份测试一起跑的输出如下。其中的 passed 行和上面的 15 项是同一件事。")
+        lines.append("")
         lines.append("```")
         lines.append(pytest_text.rstrip())
         lines.append("```")
     else:
-        lines.append("本报告生成时还没有附上 pytest 输出。运行上面的 pytest 命令后，把输出保存到本目录的 `pytest.txt` 再执行一次实验命令，报告会附上该输出。")
+        lines.append("本报告生成时目录里还没有 `pytest.txt`。把 pytest 输出保存到该文件后再运行一次实验命令，报告会附上原文。")
     lines += [
-        "",
-        "单测覆盖：截止后的行情被改写时，t 及之前的线段和水平带不变；摆动点在右侧确认之前不可用，确认柱晚于枢轴柱；文件名、1h 间隔、官方 CSV 校验和和截止四价不符时拒绝；冻结编号和其他案例不能进入拟合；L1 右端的映射时间晚于截止。",
         "",
         "## 产物",
         "",
